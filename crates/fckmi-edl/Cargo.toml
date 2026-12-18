@@ -11,3 +11,4 @@ nusb.workspace = true
 fckmi-security = { path = "../fckmi-security" }
 thiserror.workspace = true
 serde.workspace = true
+quick-xml.workspace = true

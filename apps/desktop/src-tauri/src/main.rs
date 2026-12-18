@@ -190,6 +190,7 @@ struct ImportSummary {
     imported_files: usize,
     bytes: u64,
     source_sha256: String,
+    xml_operations: Option<usize>,
 }
 
 #[tauri::command]
@@ -198,6 +199,36 @@ async fn import_firmware(app: tauri::AppHandle, source: String) -> Result<Import
     if !source.is_file() {
         return Err("Selected firmware file is not accessible".into());
     }
+    let xml_operations = if source
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("xml"))
+    {
+        let metadata = std::fs::metadata(&source).map_err(|error| error.to_string())?;
+        if metadata.len() > 4 * 1024 * 1024 {
+            return Err("EDL XML exceeds the 4 MiB validation limit".into());
+        }
+        let name = source
+            .file_name()
+            .and_then(|value| value.to_str())
+            .ok_or_else(|| "Invalid XML filename".to_owned())?
+            .to_ascii_lowercase();
+        let contents = std::fs::read_to_string(&source).map_err(|error| error.to_string())?;
+        let operations = if name.starts_with("rawprogram") {
+            fckmi_edl::xml::validate_rawprogram_xml(&contents)
+                .map_err(|error| format!("Rawprogram XML validation failed: {error}"))?
+                .len()
+        } else if name.starts_with("patch") {
+            fckmi_edl::xml::validate_patch_xml(&contents)
+                .map_err(|error| format!("Patch XML validation failed: {error}"))?
+                .len()
+        } else {
+            return Err("EDL XML filename must begin with rawprogram or patch".into());
+        };
+        Some(operations)
+    } else {
+        None
+    };
     let source_sha256 = fckmi_security::sha256_file(&source).map_err(|error| error.to_string())?;
     let destination_root = app
         .path()
@@ -228,6 +259,7 @@ async fn import_firmware(app: tauri::AppHandle, source: String) -> Result<Import
         kind,
         imported_files = report.imported_files,
         bytes = report.bytes,
+        xml_operations = ?xml_operations,
         "Firmware package imported locally"
     );
     Ok(ImportSummary {
@@ -236,6 +268,7 @@ async fn import_firmware(app: tauri::AppHandle, source: String) -> Result<Import
         imported_files: report.imported_files,
         bytes: report.bytes,
         source_sha256,
+        xml_operations,
     })
 }
 

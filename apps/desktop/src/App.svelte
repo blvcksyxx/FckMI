@@ -135,9 +135,10 @@
     const selected = await open({ multiple: false, directory: false, filters: [{ name: 'Firmware packages', extensions: ['zip', 'tgz', 'tar', 'gz', 'img', 'bin', 'xml'] }] });
     if (!selected || Array.isArray(selected)) return;
     try {
-      const result = await invoke<{ kind: string; destination: string; imported_files: number; bytes: number; source_sha256: string }>('import_firmware', { source: selected });
-      downloadStatus = `${t.imported}: ${result.kind} · ${result.imported_files} file(s) · SHA-256 ${result.source_sha256} · ${result.destination}`;
-      logs = [...logs, `[info] Imported ${result.kind} to ${result.destination}; sha256=${result.source_sha256}`];
+      const result = await invoke<{ kind: string; destination: string; imported_files: number; bytes: number; source_sha256: string; xml_operations: number | null }>('import_firmware', { source: selected });
+      const xmlNote = result.xml_operations === null ? '' : ` · XML operations validated=${result.xml_operations}; not executed`;
+      downloadStatus = `${t.imported}: ${result.kind} · ${result.imported_files} file(s) · SHA-256 ${result.source_sha256}${xmlNote} · ${result.destination}`;
+      logs = [...logs, `[info] Imported ${result.kind} to ${result.destination}; sha256=${result.source_sha256}${xmlNote}`];
     } catch (e) { error = String(e); logs = [...logs, `[error] Firmware import failed: ${String(e)}`]; }
   }
   async function selectFastbootImage() {

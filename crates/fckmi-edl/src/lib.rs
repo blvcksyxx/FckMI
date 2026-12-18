@@ -6,6 +6,8 @@ use std::{
 };
 use thiserror::Error;
 
+pub mod xml;
+
 const QUALCOMM_VID: u16 = 0x05c6;
 const EDL_PIDS: [u16; 2] = [0x9008, 0x900e];
 

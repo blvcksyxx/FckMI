@@ -31,7 +31,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 ### EDL and partition manager
 
 - qdl-rs integration is limited to 9008 detection, GPT listing, selected-partition backup, and a constrained confirmed write. Hardware validation is pending.
-- Compatible-programmer matching, storage-capacity reporting, backup restore, multi-partition backup, rawprogram/patch XML validation and plan generation, and recovery workflows remain incomplete.
+- Compatible-programmer matching, storage-capacity reporting, backup restore, multi-partition backup, rawprogram/patch XML plan generation, and recovery workflows remain incomplete. Local `rawprogram*.xml` and `patch*.xml` imports now validate operation fields, sector ranges, LUN bounds, image paths, and patch values; validated XML is stored but never executed.
 - Backup SHA-256 is computed on demand; there is no trusted original hash/manifest against which to compare it.
 - Search/filter/export and automated partition-layout compatibility checks are incomplete.
 
@@ -51,7 +51,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### Regression and release
 
-- Test coverage is currently unit-focused, including Node tests for catalog search. Missing cases include mock Fastboot/EDL integration, multiple devices, disconnect/reconnect, download interruption/cancellation, corrupted archives/signatures, XML validation, backup restore, GUI workflows and screenshots.
+- Test coverage is currently unit-focused, including Node tests for catalog search and EDL XML validation. Missing cases include mock Fastboot/EDL integration, multiple devices, disconnect/reconnect, download interruption/cancellation, corrupted archives/signatures, XML-to-plan integration, backup restore, GUI workflows and screenshots.
 - Actual EDL detection/GPT/backup require the owner to switch the phone to EDL and provide a compatible programmer they are authorized to use. Those results must be recorded separately from software tests.
 - ROM flashing requires a later, separate confirmation for the exact reviewed plan. The current session has not flashed the phone.
 - Stable tag/release `v0.1.0` remains blocked on hardware tests, acceptance of results, and the outstanding release-critical work above.
