@@ -159,50 +159,12 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
         return Err("Fastboot must confirm that the bootloader is unlocked".into());
     }
 
-    let mut actions = Vec::with_capacity(parsed.len());
-    for parsed_action in parsed {
-        if !safe_fastboot_partition(&parsed_action.partition) {
-            return Err(format!(
-                "Partition {} on script line {} is outside the reviewed mido Fastboot policy",
-                parsed_action.partition, parsed_action.line
-            ));
-        }
-        let partition_size = fastboot
-            .partition_size(&serial, &parsed_action.partition)
-            .map_err(|error| {
-                format!(
-                    "Cannot prepare a safe plan for {}: {error}",
-                    parsed_action.partition
-                )
-            })?;
-        let image_metadata =
-            std::fs::metadata(&parsed_action.image_path).map_err(|error| error.to_string())?;
-        if !image_metadata.is_file() || image_metadata.len() == 0 {
-            return Err(format!(
-                "Image for {} is empty or is not a regular file",
-                parsed_action.partition
-            ));
-        }
-        let expected_sha256 = fckmi_security::sha256_file(&parsed_action.image_path)
-            .map_err(|error| error.to_string())?;
-        actions.push(FlashAction {
-            target: FlashTarget::Fastboot,
-            partition: parsed_action.partition,
-            image_path: parsed_action.image_path.to_string_lossy().into_owned(),
-            image_size: image_metadata.len(),
-            expected_sha256,
-            partition_size: Some(partition_size),
-        });
-    }
-    let image_sha256 = actions[0].expected_sha256.clone();
-    let plan = FlashPlan {
-        device_serial: serial,
-        expected_codename: "mido".into(),
-        actions,
-        erases_user_data: false,
-        dry_run: true,
-    };
-    plan.validate().map_err(|error| error.to_string())?;
+    let plan = fckmi_fastboot::build_rom_flash_plan(serial, &parsed, |partition| {
+        fastboot
+            .partition_size(&device.serial, partition)
+            .map_err(|error| error.to_string())
+    })?;
+    let image_sha256 = plan.actions[0].expected_sha256.clone();
     tracing::info!(serial = %plan.device_serial, actions = plan.actions.len(), "Fastboot ROM dry-run plan prepared; no device commands executed");
     Ok(FlashReview {
         plan,

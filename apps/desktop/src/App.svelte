@@ -145,8 +145,11 @@
       try {
         const result = await invoke<{ actions: Array<{ partition: string; image_path: string; image_size: number; sha256: string; line: number }>; executable: boolean }>('analyze_fastboot_script', { scriptPath: selected });
         const preview = result.actions.map((action) => `${action.partition} ← ${action.image_path.split(/[\\/]/).pop()} (${action.image_size} bytes, line ${action.line})`).join('; ');
-        downloadStatus = `${lang === 'ru' ? 'Команды Fastboot разобраны; скрипт не запускался' : 'Fastboot commands parsed; script was not run'} · ${result.actions.length} · ${preview}`;
+        fastbootScriptPath = selected;
+        flashReview = null; confirmationSerial = '';
+        downloadStatus = `${lang === 'ru' ? 'Команды разобраны; скрипт не запускался. Файл передан мастеру Fastboot' : 'Commands parsed; script was not run. File sent to the Fastboot installer'} · ${result.actions.length} · ${preview}`;
         logs = [...logs, `[info] Fastboot ROM script parsed without execution: ${result.actions.length} flash action(s).`, ...result.actions.map((action) => `[info] script line ${action.line}: flash ${action.partition} ${action.image_path}; bytes=${action.image_size}; sha256=${action.sha256}`)];
+        navigate('flash');
       } catch (e) { downloadStatus = String(e); logs = [...logs, `[error] Fastboot script analysis failed: ${String(e)}`]; }
       return;
     }
@@ -341,6 +344,7 @@
       {:else if page === 'flash'}
         <div class="page-heading"><div><div class="eyebrow">FASTBOOT · FLASHPLAN</div><h1>{t.flash}</h1><p>{lang === 'ru' ? 'Подготовка плана не изменяет устройство. Запись требует отдельного подтверждения серийным номером.' : 'Preparing a plan does not change the device. Writing requires a separate serial-number confirmation.'}</p></div><button class="button secondary" onclick={() => refreshDevices()}><Activity size={16}/>{t.refresh}</button></div>
         <section class="partition-panel flash-panel">
+          <div class="steps"><div><span>01</span><div><strong>{lang === 'ru' ? 'Подключите mido в Fastboot и выберите его serial' : 'Connect mido in Fastboot and select its serial'}</strong><p>{lang === 'ru' ? 'Модель и разблокировку backend проверяет повторно перед подготовкой плана.' : 'The backend rechecks the model and unlock state before preparing the plan.'}</p></div><Smartphone size={16}/></div><div><span>02</span><div><strong>{lang === 'ru' ? 'Выберите образ или импортируйте flash_all.bat/.sh' : 'Choose an image or import flash_all.bat/.sh'}</strong><p>{lang === 'ru' ? 'Скрипт не исполняется. Принимается только ограниченный список прямых команд flash; erase, wipe и неизвестные команды блокируются.' : 'The script is never executed. Only a limited set of direct flash commands is accepted; erase, wipe and unknown commands are blocked.'}</p></div><FileArchive size={16}/></div><div><span>03</span><div><strong>{lang === 'ru' ? 'Сверьте FlashPlan и подтвердите запись отдельно' : 'Review the FlashPlan and confirm the write separately'}</strong><p>{lang === 'ru' ? 'Для каждого раздела нужны live-размер, SHA-256 и точный serial. Отсутствующий размер блокирует план.' : 'Each partition needs a live size, SHA-256 and exact serial. Missing size blocks the plan.'}</p></div><ShieldCheck size={16}/></div></div>
           {#if devices.length === 0}<div class="empty-card"><Smartphone size={22}/><h3>{t.noDevice}</h3><p>{t.connect}</p></div>{:else}
             <div class="partition-controls"><label>{fl.selectDevice}<select bind:value={fastbootSelectedSerial} aria-label={fl.selectDevice}><option value="">{fl.selectDevice}</option>{#each devices as device}<option value={device.serial}>{device.model ?? device.codename ?? 'Fastboot'} · {device.serial} · {device.bootloader_unlocked === true ? 'unlocked' : device.bootloader_unlocked === false ? 'locked' : 'unknown'}</option>{/each}</select></label></div>
             <p>{fl.warning}</p><p>{fl.unlock}</p><p>{fl.allowed}</p>
