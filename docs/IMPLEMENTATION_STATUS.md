@@ -10,7 +10,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Rust unit checks, frontend diagnostics/build, Linux/Windows release compilation and `.deb`/NSIS artifact generation pass in GitHub Actions.
 - Fastboot identity was manually confirmed on the owner's mido. Read-only `oem device-info` confirmed an unlocked bootloader. No partition write has been issued.
 - A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The application previously showed the owner-matching mido entry; the corrected unlocked-state fallback will be checked in the next build.
-- The host USB layer has detected Qualcomm PID 9008 after the owner switched modes. FckMI GUI refresh confirmation is pending. The owner has no authorized programmer available, so GPT and backup reads are blocked.
+- The host USB layer and FckMI GUI both detected Qualcomm EDL 9008 after the owner switched modes. The owner returned the handset to Fastboot. No authorized programmer is available, so GPT and backup reads are blocked.
 
 ## Remaining engineering work
 
@@ -62,5 +62,5 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Fastboot `oem device-info`: `Device unlocked: true`; `Device critical unlocked: true`.
 - `secure`: `yes`.
 - `partition-size:boot`: empty response; write-plan preparation is not considered validated.
-- EDL USB identity: Qualcomm `05c6:9008`; handset identity still comes only from the prior Fastboot mido session.
+- EDL USB identity: Qualcomm `05c6:9008`, confirmed by the FckMI GUI; handset identity still comes only from the prior Fastboot mido session.
 - No GPT read, backup, or physical write has been performed yet.
