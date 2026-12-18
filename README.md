@@ -37,3 +37,5 @@ The Fastboot screen creates a dry-run FlashPlan, displays image hash and partiti
 The firmware catalog is signed with Ed25519. The public key is pinned in the app; the private signing key is maintainer-held outside this repository. Updates are fetched over HTTPS, signature-checked, schema-validated, cached, and protected against version rollback. The initial mido catalog contains official Xiaomi MIUI 11 Global Fastboot and Recovery packages and crDroid 7.15. The available upstream records publish MD5/SHA-1 rather than SHA-256 for these packages, so SHA-256 remains unknown until a file is downloaded and verified against an upstream digest.
 
 See [research and feature correspondence](docs/RESEARCH.md), [contributing](CONTRIBUTING.md), and [security policy](SECURITY.md).
+
+See the [v0.1.0 acceptance status and remaining work](docs/IMPLEMENTATION_STATUS.md) for the current implementation limits and hardware-test gates.

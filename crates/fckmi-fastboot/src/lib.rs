@@ -89,6 +89,21 @@ impl Fastboot {
         self.run(&["-s", serial, "getvar", key])
     }
 
+    /// Read the bootloader lock state. Older Xiaomi bootloaders may leave
+    /// `getvar unlocked` empty, so callers may use the read-only OEM info query.
+    pub fn device_unlocked(&self, serial: &str) -> Result<Option<bool>, FastbootError> {
+        if serial.trim().is_empty() {
+            return Err(FastbootError::Failed("invalid device serial".into()));
+        }
+        if let Ok(output) = self.getvar(serial, "unlocked") {
+            if let Some(unlocked) = parse_unlocked(&output) {
+                return Ok(Some(unlocked));
+            }
+        }
+        let output = self.run(&["-s", serial, "oem", "device-info"])?;
+        Ok(parse_unlocked(&output))
+    }
+
     pub fn partition_size(&self, serial: &str, partition: &str) -> Result<u64, FastbootError> {
         if partition.is_empty()
             || !partition
@@ -160,5 +175,49 @@ impl Fastboot {
             log.push(String::from_utf8_lossy(&out.stdout).to_string());
         }
         Ok(log)
+    }
+}
+
+fn parse_unlocked(output: &str) -> Option<bool> {
+    output.lines().find_map(|line| {
+        let line = line
+            .trim()
+            .strip_prefix("(bootloader)")
+            .unwrap_or(line)
+            .trim();
+        let (key, value) = line.split_once(':')?;
+        if !matches!(
+            key.trim().to_ascii_lowercase().as_str(),
+            "unlocked" | "device unlocked"
+        ) {
+            return None;
+        }
+        match value.trim().to_ascii_lowercase().as_str() {
+            "yes" | "true" | "1" => Some(true),
+            "no" | "false" | "0" => Some(false),
+            _ => None,
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_unlocked;
+
+    #[test]
+    fn parses_standard_fastboot_unlocked_values() {
+        assert_eq!(parse_unlocked("unlocked: yes"), Some(true));
+        assert_eq!(parse_unlocked("unlocked: no"), Some(false));
+        assert_eq!(parse_unlocked("unlocked: "), None);
+    }
+
+    #[test]
+    fn parses_xiaomi_oem_device_info_without_matching_critical_state() {
+        let output = "(bootloader) Device critical unlocked: false\n(bootloader) Device unlocked: true\nOKAY";
+        assert_eq!(parse_unlocked(output), Some(true));
+        assert_eq!(
+            parse_unlocked("(bootloader) Device unlocked: false"),
+            Some(false)
+        );
     }
 }

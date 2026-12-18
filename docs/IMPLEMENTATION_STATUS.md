@@ -1,0 +1,66 @@
+# Acceptance status for v0.1.0
+
+This is the current implementation and remaining-work register. Passing CI validates software behavior only; it is not evidence of device compatibility. No stable release may be published until the owner accepts the hardware results.
+
+## Implemented
+
+- Rust workspace, Tauri 2 + Svelte/TypeScript desktop app, GPL-3.0-only, RU/EN language switch, no accounts or telemetry.
+- `mido` profile, Fastboot/EDL USB detection, official external Android Platform-Tools integration, signed Ed25519 catalog updates, local firmware download/import, original branding assets, static website source, Arch PKGBUILD, Windows NSIS workflow.
+- Fastboot single-image FlashPlan review and serial confirmation; constrained EDL single-partition GPT/backup/write commands through pinned qdl-rs; qdl-rs BSD-3-Clause license is packaged.
+- Rust unit checks, frontend diagnostics/build, Linux/Windows release compilation and `.deb`/NSIS artifact generation pass in GitHub Actions.
+- Fastboot identity was manually confirmed on the owner's mido. Read-only `oem device-info` confirmed an unlocked bootloader. No partition write has been issued.
+- A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The application previously showed the owner-matching mido entry; the corrected unlocked-state fallback will be checked in the next build.
+- The host USB layer has detected Qualcomm PID 9008 after the owner switched modes. FckMI GUI refresh confirmation is pending. The owner has no authorized programmer available, so GPT and backup reads are blocked.
+
+## Remaining engineering work
+
+### Device detection and information
+
+- USB discovery now polls every five seconds by default and can be disabled in Settings; native OS hotplug notifications and dedicated disconnect/reconnect events are not implemented yet.
+- Storage type, full partition map, per-device supported-operation reporting and a dedicated multi-device selection workflow are incomplete.
+- Broader Xiaomi compatibility is intentionally absent; only `mido` is profiled.
+
+### Fastboot and FlashPlan
+
+- ROM archive inspection, safe BAT/SH action parsing into reviewable plans, multi-partition Fastboot plans, reboot/erase flows, operation progress/cancel, post-write verification and official unlock guidance remain incomplete.
+- The current device returns an empty `partition-size:boot` value. The FlashPlan write path requires a trusted partition bound, so its dry-run is blocked until a safe bound can be obtained (for example, from the EDL GPT read) or a tested Fastboot query is identified.
+- EDL writes use a separate review DTO rather than the common FlashPlan pipeline.
+- Anti-rollback preflight and a complete data-loss impact review are not implemented.
+
+### EDL and partition manager
+
+- qdl-rs integration is limited to 9008 detection, GPT listing, selected-partition backup, and a constrained confirmed write. Hardware validation is pending.
+- Compatible-programmer matching, storage-capacity reporting, backup restore, multi-partition backup, rawprogram/patch XML validation and plan generation, and recovery workflows remain incomplete.
+- Backup SHA-256 is computed on demand; there is no trusted original hash/manifest against which to compare it.
+- Search/filter/export and automated partition-layout compatibility checks are incomplete.
+
+### Catalog and local firmware
+
+- The bundled records are MIUI 11 Global Stable (Fastboot and Recovery) and crDroid 7.15 for `mido`. Verified HyperOS, LineageOS, and Evolution X records are absent; add them only when maintainers publish verifiable compatible packages and metadata.
+- Archive extraction is path/size guarded, but manifests and flashing scripts are not converted into reviewed operation plans. XML imports are stored but not validated or executed.
+- Recovery ZIP installation instructions are not yet a guided, project-specific wizard.
+
+### GUI, website, and platform integration
+
+- Overview, devices, flash, firmware, partitions, backups, logs, settings and about have working paths. Recovery now gives guarded, source-linked ZIP instructions, but is not yet a fully project-specific installation wizard. Simple mode is not yet a complete guided wizard.
+- RU/EN coverage is incomplete for several operation details and error messages.
+- Website pages are static source only; deployment at `fckmi.blvcksyxx.xyz` is not configured or published.
+- The Arch package is built and user-locally deployed in this restricted environment. System package registration and udev rule installation require root, which the current `no new privileges` container blocks.
+- Windows USB-driver presence/installation guidance needs validation on a Windows host; no driver changes are made automatically.
+
+### Regression and release
+
+- Test coverage is currently unit-focused, including Node tests for catalog search. Missing cases include mock Fastboot/EDL integration, multiple devices, disconnect/reconnect, download interruption/cancellation, corrupted archives/signatures, XML validation, backup restore, GUI workflows and screenshots.
+- Actual EDL detection/GPT/backup require the owner to switch the phone to EDL and provide a compatible programmer they are authorized to use. Those results must be recorded separately from software tests.
+- ROM flashing requires a later, separate confirmation for the exact reviewed plan. The current session has not flashed the phone.
+- Stable tag/release `v0.1.0` remains blocked on hardware tests, acceptance of results, and the outstanding release-critical work above.
+
+## Device session recorded so far
+
+- Fastboot USB detection: one device.
+- Fastboot `product`: `mido`.
+- Fastboot `oem device-info`: `Device unlocked: true`; `Device critical unlocked: true`.
+- `secure`: `yes`.
+- `partition-size:boot`: empty response; write-plan preparation is not considered validated.
+- EDL USB identity: Qualcomm `05c6:9008`; handset identity still comes only from the prior Fastboot mido session.
+- No GPT read, backup, or physical write has been performed yet.

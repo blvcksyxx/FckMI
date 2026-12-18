@@ -51,16 +51,11 @@ fn current_fastboot_device(
         .ok_or_else(|| "Fastboot did not return a product codename".to_owned())?;
     let profile = fckmi_devices::profile(&codename)
         .ok_or_else(|| format!("Unsupported device profile: {codename}"))?;
-    let unlocked = fastboot.getvar(serial, "unlocked").ok().and_then(|output| {
-        output.lines().find_map(|line| {
-            let value = line.rsplit_once(':')?.1.trim().to_ascii_lowercase();
-            match value.as_str() {
-                "yes" | "true" | "1" => Some(true),
-                "no" | "false" | "0" => Some(false),
-                _ => None,
-            }
-        })
-    });
+    let unlocked = if codename == "mido" {
+        fastboot.device_unlocked(serial).ok().flatten()
+    } else {
+        None
+    };
     device.manufacturer = Some(profile.manufacturer.into());
     device.model = Some(profile.model.into());
     device.codename = Some(codename);
@@ -659,15 +654,9 @@ fn detect_fastboot_devices() -> DeviceResult {
                                 .map(|profile| profile.model.into());
                         }
                     }
-                    if let Ok(unlocked) = fastboot.getvar(&device.serial, "unlocked") {
-                        device.bootloader_unlocked = unlocked.lines().find_map(|line| {
-                            let value = line.split_once(':')?.1.trim().to_ascii_lowercase();
-                            match value.as_str() {
-                                "yes" | "true" | "1" => Some(true),
-                                "no" | "false" | "0" => Some(false),
-                                _ => None,
-                            }
-                        });
+                    if device.codename.as_deref() == Some("mido") {
+                        device.bootloader_unlocked =
+                            fastboot.device_unlocked(&device.serial).ok().flatten();
                     }
                 }
                 DeviceResult {
