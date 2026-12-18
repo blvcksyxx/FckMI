@@ -50,7 +50,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Overview, devices, flash, firmware, partitions, backups, logs, settings and about have working paths. Recovery now gives guarded, source-linked ZIP instructions, but is not yet a fully project-specific installation wizard. Simple mode is not yet a complete guided wizard.
 - RU/EN coverage is incomplete for several operation details and error messages.
 - Website pages are static source only; deployment at `fckmi.blvcksyxx.xyz` is not configured or published.
-- Arch package `0.1.0-8` was built natively and user-locally deployed with qdl-rs and its license. Package release `0.1.0-9` tracks the current ROM/backup changes and is pending native rebuild/redeployment. System package registration and udev rule installation require root, which the current `no new privileges` container blocks.
+- Arch package `0.1.0-8` was built natively and user-locally deployed with qdl-rs and its license. Package release `0.1.0-9` was natively built as `.pkg.tar.zst`, verified to include qdl-rs and its BSD-3-Clause license, and deployed to `~/.local/opt/fckmi/0.1.0-9`; the user launcher and desktop entry point to it. The app was started in the active Wayland session. System package registration and udev rule installation require root, which the current `no new privileges` container blocks.
 - Windows USB-driver presence/installation guidance needs validation on a Windows host; no driver changes are made automatically.
 
 ### Regression and release
