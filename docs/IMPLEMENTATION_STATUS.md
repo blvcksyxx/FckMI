@@ -10,6 +10,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Rust unit checks, frontend diagnostics/build, Linux/Windows release compilation and `.deb`/NSIS artifact generation pass in GitHub Actions.
 - Fastboot identity was manually confirmed on the owner's mido. Read-only `oem device-info` confirmed an unlocked bootloader. No partition write has been issued.
 - A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The current GUI device row omitted the backend-provided bootloader status; the next package adds a visible, localized state label.
+- The owner confirmed that Arch package `0.1.0-5` displays the mido bootloader state as unlocked in the Devices view. The UI's About/version label remains `0.1.0`; `-5` is the Arch package release number.
 - The host USB layer and FckMI GUI both detected Qualcomm EDL 9008 after the owner switched modes. The owner returned the handset to Fastboot. No authorized programmer is available, so GPT and backup reads are blocked.
 
 ## Remaining engineering work
@@ -45,7 +46,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Overview, devices, flash, firmware, partitions, backups, logs, settings and about have working paths. Recovery now gives guarded, source-linked ZIP instructions, but is not yet a fully project-specific installation wizard. Simple mode is not yet a complete guided wizard.
 - RU/EN coverage is incomplete for several operation details and error messages.
 - Website pages are static source only; deployment at `fckmi.blvcksyxx.xyz` is not configured or published.
-- The Arch package is built and user-locally deployed in this restricted environment. System package registration and udev rule installation require root, which the current `no new privileges` container blocks.
+- Arch package `0.1.0-5` was built natively and user-locally deployed with qdl-rs and its license. System package registration and udev rule installation require root, which the current `no new privileges` container blocks.
 - Windows USB-driver presence/installation guidance needs validation on a Windows host; no driver changes are made automatically.
 
 ### Regression and release
