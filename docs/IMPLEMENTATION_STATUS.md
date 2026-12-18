@@ -9,6 +9,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Fastboot single-image FlashPlan review and serial confirmation; constrained EDL single-partition GPT/backup/write commands through pinned qdl-rs; qdl-rs BSD-3-Clause license is packaged.
 - Rust unit checks, frontend diagnostics/build, Linux/Windows release compilation and `.deb`/NSIS artifact generation pass in GitHub Actions.
 - Fastboot identity was manually confirmed on the owner's mido. Read-only `oem device-info` confirmed an unlocked bootloader. No partition write has been issued.
+- A follow-up read-only Fastboot probe on the connected owner device (2026-12-19) again returned `product: mido`, `secure: yes`, and unlocked. Its live `getvar all` reported `system=0xc0000000` (3 GiB), `cache=0x10000000` (256 MiB), and `userdata=0x5ffb79e00` (25,765,060,096 bytes). It did not report `boot`, `recovery`, or `vendor` partition sizes. These measurements describe the connected handset and are not assumed for other mido devices; missing bounds remain a hard write blocker.
 - A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The current GUI device row omitted the backend-provided bootloader status; the next package adds a visible, localized state label.
 - The owner confirmed in Arch packages `0.1.0-6`, `0.1.0-7`, and `0.1.0-8` that Devices displays mido as unlocked and Settings selectors have readable dark/light text. The UI's About/version label remains `0.1.0`; `-8` was the Arch package release number at the time of that interactive check. Synthetic `rawprogram0.xml` and `patch0.xml` were both imported in the GUI; each showed one validated operation and was not executed. This checks only the local importer, not an EDL device.
 - The host USB layer and FckMI GUI both detected Qualcomm EDL 9008 after the owner switched modes. The owner returned the handset to Fastboot. No authorized programmer is available, so GPT and backup reads are blocked.
@@ -23,8 +24,8 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### Fastboot and FlashPlan
 
-- ROM archive inspection, safe BAT/SH action parsing into reviewable plans, multi-partition Fastboot plans, reboot/erase flows, operation progress/cancel, post-write verification and official unlock guidance remain incomplete.
-- The current device returns an empty `partition-size:boot` value. The FlashPlan write path requires a trusted partition bound, so its dry-run is blocked until a safe bound can be obtained (for example, from the EDL GPT read) or a tested Fastboot query is identified.
+- ROM archive inspection is guarded. The GUI now parses literal `fastboot flash PARTITION IMAGE` lines from BAT/SH scripts without executing them, verifies that referenced images are regular files beneath the script directory, and shows hashes and line numbers. It rejects shell composition, traversal, unsupported Fastboot commands, and duplicate partitions. Translating these actions into a reviewed plan, broader real-world Xiaomi script compatibility, multi-partition execution, reboot/erase flows, operation progress/cancel, post-write verification and official unlock guidance remain incomplete.
+- The current device returns empty `partition-size` values for boot, recovery, and vendor, while system/cache/userdata bounds are available live. The FlashPlan write path requires a bound for every target, so writes to targets with missing bounds remain blocked. Read-only Android block-device metadata may provide another way to collect the missing sizes without EDL.
 - EDL writes use a separate review DTO rather than the common FlashPlan pipeline.
 - Anti-rollback preflight and a complete data-loss impact review are not implemented.
 
@@ -38,7 +39,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 ### Catalog and local firmware
 
 - The bundled records are MIUI 11 Global Stable (Fastboot and Recovery), crDroid 7.15 Android 11, and Evolution X 11.12 Android 16 for `mido`. The Evolution X source publishes a direct package link and exact SHA-256 but flags that file as not up-to-date. Verified HyperOS and official LineageOS packages for `mido` are absent; LineageOS marks the device no longer maintained.
-- Archive extraction is path/size guarded, but manifests and flashing scripts are not converted into reviewed operation plans. XML imports are validated and stored for inspection but are not executed or converted into a reviewed operation plan.
+- Archive extraction is path/size guarded, but manifests and flashing scripts are not yet converted into reviewed operation plans. XML imports are validated and stored for inspection but are not executed or converted into a reviewed operation plan.
 - Recovery ZIP installation instructions are not yet a guided, project-specific wizard.
 
 ### GUI, website, and platform integration
@@ -62,6 +63,6 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Fastboot `product`: `mido`.
 - Fastboot `oem device-info`: `Device unlocked: true`; `Device critical unlocked: true`.
 - `secure`: `yes`.
-- `partition-size:boot`: empty response; write-plan preparation is not considered validated.
+- Read-only `getvar all`: partition sizes returned for system, cache, and userdata; boot, recovery, and vendor sizes were absent. See the dated measured values above. No unsupported size fallback was used.
 - EDL USB identity: Qualcomm `05c6:9008`, confirmed by the FckMI GUI; handset identity still comes only from the prior Fastboot mido session.
 - No GPT read, backup, or physical write has been performed yet.

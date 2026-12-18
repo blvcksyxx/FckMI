@@ -134,8 +134,18 @@
     if (!isTauri()) { error = t.downloadNeedsDesktop; return; }
     error = '';
     downloadStatus = '';
-    const selected = await open({ multiple: false, directory: false, filters: [{ name: 'Firmware packages', extensions: ['zip', 'tgz', 'tar', 'gz', 'img', 'bin', 'xml'] }] });
+    const selected = await open({ multiple: false, directory: false, filters: [{ name: 'Firmware packages or Fastboot scripts', extensions: ['zip', 'tgz', 'tar', 'gz', 'img', 'bin', 'xml', 'bat', 'sh'] }] });
     if (!selected || Array.isArray(selected)) return;
+    const extension = selected.split(/[\\/]/).pop()?.split('.').pop()?.toLowerCase();
+    if (extension === 'bat' || extension === 'sh') {
+      try {
+        const result = await invoke<{ actions: Array<{ partition: string; image_path: string; image_size: number; sha256: string; line: number }>; executable: boolean }>('analyze_fastboot_script', { scriptPath: selected });
+        const preview = result.actions.map((action) => `${action.partition} ← ${action.image_path.split(/[\\/]/).pop()} (${action.image_size} bytes, line ${action.line})`).join('; ');
+        downloadStatus = `${lang === 'ru' ? 'Команды Fastboot разобраны; скрипт не запускался' : 'Fastboot commands parsed; script was not run'} · ${result.actions.length} · ${preview}`;
+        logs = [...logs, `[info] Fastboot ROM script parsed without execution: ${result.actions.length} flash action(s).`, ...result.actions.map((action) => `[info] script line ${action.line}: flash ${action.partition} ${action.image_path}; bytes=${action.image_size}; sha256=${action.sha256}`)];
+      } catch (e) { downloadStatus = String(e); logs = [...logs, `[error] Fastboot script analysis failed: ${String(e)}`]; }
+      return;
+    }
     try {
       const result = await invoke<{ kind: string; destination: string; imported_files: number; bytes: number; source_sha256: string; xml_operations: number | null }>('import_firmware', { source: selected });
       const xmlNote = result.xml_operations === null ? '' : ` · XML operations validated=${result.xml_operations}; not executed`;

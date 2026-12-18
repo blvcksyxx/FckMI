@@ -2,6 +2,8 @@ use fckmi_core::{ConnectionMode, Device, FlashPlan};
 use std::{path::PathBuf, process::Command};
 use thiserror::Error;
 
+pub mod rom_script;
+
 #[derive(Debug, Error)]
 pub enum FastbootError {
     #[error("fastboot executable was not found; install official Android SDK Platform-Tools")]

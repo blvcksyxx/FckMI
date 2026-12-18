@@ -193,6 +193,68 @@ struct ImportSummary {
     xml_operations: Option<usize>,
 }
 
+#[derive(Serialize)]
+struct FastbootScriptAnalysis {
+    script_path: String,
+    actions: Vec<FastbootScriptAction>,
+    executable: bool,
+}
+
+#[derive(Serialize)]
+struct FastbootScriptAction {
+    partition: String,
+    image_path: String,
+    image_size: u64,
+    sha256: String,
+    line: usize,
+}
+
+/// Parses a Fastboot ROM script as data. The script itself is never executed.
+#[tauri::command]
+fn analyze_fastboot_script(script_path: String) -> Result<FastbootScriptAnalysis, String> {
+    let script = Path::new(&script_path);
+    let extension = script
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default();
+    if !extension.eq_ignore_ascii_case("bat") && !extension.eq_ignore_ascii_case("sh") {
+        return Err("Select a flash_all.bat or flash_all.sh file".into());
+    }
+    let metadata = std::fs::metadata(script).map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > 2 * 1024 * 1024 {
+        return Err("Fastboot script must be a non-empty regular file under 2 MiB".into());
+    }
+    let contents = std::fs::read_to_string(script)
+        .map_err(|error| format!("Fastboot script is not valid UTF-8: {error}"))?;
+    let root = script
+        .parent()
+        .ok_or_else(|| "Fastboot script has no parent directory".to_owned())?;
+    let parsed = fckmi_fastboot::rom_script::parse_flash_script(&contents, root)
+        .map_err(|error| error.to_string())?;
+    let actions = parsed
+        .into_iter()
+        .map(|action| {
+            let metadata =
+                std::fs::metadata(&action.image_path).map_err(|error| error.to_string())?;
+            let sha256 = fckmi_security::sha256_file(&action.image_path)
+                .map_err(|error| error.to_string())?;
+            Ok(FastbootScriptAction {
+                partition: action.partition,
+                image_path: action.image_path.to_string_lossy().into_owned(),
+                image_size: metadata.len(),
+                sha256,
+                line: action.line,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    tracing::info!(script = %script_path, actions = actions.len(), "Fastboot ROM script parsed; no commands executed");
+    Ok(FastbootScriptAnalysis {
+        script_path,
+        actions,
+        executable: false,
+    })
+}
+
 #[tauri::command]
 async fn import_firmware(app: tauri::AppHandle, source: String) -> Result<ImportSummary, String> {
     let source = Path::new(&source).to_path_buf();
@@ -850,6 +912,7 @@ fn main() {
             execute_edl_flash,
             firmware_catalog,
             update_firmware_catalog,
+            analyze_fastboot_script,
             import_firmware,
             download_firmware
         ])
