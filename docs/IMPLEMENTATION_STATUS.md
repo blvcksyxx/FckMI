@@ -10,7 +10,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Rust unit checks, frontend diagnostics/build, Linux/Windows release compilation and `.deb`/NSIS artifact generation pass in GitHub Actions.
 - Fastboot identity was manually confirmed on the owner's mido. Read-only `oem device-info` confirmed an unlocked bootloader. No partition write has been issued.
 - A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The current GUI device row omitted the backend-provided bootloader status; the next package adds a visible, localized state label.
-- The owner confirmed in Arch packages `0.1.0-6`, `0.1.0-7`, and `0.1.0-8` that Devices displays mido as unlocked and Settings selectors have readable dark/light text. The UI's About/version label remains `0.1.0`; `-8` is the current Arch package release number. Synthetic `rawprogram0.xml` and `patch0.xml` were both imported in the GUI; each showed one validated operation and was not executed. This checks only the local importer, not an EDL device.
+- The owner confirmed in Arch packages `0.1.0-6`, `0.1.0-7`, and `0.1.0-8` that Devices displays mido as unlocked and Settings selectors have readable dark/light text. The UI's About/version label remains `0.1.0`; `-8` was the Arch package release number at the time of that interactive check. Synthetic `rawprogram0.xml` and `patch0.xml` were both imported in the GUI; each showed one validated operation and was not executed. This checks only the local importer, not an EDL device.
 - The host USB layer and FckMI GUI both detected Qualcomm EDL 9008 after the owner switched modes. The owner returned the handset to Fastboot. No authorized programmer is available, so GPT and backup reads are blocked.
 
 ## Remaining engineering work
@@ -31,14 +31,14 @@ This is the current implementation and remaining-work register. Passing CI valid
 ### EDL and partition manager
 
 - qdl-rs integration is limited to 9008 detection, GPT listing, selected-partition backup, and a constrained confirmed write. Hardware validation is pending.
-- Compatible-programmer matching, storage-capacity reporting, backup restore, multi-partition backup, rawprogram/patch XML plan generation, and recovery workflows remain incomplete. Local `rawprogram*.xml` and `patch*.xml` imports now validate operation fields, sector ranges, LUN bounds, image paths, and patch values; validated XML is stored but never executed.
+- Compatible-programmer matching, storage-capacity reporting, backup restore, multi-partition backup, rawprogram/patch XML plan generation, and recovery workflows remain incomplete. Local `rawprogram*.xml` and `patch*.xml` imports now validate operation fields, sector arithmetic, physical-partition values, image paths, and patch values; the parser does not cross-check a physical-partition value against a device GPT. Both imports were confirmed in the GUI with one operation each. XML remains stored for inspection and is never executed or converted into a flash plan.
 - Backup SHA-256 is computed on demand; there is no trusted original hash/manifest against which to compare it.
 - Search/filter/export and automated partition-layout compatibility checks are incomplete.
 
 ### Catalog and local firmware
 
 - The bundled records are MIUI 11 Global Stable (Fastboot and Recovery), crDroid 7.15 Android 11, and Evolution X 11.12 Android 16 for `mido`. The Evolution X source publishes a direct package link and exact SHA-256 but flags that file as not up-to-date. Verified HyperOS and official LineageOS packages for `mido` are absent; LineageOS marks the device no longer maintained.
-- Archive extraction is path/size guarded, but manifests and flashing scripts are not converted into reviewed operation plans. XML imports are stored but not validated or executed.
+- Archive extraction is path/size guarded, but manifests and flashing scripts are not converted into reviewed operation plans. XML imports are validated and stored for inspection but are not executed or converted into a reviewed operation plan.
 - Recovery ZIP installation instructions are not yet a guided, project-specific wizard.
 
 ### GUI, website, and platform integration
