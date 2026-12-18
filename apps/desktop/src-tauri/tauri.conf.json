@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FckMI",
+  "version": "0.1.0",
+  "identifier": "xyz.blvcksyxx.fckmi",
+  "build": { "beforeDevCommand": "npm run dev", "devUrl": "http://localhost:1420", "beforeBuildCommand": "npm run build", "frontendDist": "../dist" },
+  "app": { "windows": [{ "title": "FckMI", "width": 1280, "height": 820, "minWidth": 1024, "minHeight": 680 }], "security": { "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost" } },
+  "bundle": { "active": true, "targets": ["nsis", "appimage", "deb", "rpm"], "icon": ["../../../branding/icon.png", "../../../branding/icon.ico"], "resources": ["resources/*"], "category": "Utility", "shortDescription": "Xiaomi and Redmi device service tool" }
+}

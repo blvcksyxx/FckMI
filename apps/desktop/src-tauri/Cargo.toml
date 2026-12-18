@@ -1,0 +1,27 @@
+[package]
+name = "fckmi-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+build = "build.rs"
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.1", features = [] }
+tauri-plugin-dialog = "=2.9.0"
+fckmi-core = { path = "../../../crates/fckmi-core" }
+fckmi-devices = { path = "../../../crates/fckmi-devices" }
+fckmi-fastboot = { path = "../../../crates/fckmi-fastboot" }
+fckmi-edl = { path = "../../../crates/fckmi-edl" }
+fckmi-firmware = { path = "../../../crates/fckmi-firmware" }
+fckmi-security = { path = "../../../crates/fckmi-security" }
+serde.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

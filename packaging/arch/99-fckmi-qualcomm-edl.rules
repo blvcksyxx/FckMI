@@ -1,0 +1,3 @@
+# Allow the active desktop user to access Qualcomm EDL/ramdump interfaces.
+SUBSYSTEM=="usb", ATTR{idVendor}=="05c6", ATTR{idProduct}=="9008", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="05c6", ATTR{idProduct}=="900e", TAG+="uaccess"

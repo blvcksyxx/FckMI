@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" role="img" aria-labelledby="title desc">
+  <title id="title">FckMI</title><desc id="desc">Monochrome F and M microchip monogram</desc>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M28 28h50M28 28v64M28 58h37"/><path d="M78 28v64l28-35 28 35V28"/>
+    <path d="M17 18v-8h22M17 102v8h22M145 18v-8h-22M145 102v8h-22" stroke-width="3"/>
+  </g>
+  <text x="174" y="74" fill="#fff" font-family="Arial,sans-serif" font-size="39" font-weight="600" letter-spacing="2">FckMI</text>
+</svg>

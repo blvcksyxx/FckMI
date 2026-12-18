@@ -1,0 +1,11 @@
+{
+  "manufacturer": "Xiaomi",
+  "model": "Redmi Note 4 / Redmi Note 4X (Snapdragon)",
+  "codename": "mido",
+  "soc": "Qualcomm MSM8953 / Snapdragon 625",
+  "storage": "eMMC",
+  "supported_operations": ["Fastboot enumeration", "Fastboot read-only information", "Recovery ROM installation assistant"],
+  "unsupported_or_unverified": ["EDL flashing", "Partition read/write", "Xiaomi Fastboot ROM flashing workflow"],
+  "identity_rule": "Never infer mido from USB VID/PID or SoC alone. Require Fastboot product codename mido.",
+  "hardware_validation": "Not tested on physical hardware"
+}

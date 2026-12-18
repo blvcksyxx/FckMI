@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fckmi.blvcksyxx.xyz/schemas/firmware.schema.json",
+  "title": "FckMI firmware catalog record",
+  "type": "object",
+  "required": ["device_codename", "rom_name", "rom_version", "android_version", "release_date", "download_url", "source_url", "signature_availability", "installation_method", "gapps_status", "maintainer", "official", "maintenance_status", "known_issues"],
+  "properties": {
+    "device_codename": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+    "rom_name": { "type": "string", "minLength": 1 },
+    "rom_version": { "type": "string", "minLength": 1 },
+    "android_version": { "type": "string", "minLength": 1 },
+    "release_date": { "type": "string", "format": "date" },
+    "file_name": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "download_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "source_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "file_size_bytes": { "type": ["integer", "null"], "minimum": 1 },
+    "sha256": { "type": ["string", "null"], "pattern": "^[A-Fa-f0-9]{64}$" },
+    "signature_availability": { "type": "string" },
+    "installation_method": { "type": "string" },
+    "gapps_status": { "type": "string" },
+    "maintainer": { "type": "string" },
+    "official": { "type": "boolean" },
+    "maintenance_status": { "type": "string" },
+    "known_issues": { "type": "array", "items": { "type": "string" } },
+    "metadata_source": { "type": "string", "format": "uri" }
+  },
+  "additionalProperties": false
+}

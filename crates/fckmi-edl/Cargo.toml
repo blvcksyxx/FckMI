@@ -1,0 +1,13 @@
+[package]
+name = "fckmi-edl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+nusb.workspace = true
+fckmi-security = { path = "../fckmi-security" }
+thiserror.workspace = true
+serde.workspace = true

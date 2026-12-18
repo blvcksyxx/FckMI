@@ -1,0 +1,13 @@
+[package]
+name = "fckmi-fastboot"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+fckmi-core = { path = "../fckmi-core" }
+fckmi-security = { path = "../fckmi-security" }
+serde.workspace = true
+thiserror.workspace = true

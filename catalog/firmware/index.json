@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "firmware": [
+    {
+      "codename": "mido",
+      "rom_name": "MIUI 11 Global Stable (Fastboot)",
+      "version": "V11.0.2.0.NCFMIXM",
+      "android_version": "7.0",
+      "release_date": "2019-11-19",
+      "file_name": "mido_global_images_V11.0.2.0.NCFMIXM_20191107.0000.00_7.0_global_91ed4d2a3f.tgz",
+      "download_url": "https://bigota.d.miui.com/V11.0.2.0.NCFMIXM/mido_global_images_V11.0.2.0.NCFMIXM_20191107.0000.00_7.0_global_91ed4d2a3f.tgz",
+      "source_url": "https://xmfirmwareupdater.com/miui/mido/stable/V11.0.2.0.NCFMIXM/",
+      "file_size_bytes": null,
+      "sha256": null,
+      "signature": "MD5 91ed4d2a3fc1eb3329d6b9a8adeacb2c (upstream tracker; SHA-256 not published)",
+      "installation_method": "Fastboot ROM; extract and review the supported manifest before flashing with the official Mi Flash workflow. Requires an unlocked bootloader. Never lock the bootloader unless region and device compatibility are confirmed.",
+      "gapps": "MIUI stock package; Google apps included in Global ROM",
+      "maintainer": "Xiaomi; metadata checked against XM Firmware Updater",
+      "official": true,
+      "maintenance": "archived official release",
+      "known_issues": ["Legacy Android 7.0 release. Confirm the phone is the Global mido variant and check anti-rollback/region requirements before any write."]
+    },
+    {
+      "codename": "mido",
+      "rom_name": "MIUI 11 Global Stable (Recovery)",
+      "version": "V11.0.2.0.NCFMIXM",
+      "android_version": "7.0",
+      "release_date": "2019-11-19",
+      "file_name": "miui_HMNote4XGlobal_V11.0.2.0.NCFMIXM_83170d3e3a_7.0.zip",
+      "download_url": "https://bigota.d.miui.com/V11.0.2.0.NCFMIXM/miui_HMNote4XGlobal_V11.0.2.0.NCFMIXM_83170d3e3a_7.0.zip",
+      "source_url": "https://xmfirmwareupdater.com/miui/mido/stable/V11.0.2.0.NCFMIXM/",
+      "file_size_bytes": null,
+      "sha256": null,
+      "signature": "MD5 83170d3e3a367f70cff4395b5e55ba74 (upstream tracker; SHA-256 not published)",
+      "installation_method": "Recovery package; use only the matching stock updater or compatible recovery. Do not send this ZIP to Fastboot or EDL.",
+      "gapps": "MIUI stock package; Google apps included in Global ROM",
+      "maintainer": "Xiaomi; metadata checked against XM Firmware Updater",
+      "official": true,
+      "maintenance": "archived official release",
+      "known_issues": ["Legacy Android 7.0 release. Confirm the exact region and supported update path before installation."]
+    },
+    {
+      "codename": "mido",
+      "rom_name": "crDroid Android",
+      "version": "7.15",
+      "android_version": "11",
+      "release_date": "2022-02-23",
+      "file_name": "crDroidAndroid-11.0-20220220-mido-v7.15.zip",
+      "download_url": "https://sourceforge.net/projects/crdroid/files/mido/7.x/crDroidAndroid-11.0-20220220-mido-v7.15.zip/download",
+      "source_url": "https://sourceforge.net/projects/crdroid/files/mido/7.x/",
+      "file_size_bytes": null,
+      "sha256": null,
+      "signature": "SHA-1 b3f90761618c22e521b307f6421c59a1c9b86828 (crDroidDL; SHA-256 not listed)",
+      "installation_method": "Recovery ZIP; install through compatible recovery, never via Fastboot/EDL",
+      "gapps": "Upstream package; verify package contents before optional add-ons",
+      "maintainer": "crDroid project listing",
+      "official": true,
+      "maintenance": "archived release",
+      "known_issues": ["Legacy Android 11 release; consult upstream notes and device-specific installation guide."]
+    }
+  ]
+}

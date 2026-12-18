@@ -1,0 +1,20 @@
+{
+  "device_codename": "mido",
+  "rom_name": "crDroid Android",
+  "rom_version": "7.15",
+  "android_version": "11",
+  "release_date": "2022-02-20",
+  "file_name": "crDroidAndroid-11.0-20220220-mido-v7.15.zip",
+  "download_url": "https://sourceforge.net/projects/crdroid/files/mido/7.x/crDroidAndroid-11.0-20220220-mido-v7.15.zip/download",
+  "source_url": "https://sourceforge.net/projects/crdroid/files/mido/7.x/",
+  "file_size_bytes": null,
+  "sha256": null,
+  "signature_availability": "not listed on source index",
+  "installation_method": "Recovery ZIP; install in a compatible recovery, not Fastboot or EDL",
+  "gapps_status": "Use upstream package as published; verify contents before optional add-ons",
+  "maintainer": "See upstream project listing",
+  "official": true,
+  "maintenance_status": "archived release",
+  "known_issues": ["Legacy Android 11 release; consult upstream notes and device-specific installation guide."],
+  "metadata_source": "SourceForge crDroid mido 7.x directory"
+}

@@ -1,0 +1,744 @@
+use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan};
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+use tauri::{Emitter, Manager};
+
+#[derive(Serialize)]
+struct DeviceResult {
+    devices: Vec<Device>,
+    backend_available: bool,
+    message: Option<String>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct FlashReview {
+    plan: FlashPlan,
+    device_model: String,
+    image_sha256: String,
+}
+
+#[derive(Serialize)]
+struct FlashExecutionResult {
+    log: Vec<String>,
+    device_serial: String,
+    partition: String,
+}
+
+fn safe_fastboot_partition(partition: &str) -> bool {
+    matches!(partition, "boot" | "recovery" | "system" | "vendor")
+}
+
+fn current_fastboot_device(
+    fastboot: &fckmi_fastboot::Fastboot,
+    serial: &str,
+) -> Result<Device, String> {
+    let mut device = fastboot
+        .enumerate()
+        .map_err(|error| error.to_string())?
+        .into_iter()
+        .find(|device| device.serial == serial)
+        .ok_or_else(|| "Selected Fastboot device is no longer connected".to_owned())?;
+    let product = fastboot
+        .getvar(serial, "product")
+        .map_err(|error| error.to_string())?;
+    let codename = product
+        .lines()
+        .find_map(|line| {
+            line.rsplit_once(':')
+                .map(|(_, value)| value.trim().to_owned())
+        })
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| "Fastboot did not return a product codename".to_owned())?;
+    let profile = fckmi_devices::profile(&codename)
+        .ok_or_else(|| format!("Unsupported device profile: {codename}"))?;
+    let unlocked = fastboot.getvar(serial, "unlocked").ok().and_then(|output| {
+        output.lines().find_map(|line| {
+            let value = line.rsplit_once(':')?.1.trim().to_ascii_lowercase();
+            match value.as_str() {
+                "yes" | "true" | "1" => Some(true),
+                "no" | "false" | "0" => Some(false),
+                _ => None,
+            }
+        })
+    });
+    device.manufacturer = Some(profile.manufacturer.into());
+    device.model = Some(profile.model.into());
+    device.codename = Some(codename);
+    device.soc = Some(profile.soc.into());
+    device.mode = ConnectionMode::Fastboot;
+    device.bootloader_unlocked = unlocked;
+    Ok(device)
+}
+
+#[tauri::command]
+fn prepare_fastboot_flash(
+    serial: String,
+    partition: String,
+    image_path: String,
+) -> Result<FlashReview, String> {
+    if !safe_fastboot_partition(&partition) {
+        return Err(
+            "Only boot, recovery, system and vendor are available in the reviewed mido flow".into(),
+        );
+    }
+    let fastboot = fckmi_fastboot::Fastboot::discover().map_err(|error| error.to_string())?;
+    let device = current_fastboot_device(&fastboot, &serial)?;
+    if device.codename.as_deref() != Some("mido") {
+        return Err("This reviewed flow currently supports mido only".into());
+    }
+    if device.bootloader_unlocked != Some(true) {
+        return Err("Fastboot must confirm the bootloader is unlocked".into());
+    }
+    let partition_size = fastboot
+        .partition_size(&serial, &partition)
+        .map_err(|error| error.to_string())?;
+    let image = Path::new(&image_path);
+    if image
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_none_or(|extension| !extension.eq_ignore_ascii_case("img"))
+    {
+        return Err(
+            "Select a single .img file; archives and recovery ZIPs are not Fastboot images".into(),
+        );
+    }
+    let metadata = std::fs::metadata(image).map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() == 0 {
+        return Err("Selected image is empty or is not a regular file".into());
+    }
+    let image_sha256 = fckmi_security::sha256_file(image).map_err(|error| error.to_string())?;
+    let plan = FlashPlan {
+        device_serial: serial,
+        expected_codename: "mido".into(),
+        actions: vec![FlashAction {
+            partition,
+            image_path: image_path.clone(),
+            image_size: metadata.len(),
+            expected_sha256: image_sha256.clone(),
+            partition_size: Some(partition_size),
+        }],
+        erases_user_data: false,
+        dry_run: true,
+    };
+    plan.validate().map_err(|error| error.to_string())?;
+    tracing::info!(serial = %plan.device_serial, partition = %plan.actions[0].partition, bytes = metadata.len(), sha256 = %image_sha256, "Fastboot dry-run plan prepared");
+    Ok(FlashReview {
+        plan,
+        device_model: device.model.unwrap_or_else(|| "mido".into()),
+        image_sha256,
+    })
+}
+
+#[tauri::command]
+fn execute_fastboot_flash(
+    reviewed_plan: FlashPlan,
+    confirmation_serial: String,
+) -> Result<FlashExecutionResult, String> {
+    if !reviewed_plan.dry_run {
+        return Err("Only a dry-run plan can be submitted for final review".into());
+    }
+    if confirmation_serial != reviewed_plan.device_serial {
+        return Err("Type the exact device serial to confirm this write".into());
+    }
+    if reviewed_plan.actions.len() != 1 {
+        return Err("The reviewed UI flow accepts exactly one partition action".into());
+    }
+    let action = &reviewed_plan.actions[0];
+    if !safe_fastboot_partition(&action.partition) {
+        return Err("This partition is blocked by the mido safety policy".into());
+    }
+    let partition_name = action.partition.clone();
+    let fastboot = fckmi_fastboot::Fastboot::discover().map_err(|error| error.to_string())?;
+    let device = current_fastboot_device(&fastboot, &reviewed_plan.device_serial)?;
+    if device.codename.as_deref() != Some(reviewed_plan.expected_codename.as_str()) {
+        return Err("Device codename changed after review".into());
+    }
+    let current_size = fastboot
+        .partition_size(&reviewed_plan.device_serial, &action.partition)
+        .map_err(|error| error.to_string())?;
+    if Some(current_size) != action.partition_size {
+        return Err("Partition size changed after review; prepare a new plan".into());
+    }
+    let mut executable_plan = reviewed_plan;
+    executable_plan.dry_run = false;
+    let log = fastboot
+        .execute_confirmed(&executable_plan, &device, true)
+        .map_err(|error| error.to_string())?;
+    tracing::info!(serial = %executable_plan.device_serial, partition = %partition_name, "Confirmed Fastboot flash completed");
+    Ok(FlashExecutionResult {
+        log,
+        device_serial: executable_plan.device_serial,
+        partition: partition_name,
+    })
+}
+
+#[derive(Serialize, Clone)]
+struct FirmwareProgress {
+    codename: String,
+    version: String,
+    downloaded_bytes: u64,
+    total_bytes: Option<u64>,
+}
+
+#[derive(Serialize)]
+struct DownloadSummary {
+    path: String,
+    bytes: u64,
+    sha256: String,
+    trusted_checksum_verified: bool,
+}
+
+#[derive(Serialize)]
+struct ImportSummary {
+    kind: String,
+    destination: String,
+    imported_files: usize,
+    bytes: u64,
+    source_sha256: String,
+}
+
+#[tauri::command]
+async fn import_firmware(app: tauri::AppHandle, source: String) -> Result<ImportSummary, String> {
+    let source = Path::new(&source).to_path_buf();
+    if !source.is_file() {
+        return Err("Selected firmware file is not accessible".into());
+    }
+    let source_sha256 = fckmi_security::sha256_file(&source).map_err(|error| error.to_string())?;
+    let destination_root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("imports");
+    std::fs::create_dir_all(&destination_root).map_err(|error| error.to_string())?;
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|error| error.to_string())?
+        .as_nanos();
+    let destination = destination_root.join(unique.to_string());
+    let report = tauri::async_runtime::spawn_blocking(move || {
+        fckmi_firmware::import::import_local(&source, &destination, 100_000, 4 * 1024 * 1024 * 1024)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map_err(|error| error.to_string())?;
+    let kind = match report.kind {
+        fckmi_firmware::import::LocalFirmwareKind::FastbootArchive => "Fastboot archive",
+        fckmi_firmware::import::LocalFirmwareKind::EdlArchive => "EDL archive",
+        fckmi_firmware::import::LocalFirmwareKind::RecoveryZip => "Recovery ZIP",
+        fckmi_firmware::import::LocalFirmwareKind::Image => "Partition image",
+        fckmi_firmware::import::LocalFirmwareKind::RawprogramXml => "Rawprogram XML",
+        fckmi_firmware::import::LocalFirmwareKind::PatchXml => "Patch XML",
+    };
+    tracing::info!(
+        kind,
+        imported_files = report.imported_files,
+        bytes = report.bytes,
+        "Firmware package imported locally"
+    );
+    Ok(ImportSummary {
+        kind: kind.into(),
+        destination: report.destination.to_string_lossy().into_owned(),
+        imported_files: report.imported_files,
+        bytes: report.bytes,
+        source_sha256,
+    })
+}
+
+#[derive(Serialize)]
+struct EdlDeviceResult {
+    devices: Vec<fckmi_edl::EdlDevice>,
+    backend_available: bool,
+    message: Option<String>,
+}
+
+#[derive(Serialize)]
+struct EdlBackupResult {
+    path: String,
+    log: String,
+    bytes: u64,
+    sha256: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct EdlFlashReview {
+    serial: String,
+    storage: String,
+    lun: u8,
+    loader_path: String,
+    partition: String,
+    start_sector: u64,
+    partition_size: u64,
+    image_path: String,
+    image_sha256: String,
+    image_size: u64,
+    dry_run: bool,
+}
+
+#[derive(Serialize)]
+struct EdlFlashResult {
+    log: String,
+    sha256: String,
+    bytes: u64,
+}
+
+fn parse_storage(value: &str) -> Result<fckmi_edl::StorageType, String> {
+    match value {
+        "emmc" => Ok(fckmi_edl::StorageType::Emmc),
+        "ufs" => Ok(fckmi_edl::StorageType::Ufs),
+        "nvme" => Ok(fckmi_edl::StorageType::Nvme),
+        "nand" => Ok(fckmi_edl::StorageType::Nand),
+        _ => Err("Storage type must be emmc, ufs, nvme or nand".into()),
+    }
+}
+
+fn validate_edl_serial(serial: &str) -> Result<(), String> {
+    let found = fckmi_edl::detect_devices().map_err(|error| error.to_string())?;
+    if found
+        .iter()
+        .filter(|device| device.product_id == 0x9008)
+        .filter_map(|device| device.qdl_serial.as_deref())
+        .any(|value| value == serial)
+    {
+        Ok(())
+    } else {
+        Err("Selected EDL USB serial is no longer connected or could not be identified".into())
+    }
+}
+
+fn safe_edl_partition(partition: &str) -> bool {
+    matches!(partition, "boot" | "recovery" | "system" | "vendor")
+}
+
+#[tauri::command]
+async fn prepare_edl_flash(
+    loader_path: String,
+    storage: String,
+    lun: u8,
+    serial: String,
+    partition: String,
+    image_path: String,
+) -> Result<EdlFlashReview, String> {
+    let storage_type = parse_storage(&storage)?;
+    validate_edl_serial(&serial)?;
+    if !safe_edl_partition(&partition) {
+        return Err(
+            "Only boot, recovery, system and vendor are permitted by the EDL write policy".into(),
+        );
+    }
+    let loader = Path::new(&loader_path);
+    if !loader.is_file() {
+        return Err("Select a compatible programmer you are authorized to use".into());
+    }
+    let image = Path::new(&image_path);
+    let metadata = std::fs::metadata(image).map_err(|error| error.to_string())?;
+    let image_extension_ok = image
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            extension.eq_ignore_ascii_case("img") || extension.eq_ignore_ascii_case("bin")
+        });
+    if !image_extension_ok || !metadata.is_file() || metadata.len() == 0 {
+        return Err("Selected image is empty or is not a regular file".into());
+    }
+    let image_sha256 = fckmi_security::sha256_file(image).map_err(|error| error.to_string())?;
+    let loader_for_read = loader_path.clone();
+    let serial_for_read = serial.clone();
+    let partitions = tauri::async_runtime::spawn_blocking(move || {
+        let output = fckmi_edl::read_gpt(
+            Path::new(&loader_for_read),
+            storage_type,
+            lun,
+            Some(&serial_for_read),
+        )
+        .map_err(|error| error.to_string())?;
+        Ok::<_, String>(fckmi_edl::parse_gpt(&output))
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+    let target = partitions
+        .iter()
+        .find(|entry| entry.name == partition)
+        .ok_or_else(|| "Selected partition was not found in the live GPT".to_owned())?;
+    if metadata.len() > target.size_bytes {
+        return Err("Image exceeds the live GPT partition size".into());
+    }
+    tracing::warn!(serial = %serial, partition = %partition, bytes = metadata.len(), "EDL write dry-run plan prepared; no device write issued");
+    Ok(EdlFlashReview {
+        serial,
+        storage,
+        lun,
+        loader_path,
+        partition,
+        start_sector: target.start_sector,
+        partition_size: target.size_bytes,
+        image_path,
+        image_sha256,
+        image_size: metadata.len(),
+        dry_run: true,
+    })
+}
+
+#[tauri::command]
+async fn execute_edl_flash(
+    reviewed_plan: EdlFlashReview,
+    confirmation_serial: String,
+    confirmed_mido: bool,
+) -> Result<EdlFlashResult, String> {
+    if !reviewed_plan.dry_run || confirmation_serial != reviewed_plan.serial || !confirmed_mido {
+        return Err("A dry-run plan, exact serial confirmation, and owner confirmation of the mido model are required".into());
+    }
+    if !safe_edl_partition(&reviewed_plan.partition) {
+        return Err("This partition is blocked by the EDL safety policy".into());
+    }
+    validate_edl_serial(&reviewed_plan.serial)?;
+    let storage = parse_storage(&reviewed_plan.storage)?;
+    let loader = reviewed_plan.loader_path.clone();
+    let serial = reviewed_plan.serial.clone();
+    let lun = reviewed_plan.lun;
+    let partition = reviewed_plan.partition.clone();
+    let plan_start = reviewed_plan.start_sector;
+    let plan_size = reviewed_plan.partition_size;
+    let (current_start, current_size) = tauri::async_runtime::spawn_blocking(move || {
+        let output = fckmi_edl::read_gpt(Path::new(&loader), storage, lun, Some(&serial))
+            .map_err(|error| error.to_string())?;
+        let entry = fckmi_edl::parse_gpt(&output)
+            .into_iter()
+            .find(|entry| entry.name == partition)
+            .ok_or_else(|| "Selected partition disappeared from the live GPT".to_owned())?;
+        Ok::<_, String>((entry.start_sector, entry.size_bytes))
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+    if current_start != plan_start || current_size != plan_size {
+        return Err("Live GPT changed after review; prepare a new EDL plan".into());
+    }
+    let digest = reviewed_plan.image_sha256.clone();
+    let bytes = reviewed_plan.image_size;
+    let loader_path = reviewed_plan.loader_path;
+    let serial = reviewed_plan.serial;
+    let partition = reviewed_plan.partition;
+    let partition_log = partition.clone();
+    let image_path = reviewed_plan.image_path;
+    let image_sha256 = reviewed_plan.image_sha256;
+    let lun = reviewed_plan.lun;
+    let log = tauri::async_runtime::spawn_blocking(move || {
+        let request = fckmi_edl::EdlWriteRequest {
+            loader: Path::new(&loader_path),
+            storage,
+            lun,
+            serial: &serial,
+            partition: &partition,
+            image: Path::new(&image_path),
+            expected_sha256: &image_sha256,
+            partition_size: plan_size,
+        };
+        fckmi_edl::write_partition_confirmed(request, true)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map_err(|error| error.to_string())?;
+    tracing::warn!(partition = %partition_log, bytes, sha256 = %digest, "Owner-confirmed EDL partition write completed");
+    Ok(EdlFlashResult {
+        log,
+        sha256: digest,
+        bytes,
+    })
+}
+
+#[tauri::command]
+async fn read_edl_gpt(
+    loader_path: String,
+    storage: String,
+    lun: u8,
+    serial: String,
+) -> Result<Vec<fckmi_edl::EdlPartition>, String> {
+    let storage = parse_storage(&storage)?;
+    validate_edl_serial(&serial)?;
+    let output = tauri::async_runtime::spawn_blocking(move || {
+        fckmi_edl::read_gpt(Path::new(&loader_path), storage, lun, Some(&serial))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map_err(|error| error.to_string())?;
+    let partitions = fckmi_edl::parse_gpt(&output);
+    if partitions.is_empty() {
+        return Err("qdl-rs returned no parseable GPT entries".into());
+    }
+    tracing::info!(partition_count = partitions.len(), "EDL GPT read completed");
+    Ok(partitions)
+}
+
+#[tauri::command]
+async fn backup_edl_partition(
+    app: tauri::AppHandle,
+    loader_path: String,
+    storage: String,
+    lun: u8,
+    serial: String,
+    partition: String,
+) -> Result<EdlBackupResult, String> {
+    let storage = parse_storage(&storage)?;
+    validate_edl_serial(&serial)?;
+    if !partition
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+        || partition.is_empty()
+    {
+        return Err("Invalid partition name".into());
+    }
+    let directory = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("backups")
+        .join("edl")
+        .join(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_err(|error| error.to_string())?
+                .as_nanos()
+                .to_string(),
+        );
+    let image = directory.join(&partition);
+    let partition_log = partition.clone();
+    let path = tauri::async_runtime::spawn_blocking({
+        let directory = directory.clone();
+        move || {
+            fckmi_edl::backup_partition(
+                Path::new(&loader_path),
+                storage,
+                lun,
+                Some(&serial),
+                &partition,
+                &directory,
+            )
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map_err(|error| error.to_string())?;
+    let metadata = std::fs::metadata(&image).map_err(|error| error.to_string())?;
+    let sha256 = fckmi_security::sha256_file(&image).map_err(|error| error.to_string())?;
+    tracing::info!(partition = %partition_log, bytes = metadata.len(), sha256 = %sha256, "EDL partition backup completed");
+    Ok(EdlBackupResult {
+        path: image.to_string_lossy().into_owned(),
+        log: path,
+        bytes: metadata.len(),
+        sha256,
+    })
+}
+
+#[tauri::command]
+fn detect_edl_devices() -> EdlDeviceResult {
+    let qdl_available = fckmi_edl::qdl_rs_status().is_ok();
+    match fckmi_edl::detect_devices() {
+        Ok(devices) => EdlDeviceResult {
+            devices,
+            backend_available: qdl_available,
+            message: if qdl_available {
+                None
+            } else {
+                Some("Install qdl-rs to start an EDL session; no programmer is bundled.".into())
+            },
+        },
+        Err(error) => EdlDeviceResult {
+            devices: vec![],
+            backend_available: qdl_available,
+            message: Some(error.to_string()),
+        },
+    }
+}
+
+#[tauri::command]
+fn detect_fastboot_devices() -> DeviceResult {
+    tracing::info!("Starting Fastboot device discovery");
+    match fckmi_fastboot::Fastboot::discover() {
+        Ok(fastboot) => match fastboot.enumerate() {
+            Ok(mut devices) => {
+                tracing::info!(device_count = devices.len(), "Fastboot discovery completed");
+                for device in &mut devices {
+                    if let Ok(product) = fastboot.getvar(&device.serial, "product") {
+                        let value = product.lines().find_map(|line| {
+                            line.split_once(':')
+                                .map(|(_, value)| value.trim().to_owned())
+                        });
+                        if let Some(codename) = value.filter(|value| !value.is_empty()) {
+                            device.codename = Some(codename.clone());
+                            device.model = fckmi_devices::profile(&codename)
+                                .map(|profile| profile.model.into());
+                        }
+                    }
+                    if let Ok(unlocked) = fastboot.getvar(&device.serial, "unlocked") {
+                        device.bootloader_unlocked = unlocked.lines().find_map(|line| {
+                            let value = line.split_once(':')?.1.trim().to_ascii_lowercase();
+                            match value.as_str() {
+                                "yes" | "true" | "1" => Some(true),
+                                "no" | "false" | "0" => Some(false),
+                                _ => None,
+                            }
+                        });
+                    }
+                }
+                DeviceResult {
+                    devices,
+                    backend_available: true,
+                    message: None,
+                }
+            }
+            Err(error) => {
+                tracing::error!(error = %error, "Fastboot discovery failed");
+                DeviceResult {
+                    devices: vec![],
+                    backend_available: false,
+                    message: Some(error.to_string()),
+                }
+            }
+        },
+        Err(error) => {
+            tracing::warn!(error = %error, "Fastboot executable is unavailable");
+            DeviceResult {
+                devices: vec![],
+                backend_available: false,
+                message: Some(error.to_string()),
+            }
+        }
+    }
+}
+
+#[tauri::command]
+fn firmware_catalog(app: tauri::AppHandle) -> Vec<fckmi_firmware::FirmwareRecord> {
+    let cache_path = app
+        .path()
+        .app_data_dir()
+        .ok()
+        .map(|path| path.join("catalog-v1.json"));
+    cache_path
+        .and_then(|path| {
+            fckmi_firmware::catalog_updates::cached_catalog(&path)
+                .ok()
+                .flatten()
+        })
+        .map(|(_, records)| records)
+        .unwrap_or_else(fckmi_firmware::bundled_catalog)
+}
+
+#[tauri::command]
+async fn update_firmware_catalog(app: tauri::AppHandle) -> Result<u64, String> {
+    let path = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("catalog-v1.json");
+    let (version, records) = fckmi_firmware::catalog_updates::fetch_and_cache(&path)
+        .await
+        .map_err(|error| error.to_string())?;
+    tracing::info!(
+        catalog_version = version,
+        records = records.len(),
+        "Verified signed firmware catalog update"
+    );
+    Ok(version)
+}
+
+#[tauri::command]
+async fn download_firmware(
+    app: tauri::AppHandle,
+    codename: String,
+    version: String,
+) -> Result<DownloadSummary, String> {
+    let record = firmware_catalog(app.clone())
+        .into_iter()
+        .find(|item| item.codename == codename && item.version == version)
+        .ok_or_else(|| "Firmware record is not in the bundled catalog".to_owned())?;
+    if Path::new(&record.file_name)
+        .file_name()
+        .and_then(|name| name.to_str())
+        != Some(record.file_name.as_str())
+    {
+        return Err("Catalog contains an unsafe filename".into());
+    }
+    let destination = app
+        .path()
+        .download_dir()
+        .map_err(|error| error.to_string())?
+        .join("FckMI")
+        .join(&record.codename)
+        .join(&record.file_name);
+    let app_handle = app.clone();
+    let progress_codename = record.codename.clone();
+    let progress_version = record.version.clone();
+    let report = fckmi_firmware::download::download_resumable_with_progress(
+        &record.download_url,
+        &destination,
+        record.sha256.as_deref(),
+        record.file_size_bytes,
+        4 * 1024 * 1024 * 1024,
+        move |downloaded_bytes, total_bytes| {
+            let _ = app_handle.emit(
+                "firmware-download-progress",
+                FirmwareProgress {
+                    codename: progress_codename.clone(),
+                    version: progress_version.clone(),
+                    downloaded_bytes,
+                    total_bytes,
+                },
+            );
+        },
+    )
+    .await
+    .map_err(|error| error.to_string())?;
+    tracing::info!(
+        codename = %record.codename,
+        version = %record.version,
+        bytes = report.bytes,
+        sha256 = %report.sha256,
+        trusted_checksum_verified = report.checksum_verified,
+        "Firmware download completed"
+    );
+    Ok(DownloadSummary {
+        path: report.path.to_string_lossy().into_owned(),
+        bytes: report.bytes,
+        sha256: report.sha256,
+        trusted_checksum_verified: report.checksum_verified,
+    })
+}
+
+fn main() {
+    let _ = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::INFO)
+        .try_init();
+    tauri::Builder::default()
+        .setup(|app| {
+            let executable = if cfg!(windows) {
+                "qdl-rs.exe"
+            } else {
+                "qdl-rs"
+            };
+            let bundled_qdl = app
+                .path()
+                .resource_dir()?
+                .join("resources")
+                .join(executable);
+            if bundled_qdl.is_file() {
+                std::env::set_var("FCKMI_QDL_RS", bundled_qdl);
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            detect_fastboot_devices,
+            prepare_fastboot_flash,
+            execute_fastboot_flash,
+            detect_edl_devices,
+            read_edl_gpt,
+            backup_edl_partition,
+            prepare_edl_flash,
+            execute_edl_flash,
+            firmware_catalog,
+            update_firmware_catalog,
+            import_firmware,
+            download_firmware
+        ])
+        .plugin(tauri_plugin_dialog::init())
+        .run(tauri::generate_context!())
+        .expect("error while running FckMI desktop application");
+}

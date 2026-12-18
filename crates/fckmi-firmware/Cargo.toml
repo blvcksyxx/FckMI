@@ -1,0 +1,18 @@
+[package]
+name = "fckmi-firmware"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+fckmi-security = { path = "../fckmi-security" }
+flate2.workspace = true
+tar.workspace = true
+zip.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+serde_json.workspace = true

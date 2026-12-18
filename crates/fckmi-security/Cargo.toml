@@ -1,0 +1,11 @@
+[package]
+name = "fckmi-security"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+sha2.workspace = true
+ed25519-dalek.workspace = true

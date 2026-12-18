@@ -1,0 +1,10 @@
+/target
+*.pkg.tar.zst
+*.src.tar.gz
+catalog-signing-key.pem
+node_modules/
+/apps/desktop/dist
+/apps/desktop/src-tauri/target
+/apps/desktop/src-tauri/gen
+*.log
+*.partial

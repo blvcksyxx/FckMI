@@ -1,0 +1,102 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  rust:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tauri Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npm run build
+        working-directory: apps/desktop
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - run: cargo build --workspace --release
+  desktop-ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npm run check
+        working-directory: apps/desktop
+      - run: npm run build
+        working-directory: apps/desktop
+  packages:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            bundle: deb
+            artifact: linux-deb
+          - os: windows-2022
+            bundle: nsis
+            artifact: windows-nsis
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: qualcomm/qdlrs
+          ref: 6f9d0e2435dae819e631b041377ae75073fcb633
+          path: _build/qdlrs
+      - name: Install Linux package dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        run: choco install nsis -y
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: apps/desktop
+      - name: Build bundled qdl-rs backend
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release --locked --manifest-path _build/qdlrs/cli/Cargo.toml
+          mkdir -p apps/desktop/src-tauri/resources
+          cp _build/qdlrs/target/release/qdl-rs apps/desktop/src-tauri/resources/qdl-rs
+          cp licenses/qdlrs-BSD-3-Clause.txt apps/desktop/src-tauri/resources/LICENSE-qdlrs.txt
+      - name: Build bundled qdl-rs backend
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cargo build --release --locked --manifest-path _build/qdlrs/cli/Cargo.toml
+          New-Item -ItemType Directory -Force apps/desktop/src-tauri/resources | Out-Null
+          Copy-Item _build/qdlrs/target/release/qdl-rs.exe apps/desktop/src-tauri/resources/qdl-rs.exe
+          Copy-Item licenses/qdlrs-BSD-3-Clause.txt apps/desktop/src-tauri/resources/LICENSE-qdlrs.txt
+      - run: npm run tauri build -- --bundles ${{ matrix.bundle }}
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fckmi-${{ matrix.artifact }}
+          path: target/release/bundle/**
+          if-no-files-found: error

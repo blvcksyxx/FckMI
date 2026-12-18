@@ -1,0 +1,29 @@
+pkgname=fckmi
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Open-source Xiaomi and Redmi Qualcomm device service utility'
+arch=('x86_64')
+url='https://fckmi.blvcksyxx.xyz'
+license=('GPL-3.0-only')
+depends=('webkit2gtk-4.1' 'gtk3' 'openssl' 'android-tools')
+makedepends=('rust' 'cargo' 'npm' 'nodejs')
+makedepends+=('git')
+source=("FckMI::git+https://github.com/blvcksyxx/FckMI.git#branch=main"
+        "qdlrs::git+https://github.com/qualcomm/qdlrs.git#commit=6f9d0e2435dae819e631b041377ae75073fcb633")
+sha256sums=('SKIP' 'SKIP')
+build() {
+  cargo build --release --locked --manifest-path "${srcdir}/qdlrs/cli/Cargo.toml"
+  cd "${srcdir}/FckMI/apps/desktop"
+  npm ci
+  npm run tauri build -- --no-bundle
+}
+package() {
+  cd "${srcdir}/FckMI"
+  install -Dm755 target/release/fckmi-desktop "${pkgdir}/usr/bin/fckmi"
+  install -Dm755 "${srcdir}/qdlrs/target/release/qdl-rs" "${pkgdir}/usr/bin/qdl-rs"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/fckmi/LICENSE"
+  install -Dm644 "${srcdir}/qdlrs/LICENSE" "${pkgdir}/usr/share/licenses/fckmi/LICENSE-qdlrs"
+  install -Dm644 branding/icon.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/fckmi.svg"
+  install -Dm644 packaging/arch/fckmi.desktop "${pkgdir}/usr/share/applications/fckmi.desktop"
+  install -Dm644 packaging/arch/99-fckmi-qualcomm-edl.rules "${pkgdir}/usr/lib/udev/rules.d/99-fckmi-qualcomm-edl.rules"
+}

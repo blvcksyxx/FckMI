@@ -1,0 +1,278 @@
+<script lang="ts">
+  import { invoke, isTauri } from '@tauri-apps/api/core';
+  import { listen } from '@tauri-apps/api/event';
+  import { open } from '@tauri-apps/plugin-dialog';
+  import { Activity, Archive, ArrowDownToLine, BookOpen, Cable, Check, ChevronDown, CircleHelp, Code2, Database, Download, FileArchive, Languages, LayoutDashboard, List, LockKeyhole, RotateCcw, Search, Settings, ShieldCheck, Smartphone, Terminal, TriangleAlert, Usb, X } from '@lucide/svelte';
+  import bundledFirmware from './data/catalog.json';
+
+  type Device = { serial: string; manufacturer?: string; model?: string; codename?: string; soc?: string; mode: string; bootloader_unlocked?: boolean };
+  type EdlDevice = { vendor_id: number; product_id: number; product?: string; serial?: string; qdl_serial?: string };
+  type EdlPartition = { index: number; name: string; start_sector: number; size_bytes: number };
+  type EdlFlashReview = { serial: string; storage: string; lun: number; loader_path: string; partition: string; start_sector: number; partition_size: number; image_path: string; image_sha256: string; image_size: number; dry_run: boolean };
+  type FlashPlan = { device_serial: string; expected_codename: string; actions: Array<{ partition: string; image_path: string; image_size: number; expected_sha256: string; partition_size?: number }>; erases_user_data: boolean; dry_run: boolean };
+  type FlashReview = { plan: FlashPlan; device_model: string; image_sha256: string };
+  type Firmware = { codename: string; rom_name: string; version: string; android_version: string; release_date: string; file_name: string; download_url: string; source_url: string; file_size_bytes?: number; sha256?: string; signature: string; installation_method: string; gapps: string; maintainer: string; official: boolean; maintenance: string; known_issues: string[] };
+  const localFirmware: Firmware = { codename: bundledFirmware.device_codename, rom_name: bundledFirmware.rom_name, version: bundledFirmware.rom_version, android_version: bundledFirmware.android_version, release_date: bundledFirmware.release_date, file_name: bundledFirmware.file_name, download_url: bundledFirmware.download_url, source_url: bundledFirmware.source_url, file_size_bytes: bundledFirmware.file_size_bytes ?? undefined, sha256: bundledFirmware.sha256 ?? undefined, signature: bundledFirmware.signature_availability, installation_method: bundledFirmware.installation_method, gapps: bundledFirmware.gapps_status, maintainer: bundledFirmware.maintainer, official: bundledFirmware.official, maintenance: bundledFirmware.maintenance_status, known_issues: bundledFirmware.known_issues };
+  const pages = ['overview', 'devices', 'flash', 'firmware', 'partitions', 'backups', 'recovery', 'logs', 'settings', 'about'];
+  const icons = [LayoutDashboard, Smartphone, ArrowDownToLine, FileArchive, List, Archive, RotateCcw, Terminal, Settings, CircleHelp];
+  let page = 'overview';
+  let lang: 'en' | 'ru' = 'en';
+  let expert = false;
+  let devices: Device[] = [];
+  let fastbootSelectedSerial = '';
+  let flashImagePath = '';
+  let flashPartition = 'boot';
+  let flashReview: FlashReview | null = null;
+  let confirmationSerial = '';
+  let flashStatus = '';
+  let flashBusy = false;
+  let edlDevices: EdlDevice[] = [];
+  let edlSelectedSerial = '';
+  let edlBackendAvailable = false;
+  let edlBackendMessage = '';
+  let edlLoaderPath = '';
+  let edlStorage = 'emmc';
+  let edlLun = 0;
+  let edlPartition = '';
+  let edlPartitions: EdlPartition[] = [];
+  let edlOperation = '';
+  let edlImagePath = '';
+  let edlFlashReview: EdlFlashReview | null = null;
+  let edlConfirmationSerial = '';
+  let edlConfirmedMido = false;
+  let firmware: Firmware[] = [localFirmware];
+  let catalogBusy = false;
+  let catalogStatus = '';
+  let backendAvailable = false;
+  let backendMessage = '';
+  let downloadBusy = false;
+  let downloadStatus = '';
+  let query = '';
+  let logs: string[] = [];
+  let showSafety = false;
+  let error = '';
+  const copy = {
+    en: { overview: 'Overview', devices: 'Devices', flash: 'Flash', firmware: 'Firmware', partitions: 'Partitions', backups: 'Backups', recovery: 'Recovery', logs: 'Logs', settings: 'Settings', about: 'About', subtitle: 'Xiaomi device service', connected: 'Connected devices', noDevice: 'No Fastboot device detected', connect: 'Connect a device in Fastboot mode to begin.', fastboot: 'Fastboot backend', unavailable: 'Unavailable', available: 'Available', official: 'Official Platform-Tools', refresh: 'Refresh devices', modeSimple: 'Simple', modeExpert: 'Expert', safeTitle: 'Safety by design', safeText: 'Every write requires a reviewed plan, validated device identity, and a separate owner confirmation.', catalog: 'Firmware catalog', source: 'Upstream source', install: 'Recovery installation', unknownHash: 'Upstream SHA-256 not listed', archived: 'Archived release', learn: 'Open installation source', download: 'Download upstream', downloading: 'Downloading', downloadNeedsDesktop: 'Run the desktop app to download firmware.', importLocal: 'Import local firmware', imported: 'Imported', selectLoader: 'Select authorized programmer', readGpt: 'Read GPT', backupPartition: 'Back up partition', partitionName: 'Partition name', chooseEdl: 'Connect one Qualcomm EDL 9008 device and select its compatible programmer.', edlIdentity: 'USB identity does not identify the phone model. EDL writes require explicit model and serial confirmation.', noResults: 'No matching firmware', emptyLogs: 'Backend messages will appear here when you refresh device discovery.', coming: 'This workflow is not available yet.', comingText: 'FckMI does not report this operation as supported until its backend is implemented and validated.', unsupported: 'Not implemented', select: 'Select a workflow from the sidebar.', profileOnly: 'Profile is a hint only; device identity must be verified from Fastboot.', simpleStep: 'Connect your device', simpleBody: 'Power off the phone, then hold Volume Down + Power to enter Fastboot. Connect it by USB.', hardware: 'No physical device tests have been performed.', languages: 'Language', version: 'Version 0.1.0', codename: 'Codename', model: 'Model', serial: 'Serial', state: 'State', retry: 'Retry', local: 'Local catalog' },
+    ru: { overview: 'Обзор', devices: 'Устройства', flash: 'Прошивка', firmware: 'Прошивки', partitions: 'Разделы', backups: 'Резервные копии', recovery: 'Восстановление', logs: 'Журнал', settings: 'Настройки', about: 'О программе', subtitle: 'Обслуживание Xiaomi', connected: 'Подключённые устройства', noDevice: 'Fastboot-устройство не обнаружено', connect: 'Подключите устройство в режиме Fastboot.', fastboot: 'Движок Fastboot', unavailable: 'Недоступен', available: 'Доступен', official: 'Официальный Platform-Tools', refresh: 'Обновить устройства', modeSimple: 'Простой', modeExpert: 'Эксперт', safeTitle: 'Безопасность по умолчанию', safeText: 'Каждая запись требует проверенного плана, подтверждённой модели и отдельного согласия владельца.', catalog: 'Каталог прошивок', source: 'Источник проекта', install: 'Установка через recovery', unknownHash: 'SHA-256 не опубликован источником', archived: 'Архивная сборка', learn: 'Инструкция проекта', download: 'Скачать с источника', downloading: 'Загрузка', downloadNeedsDesktop: 'Для загрузки используйте desktop-приложение.', importLocal: 'Импортировать локальную прошивку', imported: 'Импортировано', selectLoader: 'Выбрать авторизованный программатор', readGpt: 'Прочитать GPT', backupPartition: 'Сохранить раздел', partitionName: 'Имя раздела', chooseEdl: 'Подключите одно устройство Qualcomm EDL 9008 и выберите совместимый программатор.', edlIdentity: 'USB-идентификатор не определяет модель телефона. Для записи EDL нужны явные подтверждения модели и serial.', noResults: 'Прошивки не найдены', emptyLogs: 'Сообщения backend появятся здесь после проверки устройств.', coming: 'Этот сценарий пока недоступен.', comingText: 'FckMI не заявляет поддержку операции, пока backend не реализован и не проверен.', unsupported: 'Не реализовано', select: 'Выберите раздел в боковом меню.', profileOnly: 'Профиль — только подсказка; модель необходимо проверить через Fastboot.', simpleStep: 'Подключите устройство', simpleBody: 'Выключите телефон, затем удерживайте Громкость вниз + Питание для входа в Fastboot. Подключите USB.', hardware: 'Аппаратные тесты не проводились.', languages: 'Язык', version: 'Версия 0.1.0', codename: 'Кодовое имя', model: 'Модель', serial: 'Серийный номер', state: 'Состояние', retry: 'Повторить', local: 'Локальный каталог' }
+  };
+  $: t = copy[lang];
+  const flashCopy = {
+    en: { selectDevice: 'Select Fastboot device', selectImage: 'Choose .img file', partition: 'Target partition', prepare: 'Prepare dry-run', confirmTitle: 'Review Fastboot write', execute: 'Write reviewed image', cancel: 'Cancel review', typeSerial: 'Type the exact device serial', warning: 'The SHA-256 protects against file changes; it does not prove the image is compatible. Flash only an image verified for mido and this partition.', unlock: 'The bootloader must be confirmed unlocked.', allowed: 'Only boot, recovery, system and vendor are enabled in this review flow.' },
+    ru: { selectDevice: 'Выберите Fastboot-устройство', selectImage: 'Выбрать файл .img', partition: 'Целевой раздел', prepare: 'Проверить план (dry-run)', confirmTitle: 'Проверка записи Fastboot', execute: 'Записать проверенный образ', cancel: 'Отменить проверку', typeSerial: 'Введите точный серийный номер устройства', warning: 'SHA-256 защищает файл от подмены после проверки, но не подтверждает совместимость. Используйте образ, проверенный для mido и этого раздела.', unlock: 'Загрузчик должен быть подтверждён как разблокированный.', allowed: 'В этом сценарии доступны только boot, recovery, system и vendor.' }
+  };
+  $: fl = flashCopy[lang];
+
+  async function refreshDevices() {
+    error = '';
+    if (!isTauri()) { backendAvailable = false; backendMessage = 'Run the desktop app to access the Fastboot backend.'; logs = [...logs, '[info] Browser preview: device discovery requires the desktop backend.']; return; }
+    try {
+      const [result, edl] = await Promise.all([
+        invoke<{ devices: Device[]; backend_available: boolean; message?: string }>('detect_fastboot_devices'),
+        invoke<{ devices: EdlDevice[]; backend_available: boolean; message?: string }>('detect_edl_devices')
+      ]);
+      devices = result.devices; backendAvailable = result.backend_available; backendMessage = result.message ?? '';
+      if (!devices.some((device) => device.serial === fastbootSelectedSerial)) fastbootSelectedSerial = devices.length === 1 ? devices[0].serial : '';
+      edlDevices = edl.devices; edlBackendAvailable = edl.backend_available; edlBackendMessage = edl.message ?? '';
+      if (!edlDevices.some((device) => device.qdl_serial === edlSelectedSerial)) edlSelectedSerial = edlDevices.length === 1 ? (edlDevices[0].qdl_serial ?? '') : '';
+      logs = [...logs, `[info] Fastboot discovery completed: ${devices.length} device(s).`, `[info] EDL USB scan completed: ${edlDevices.length} interface(s); qdl-rs ${edlBackendAvailable ? 'available' : 'unavailable'}.`, ...(result.message ? [`[error] ${result.message}`] : []), ...(edl.message ? [`[warn] ${edl.message}`] : [])];
+    } catch (e) { error = String(e); logs = [...logs, `[error] ${String(e)}`]; }
+  }
+  async function loadCatalog() {
+    if (!isTauri()) return;
+    try { firmware = await invoke<Firmware[]>('firmware_catalog'); } catch (e) { error = String(e); }
+  }
+  async function updateCatalog() {
+    if (!isTauri()) { catalogStatus = t.downloadNeedsDesktop; return; }
+    catalogBusy = true; catalogStatus = lang === 'ru' ? 'Проверка подписи и обновлений…' : 'Verifying signature and checking for updates…';
+    try {
+      const version = await invoke<number>('update_firmware_catalog');
+      await loadCatalog();
+      catalogStatus = `${lang === 'ru' ? 'Подписанный каталог обновлён' : 'Signed catalog updated'} · v${version}`;
+      logs = [...logs, `[info] Catalog signature verified and version ${version} cached.`];
+    } catch (e) {
+      catalogStatus = `${lang === 'ru' ? 'Обновление отклонено; используется проверенный локальный каталог' : 'Update rejected; verified local catalog remains active'} · ${String(e)}`;
+      logs = [...logs, `[warn] Signed catalog update failed: ${String(e)}`];
+    } finally { catalogBusy = false; }
+  }
+  async function downloadFirmware(record: Firmware) {
+    if (!isTauri()) { downloadStatus = t.downloadNeedsDesktop; return; }
+    downloadBusy = true;
+    downloadStatus = t.downloading;
+    let unlisten: (() => void) | undefined;
+    try {
+      unlisten = await listen<{ downloaded_bytes: number; total_bytes?: number }>('firmware-download-progress', ({ payload }) => {
+        const total = payload.total_bytes ? ` / ${(payload.total_bytes / 1048576).toFixed(0)} MB` : '';
+        downloadStatus = `${t.downloading}: ${(payload.downloaded_bytes / 1048576).toFixed(1)} MB${total}`;
+      });
+      const result = await invoke<{ path: string; bytes: number; sha256: string; trusted_checksum_verified: boolean }>('download_firmware', { codename: record.codename, version: record.version });
+      downloadStatus = `${lang === 'ru' ? 'Сохранено' : 'Saved'}: ${result.path} · SHA-256 ${result.trusted_checksum_verified ? (lang === 'ru' ? 'проверен' : 'verified') : (lang === 'ru' ? 'вычислен, источник не публиковал' : 'calculated; source did not publish one')}`;
+      logs = [...logs, `[info] Firmware downloaded to ${result.path}; sha256=${result.sha256}; trusted=${result.trusted_checksum_verified}`];
+    } catch (e) {
+      downloadStatus = String(e);
+      logs = [...logs, `[error] Firmware download failed: ${String(e)}`];
+    } finally {
+      unlisten?.();
+      downloadBusy = false;
+    }
+  }
+  async function importLocalFirmware() {
+    if (!isTauri()) { error = t.downloadNeedsDesktop; return; }
+    const selected = await open({ multiple: false, directory: false, filters: [{ name: 'Firmware packages', extensions: ['zip', 'tgz', 'tar', 'gz', 'img', 'bin', 'xml'] }] });
+    if (!selected || Array.isArray(selected)) return;
+    try {
+      const result = await invoke<{ kind: string; destination: string; imported_files: number; bytes: number; source_sha256: string }>('import_firmware', { source: selected });
+      downloadStatus = `${t.imported}: ${result.kind} · ${result.imported_files} file(s) · SHA-256 ${result.source_sha256} · ${result.destination}`;
+      logs = [...logs, `[info] Imported ${result.kind} to ${result.destination}; sha256=${result.source_sha256}`];
+    } catch (e) { error = String(e); logs = [...logs, `[error] Firmware import failed: ${String(e)}`]; }
+  }
+  async function selectFastbootImage() {
+    const selected = await open({ multiple: false, directory: false, filters: [{ name: 'Fastboot partition image', extensions: ['img'] }] });
+    if (selected && !Array.isArray(selected)) { flashImagePath = selected; flashReview = null; flashStatus = ''; }
+  }
+  async function prepareFastbootFlash() {
+    if (!fastbootSelectedSerial || !flashImagePath) { error = lang === 'ru' ? 'Выберите устройство и .img-файл.' : 'Select a device and a .img file.'; return; }
+    flashBusy = true; flashStatus = t.downloading; flashReview = null; confirmationSerial = '';
+    try {
+      flashReview = await invoke<FlashReview>('prepare_fastboot_flash', { serial: fastbootSelectedSerial, partition: flashPartition, imagePath: flashImagePath });
+      flashStatus = '';
+      logs = [...logs, `[info] Fastboot dry-run prepared: ${flashReview.plan.device_serial} · ${flashPartition} · sha256=${flashReview.image_sha256}`];
+    } catch (e) { flashStatus = String(e); logs = [...logs, `[error] Fastboot plan preparation failed: ${String(e)}`]; }
+    finally { flashBusy = false; }
+  }
+  async function executeFastbootFlash() {
+    if (!flashReview || confirmationSerial !== flashReview.plan.device_serial) return;
+    flashBusy = true; flashStatus = lang === 'ru' ? 'Выполняется запись…' : 'Writing reviewed image…';
+    try {
+      const result = await invoke<{ log: string[]; device_serial: string; partition: string }>('execute_fastboot_flash', { reviewedPlan: flashReview.plan, confirmationSerial });
+      flashStatus = lang === 'ru' ? 'Запись завершена.' : 'Write completed.';
+      logs = [...logs, `[info] Fastboot flash completed: ${result.device_serial} · ${result.partition}`, ...result.log.filter(Boolean)];
+      flashReview = null; confirmationSerial = '';
+    } catch (e) { flashStatus = String(e); logs = [...logs, `[error] Fastboot flash failed: ${String(e)}`]; }
+    finally { flashBusy = false; }
+  }
+  async function selectEdlLoader() {
+    const selected = await open({ multiple: false, directory: false, filters: [{ name: 'Qualcomm programmer', extensions: ['elf', 'mbn', 'melf'] }] });
+    if (selected && !Array.isArray(selected)) edlLoaderPath = selected;
+  }
+  async function readEdlGpt() {
+    const serial = edlSelectedSerial;
+    if (!serial || !edlLoaderPath) { error = lang === 'ru' ? 'Нужен выбранный EDL serial и авторизованный программатор.' : 'Select an EDL serial and an authorized programmer.'; return; }
+    edlOperation = t.downloading;
+    try { edlPartitions = await invoke<EdlPartition[]>('read_edl_gpt', { loaderPath: edlLoaderPath, storage: edlStorage, lun: Number(edlLun), serial }); edlOperation = ''; logs = [...logs, `[info] EDL GPT read completed: ${edlPartitions.length} partitions.`]; }
+    catch (e) { edlOperation = String(e); logs = [...logs, `[error] EDL GPT read failed: ${String(e)}`]; }
+  }
+  async function backupEdlPartition() {
+    const serial = edlSelectedSerial;
+    if (!serial || !edlLoaderPath || !edlPartition) { error = lang === 'ru' ? 'Выберите устройство, программатор и имя раздела.' : 'Select a device, programmer and partition name.'; return; }
+    edlOperation = t.downloading;
+    try {
+      const result = await invoke<{ path: string; bytes: number; sha256: string }>('backup_edl_partition', { loaderPath: edlLoaderPath, storage: edlStorage, lun: Number(edlLun), serial, partition: edlPartition });
+      edlOperation = `${result.path} · ${result.bytes} bytes · SHA-256 ${result.sha256}`;
+      logs = [...logs, `[info] EDL partition backup: ${result.path}; sha256=${result.sha256}`];
+    } catch (e) { edlOperation = String(e); logs = [...logs, `[error] EDL backup failed: ${String(e)}`]; }
+  }
+  async function selectEdlImage() {
+    const selected = await open({ multiple: false, directory: false, filters: [{ name: 'EDL partition image', extensions: ['img', 'bin'] }] });
+    if (selected && !Array.isArray(selected)) { edlImagePath = selected; edlFlashReview = null; edlConfirmedMido = false; edlConfirmationSerial = ''; }
+  }
+  async function prepareEdlFlash() {
+    if (!edlSelectedSerial || !edlLoaderPath || !edlPartition || !edlImagePath) return;
+    edlOperation = lang === 'ru' ? 'Проверка GPT и SHA-256…' : 'Checking live GPT and SHA-256…'; edlFlashReview = null;
+    try {
+      edlFlashReview = await invoke<EdlFlashReview>('prepare_edl_flash', { loaderPath: edlLoaderPath, storage: edlStorage, lun: Number(edlLun), serial: edlSelectedSerial, partition: edlPartition, imagePath: edlImagePath });
+      edlConfirmationSerial = ''; edlConfirmedMido = false;
+      edlOperation = lang === 'ru' ? 'План подготовлен; запись не выполнялась.' : 'Plan prepared; no write was issued.';
+    } catch (e) { edlOperation = String(e); logs = [...logs, `[error] EDL write plan preparation failed: ${String(e)}`]; }
+  }
+  async function executeEdlFlash() {
+    if (!edlFlashReview || edlConfirmationSerial !== edlFlashReview.serial || !edlConfirmedMido) return;
+    edlOperation = lang === 'ru' ? 'Выполняется подтверждённая запись EDL…' : 'Executing owner-confirmed EDL write…';
+    try {
+      const result = await invoke<{ log: string; sha256: string; bytes: number }>('execute_edl_flash', { reviewedPlan: edlFlashReview, confirmationSerial: edlConfirmationSerial, confirmedMido: edlConfirmedMido });
+      edlOperation = `${lang === 'ru' ? 'Запись завершена' : 'Write completed'} · ${result.bytes} bytes · SHA-256 ${result.sha256}`;
+      logs = [...logs, `[warn] Owner-confirmed EDL write completed: ${edlFlashReview.partition}; sha256=${result.sha256}`, result.log];
+      edlFlashReview = null; edlConfirmationSerial = ''; edlConfirmedMido = false;
+    } catch (e) { edlOperation = String(e); logs = [...logs, `[error] EDL write failed: ${String(e)}`]; }
+  }
+  function navigate(next: string) { page = next; if (next === 'logs') refreshDevices(); }
+  function title(section: string) { return t[section as keyof typeof t] ?? section; }
+  $: pageTitle = t[page as keyof typeof t] ?? page;
+  function showNotReady() { showSafety = true; }
+  refreshDevices(); loadCatalog();
+</script>
+
+<svelte:head><title>FckMI — {pageTitle}</title><meta name="description" content="Open source Xiaomi and Redmi device service utility" /></svelte:head>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="/branding/icon.svg" alt="FckMI" /><div><strong>FckMI</strong><span>{t.subtitle}</span></div></div>
+    <div class="device-pill"><span class="pulse" class:online={devices.length > 0}></span><span>{devices.length ? `${devices.length} ${lang === 'ru' ? 'устройство' : 'device'}` : (lang === 'ru' ? 'Нет устройства' : 'No device')}</span><span class="usb-mini"><Usb size={14}/></span></div>
+    <nav aria-label="Main navigation">
+      <p class="nav-label">{lang === 'ru' ? 'УСТРОЙСТВО' : 'DEVICE'}</p>
+      {#each pages.slice(0, 7) as item, i}
+        <button class:active={page === item} class="nav-item" onclick={() => navigate(item)}><svelte:component this={icons[i]} size={17} strokeWidth={1.7}/><span>{title(item)}</span>{#if item === 'devices' && devices.length}<span class="count">{devices.length}</span>{/if}</button>
+      {/each}
+      <p class="nav-label second">{lang === 'ru' ? 'ПРИЛОЖЕНИЕ' : 'APPLICATION'}</p>
+      {#each pages.slice(7) as item, i}
+        <button class:active={page === item} class="nav-item" onclick={() => navigate(item)}><svelte:component this={icons[i + 7]} size={17} strokeWidth={1.7}/><span>{title(item)}</span></button>
+      {/each}
+    </nav>
+    <div class="sidebar-bottom"><button class="mode-toggle" onclick={() => expert = !expert}><span class="mode-dot" class:expert></span><span>{expert ? t.modeExpert : t.modeSimple}</span><ChevronDown size={14}/></button><div class="sidebar-foot"><span>FckMI {t.version}</span><span>by blvcksyxx</span></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div class="breadcrumbs"><span>FckMI</span><span class="slash">/</span><strong>{pageTitle}</strong></div><div class="top-actions"><span class="tool-status"><span class="tiny-dot" class:good={backendAvailable}></span>{t.fastboot}: {backendAvailable ? t.available : t.unavailable}</span><button class="icon-button" title={t.languages} onclick={() => lang = lang === 'en' ? 'ru' : 'en'}><Languages size={17}/><span>{lang.toUpperCase()}</span></button><button class="avatar" aria-label="About FckMI" onclick={() => navigate('about')}>F</button></div></header>
+
+    <div class="content">
+      {#if page === 'overview'}
+        <div class="page-heading"><div><div class="eyebrow">{lang === 'ru' ? 'РАБОЧЕЕ ПРОСТРАНСТВО' : 'WORKSPACE'}</div><h1>{t.overview}</h1><p>{lang === 'ru' ? 'Проверка подключения и доступных сценариев обслуживания.' : 'Check connection status and available service workflows.'}</p></div><button class="button secondary" onclick={refreshDevices}><Activity size={16}/>{t.refresh}</button></div>
+        {#if error}<div class="alert danger"><TriangleAlert size={17}/>{error}</div>{/if}
+        <section class="device-hero"><div class="hero-grid"></div><div class="hero-content"><div class="hero-icon"><Smartphone size={23}/></div><div class="hero-label">{t.connected}</div>{#if devices.length}<h2>{devices[0].model ?? devices[0].codename ?? 'Fastboot device'}</h2><p>{devices[0].serial} · {devices[0].mode}</p>{:else}<h2>{t.noDevice}</h2><p>{t.connect}</p>{/if}<button class="button primary" onclick={() => navigate('devices')}>{t.devices}<span>→</span></button></div><div class="hero-status"><span class="tiny-dot" class:good={devices.length > 0}></span>{devices.length ? (lang === 'ru' ? 'Обнаружено' : 'Detected') : (lang === 'ru' ? 'Ожидание подключения' : 'Waiting for connection')}</div></section>
+        <div class="section-head"><div><h3>{lang === 'ru' ? 'Состояние системы' : 'System status'}</h3><p>{lang === 'ru' ? 'Только проверяемые возможности' : 'Verified capabilities only'}</p></div><span class="live-tag"><span class="tiny-dot good"></span>{lang === 'ru' ? 'Локально' : 'Local'}</span></div>
+        <div class="status-grid"><div class="status-card"><div class="status-top"><div class="status-icon"><Cable size={17}/></div><span class="status-chip" class:chip-good={backendAvailable}>{backendAvailable ? t.available : t.unavailable}</span></div><h4>{t.fastboot}</h4><p>{t.official}</p>{#if backendMessage}<small>{backendMessage}</small>{/if}</div><div class="status-card"><div class="status-top"><div class="status-icon"><ShieldCheck size={17}/></div><span class="status-chip chip-neutral">{lang === 'ru' ? 'Активно' : 'Active'}</span></div><h4>{t.safeTitle}</h4><p>{t.safeText}</p></div><div class="status-card"><div class="status-top"><div class="status-icon"><Database size={17}/></div><span class="status-chip chip-neutral">{t.local}</span></div><h4>{t.catalog}</h4><p>{firmware.length} {lang === 'ru' ? 'проверенная запись' : 'verified record'} · mido</p></div></div>
+        <div class="section-head lower"><div><h3>{lang === 'ru' ? 'Быстрый старт' : 'Quick start'}</h3><p>{lang === 'ru' ? 'Последовательность безопасной установки' : 'A safe installation sequence'}</p></div></div>
+        <div class="steps"><div><span>01</span><div><strong>{t.simpleStep}</strong><p>{t.simpleBody}</p></div><Check size={16}/></div><div><span>02</span><div><strong>{lang === 'ru' ? 'Проверьте совместимость' : 'Verify compatibility'}</strong><p>{t.profileOnly}</p></div><LockKeyhole size={16}/></div><div><span>03</span><div><strong>{lang === 'ru' ? 'Изучите план перед записью' : 'Review before writing'}</strong><p>{t.safeText}</p></div><ShieldCheck size={16}/></div></div>
+        <div class="hardware-note"><TriangleAlert size={16}/><span>{t.hardware}</span><button onclick={() => navigate('about')}>{lang === 'ru' ? 'Подробнее' : 'Details'} →</button></div>
+      {:else if page === 'flash'}
+        <div class="page-heading"><div><div class="eyebrow">FASTBOOT · FLASHPLAN</div><h1>{t.flash}</h1><p>{lang === 'ru' ? 'Подготовка плана не изменяет устройство. Запись требует отдельного подтверждения серийным номером.' : 'Preparing a plan does not change the device. Writing requires a separate serial-number confirmation.'}</p></div><button class="button secondary" onclick={refreshDevices}><Activity size={16}/>{t.refresh}</button></div>
+        <section class="partition-panel flash-panel">
+          {#if devices.length === 0}<div class="empty-card"><Smartphone size={22}/><h3>{t.noDevice}</h3><p>{t.connect}</p></div>{:else}
+            <div class="partition-controls"><label>{fl.selectDevice}<select bind:value={fastbootSelectedSerial} aria-label={fl.selectDevice}><option value="">{fl.selectDevice}</option>{#each devices as device}<option value={device.serial}>{device.model ?? device.codename ?? 'Fastboot'} · {device.serial} · {device.bootloader_unlocked === true ? 'unlocked' : device.bootloader_unlocked === false ? 'locked' : 'unknown'}</option>{/each}</select></label></div>
+            <p>{fl.warning}</p><p>{fl.unlock}</p><p>{fl.allowed}</p>
+            <div class="partition-controls"><button class="button secondary" onclick={selectFastbootImage}><FileArchive size={15}/>{flashImagePath ? flashImagePath.split(/[\\/]/).pop() : fl.selectImage}</button><label>{fl.partition}<select bind:value={flashPartition}><option value="boot">boot</option><option value="recovery">recovery</option><option value="system">system</option><option value="vendor">vendor</option></select></label><button class="button primary" disabled={flashBusy || !fastbootSelectedSerial || !flashImagePath} onclick={prepareFastbootFlash}>{fl.prepare}</button></div>
+            {#if flashStatus}<p class="download-status" role="status">{flashStatus}</p>{/if}
+            {#if flashReview}<div class="flash-review"><h2>{fl.confirmTitle}</h2><dl><dt>{t.model}</dt><dd>{flashReview.device_model} · {flashReview.plan.expected_codename}</dd><dt>{t.serial}</dt><dd>{flashReview.plan.device_serial}</dd><dt>{fl.partition}</dt><dd>{flashReview.plan.actions[0].partition}</dd><dt>{lang === 'ru' ? 'Образ' : 'Image'}</dt><dd>{flashReview.plan.actions[0].image_path}</dd><dt>{lang === 'ru' ? 'Размер файла / раздела' : 'Image / partition size'}</dt><dd>{flashReview.plan.actions[0].image_size} / {flashReview.plan.actions[0].partition_size} bytes</dd><dt>SHA-256</dt><dd>{flashReview.image_sha256}</dd><dt>Dry-run</dt><dd>{flashReview.plan.dry_run ? (lang === 'ru' ? 'Да · устройство не изменялось' : 'Yes · device not modified') : 'No'}</dd></dl><label class="confirm-serial">{fl.typeSerial}<input bind:value={confirmationSerial} autocomplete="off" spellcheck="false" placeholder={flashReview.plan.device_serial}/></label><div class="partition-controls"><button class="button secondary" disabled={flashBusy} onclick={() => { flashReview = null; confirmationSerial = ''; flashStatus = ''; }}>{fl.cancel}</button><button class="button primary" disabled={flashBusy || confirmationSerial !== flashReview.plan.device_serial} onclick={executeFastbootFlash}>{fl.execute}</button></div></div>{/if}
+          {/if}
+        </section>
+      {:else if page === 'firmware'}
+        <div class="page-heading"><div><div class="eyebrow">{lang === 'ru' ? 'ПРОВЕРЕННЫЕ ИСТОЧНИКИ' : 'UPSTREAM SOURCES'}</div><h1>{t.firmware}</h1><p>{lang === 'ru' ? 'Каталог содержит подписанные записи с проверяемыми первоисточниками.' : 'The catalog is signed and links to verifiable upstream sources.'}</p></div><div class="partition-controls"><button class="button secondary" disabled={catalogBusy} onclick={updateCatalog}><RotateCcw size={16}/>{catalogBusy ? (lang === 'ru' ? 'Проверка…' : 'Checking…') : (lang === 'ru' ? 'Проверить каталог' : 'Check catalog')}</button><button class="button secondary" onclick={importLocalFirmware}><Archive size={16}/>{t.importLocal}</button></div></div>
+        {#if catalogStatus}<p class="download-status" role="status">{catalogStatus}</p>{/if}
+        <div class="search-line"><Search size={17}/><input bind:value={query} placeholder={lang === 'ru' ? 'Поиск по модели или версии' : 'Search by device or version'} /></div>
+        {#if firmware.length === 0}<div class="empty-card"><Database size={22}/><h3>{isTauri() ? t.noResults : (lang === 'ru' ? 'Каталог доступен в приложении' : 'Catalog available in desktop app')}</h3><p>{lang === 'ru' ? 'Запись каталога загружается из локальной базы приложения.' : 'The catalog record is loaded from the desktop app bundled data.'}</p></div>{/if}
+        <div class="firmware-list">{#each firmware.filter(f => `${f.codename} ${f.rom_name} ${f.version}`.toLowerCase().includes(query.toLowerCase())) as fw}<article class="firmware-card"><div class="firmware-head"><div class="rom-mark">cD</div><div class="rom-info"><div><h3>{fw.rom_name}</h3><span class="badge">{fw.official ? 'OFFICIAL' : 'UNOFFICIAL'}</span></div><p>{fw.codename} <span>·</span> Android {fw.android_version}</p></div><span class="archive-tag"><span></span>{t.archived}</span></div><div class="firmware-meta"><div><small>{lang === 'ru' ? 'ВЕРСИЯ' : 'VERSION'}</small><b>{fw.version}</b></div><div><small>{lang === 'ru' ? 'ДАТА' : 'RELEASE DATE'}</small><b>{fw.release_date}</b></div><div><small>{lang === 'ru' ? 'ПОДПИСЬ' : 'SIGNATURE'}</small><b>{lang === 'ru' && fw.signature.includes('not listed') ? 'Не указана в каталоге' : fw.signature}</b></div></div><div class="firmware-warning"><TriangleAlert size={15}/><span>{lang === 'ru' && fw.known_issues[0]?.startsWith('Legacy Android 11') ? 'Устаревшая сборка Android 11; изучите примечания проекта и инструкции для устройства.' : fw.known_issues.join(' ')}</span></div><div class="firmware-foot"><span><FileArchive size={15}/>{t.install}</span><span><Check size={15}/>{fw.sha256 ?? t.unknownHash}</span><button class="button secondary" disabled={downloadBusy} onclick={() => downloadFirmware(fw)}><Download size={14}/>{downloadBusy ? t.downloading : t.download}</button><a href={fw.source_url} target="_blank" rel="noreferrer">{t.learn}<span>↗</span></a></div>{#if downloadStatus}<p class="download-status" role="status">{downloadStatus}</p>{/if}</article>{/each}</div>
+      {:else if page === 'devices'}
+        <div class="page-heading"><div><div class="eyebrow">USB · FASTBOOT · EDL</div><h1>{t.devices}</h1><p>{lang === 'ru' ? 'Обнаружение устройств и чтение доступной информации.' : 'Device discovery and available device information.'}</p></div><button class="button secondary" onclick={refreshDevices}><Activity size={16}/>{t.refresh}</button></div>
+        {#if devices.length === 0 && edlDevices.length === 0}<div class="empty-card large"><div class="empty-icon"><Usb size={24}/></div><h3>{t.noDevice}</h3><p>{t.connect}</p><button class="button secondary" onclick={refreshDevices}>{t.retry}</button><div class="backend-msg">{backendMessage}</div><div class="backend-msg">{edlBackendMessage}</div></div>{/if}
+        {#each devices as d}<div class="device-row"><div class="device-row-icon"><Smartphone size={20}/></div><div class="device-data"><strong>{d.model ?? d.codename ?? 'Fastboot device'}</strong><span>{d.serial}</span></div><span class="device-mode">Fastboot</span><span class="device-mode">{d.codename ?? '—'}</span></div>{/each}
+        {#each edlDevices as d}<div class="device-row"><div class="device-row-icon"><Usb size={20}/></div><div class="device-data"><strong>{d.product ?? (d.product_id === 0x9008 ? 'Qualcomm EDL 9008' : 'Qualcomm Ramdump 900E')}</strong><span>{d.serial ?? (lang === 'ru' ? 'Серийный номер USB недоступен' : 'USB serial unavailable')}</span></div><span class="device-mode">{d.product_id === 0x9008 ? 'EDL 9008' : 'Ramdump'}</span><span class="device-mode">{lang === 'ru' ? 'Модель не определена' : 'Model unknown'}</span></div>{/each}
+      {:else if page === 'partitions'}
+        <div class="page-heading"><div><div class="eyebrow">EDL · GPT / BACKUP / REVIEWED WRITE</div><h1>{t.partitions}</h1><p>{t.edlIdentity}</p></div><button class="button secondary" onclick={refreshDevices}><Activity size={16}/>{t.refresh}</button></div>
+        <section class="partition-panel"><p>{t.chooseEdl}</p>{#if edlDevices.length}<div class="partition-controls"><label>{lang === 'ru' ? 'Устройство' : 'Device'}<select bind:value={edlSelectedSerial} aria-label="EDL device"><option value="">{lang === 'ru' ? 'Выбрать устройство' : 'Select device'}</option>{#each edlDevices.filter((device) => device.qdl_serial) as device}<option value={device.qdl_serial}>{device.product ?? 'Qualcomm EDL'} · {device.qdl_serial}</option>{/each}</select></label></div>{/if}
+          <div class="partition-controls"><button class="button secondary" onclick={selectEdlLoader}><Archive size={15}/>{edlLoaderPath ? edlLoaderPath.split(/[\\/]/).pop() : t.selectLoader}</button><select bind:value={edlStorage} aria-label="Storage type"><option value="emmc">eMMC</option><option value="ufs">UFS</option><option value="nvme">NVMe</option><option value="nand">NAND</option></select><label>LUN <input type="number" min="0" max="255" bind:value={edlLun}/></label><button class="button primary" disabled={!edlBackendAvailable || !edlLoaderPath || !edlSelectedSerial} onclick={readEdlGpt}>{t.readGpt}</button></div>
+          {#if edlPartitions.length}<div class="gpt-table-wrap"><table class="gpt-table"><thead><tr><th>#</th><th>{t.partitionName}</th><th>{lang === 'ru' ? 'Начальный сектор' : 'Start sector'}</th><th>{lang === 'ru' ? 'Размер' : 'Size'}</th></tr></thead><tbody>{#each edlPartitions as partition}<tr><td>{partition.index}</td><td>{partition.name}</td><td>{partition.start_sector}</td><td>{(partition.size_bytes / 1048576).toFixed(2)} MiB</td></tr>{/each}</tbody></table></div><div class="partition-controls"><label>{t.partitionName}<select bind:value={edlPartition}>{#each edlPartitions as partition}<option value={partition.name}>{partition.name}</option>{/each}</select></label><button class="button secondary" disabled={!edlPartition} onclick={backupEdlPartition}>{t.backupPartition}</button><button class="button secondary" onclick={selectEdlImage}>{edlImagePath ? edlImagePath.split(/[\\/]/).pop() : (lang === 'ru' ? 'Выбрать .img/.bin' : 'Select .img/.bin')}</button><button class="button primary" disabled={!edlPartition || !edlImagePath || !edlSelectedSerial || !edlLoaderPath} onclick={prepareEdlFlash}>{lang === 'ru' ? 'Подготовить план EDL' : 'Prepare EDL plan'}</button></div>{/if}
+          {#if edlFlashReview}<div class="flash-review"><h2>{lang === 'ru' ? 'Проверка записи EDL' : 'Review EDL write'}</h2><p class="firmware-warning">{lang === 'ru' ? 'EDL не подтверждает модель телефона. Сверьте модель/вариант mido самостоятельно. Продолжение может безвозвратно повредить устройство.' : 'EDL does not identify the handset model. Independently verify this is the correct mido variant. Continuing can permanently damage the device.'}</p><dl><dt>{t.serial}</dt><dd>{edlFlashReview.serial}</dd><dt>{t.partitionName}</dt><dd>{edlFlashReview.partition} · LUN {edlFlashReview.lun} · sector {edlFlashReview.start_sector}</dd><dt>{lang === 'ru' ? 'Образ / размер раздела' : 'Image / partition size'}</dt><dd>{edlFlashReview.image_size} / {edlFlashReview.partition_size} bytes</dd><dt>SHA-256</dt><dd>{edlFlashReview.image_sha256}</dd><dt>Dry-run</dt><dd>{edlFlashReview.dry_run ? (lang === 'ru' ? 'Да · запись не выполнялась' : 'Yes · no write issued') : 'No'}</dd></dl><label class="confirm-serial"><input type="checkbox" bind:checked={edlConfirmedMido}/>{lang === 'ru' ? 'Я лично подтвердил, что устройство — совместимый mido, программатор авторизован, образ предназначен для выбранного раздела.' : 'I verified this is a compatible mido, I am authorized to use this programmer, and the image matches the selected partition.'}</label><label class="confirm-serial">{lang === 'ru' ? 'Введите точный EDL serial' : 'Type the exact EDL serial'}<input bind:value={edlConfirmationSerial} autocomplete="off" spellcheck="false" placeholder={edlFlashReview.serial}/></label><div class="partition-controls"><button class="button secondary" onclick={() => { edlFlashReview = null; edlConfirmationSerial = ''; edlConfirmedMido = false; }}>{fl.cancel}</button><button class="button primary" disabled={edlConfirmationSerial !== edlFlashReview.serial || !edlConfirmedMido} onclick={executeEdlFlash}>{lang === 'ru' ? 'Записать через EDL' : 'Write through EDL'}</button></div></div>{/if}
+          {#if edlOperation}<p class="download-status" role="status">{edlOperation}</p>{/if}{#if edlBackendMessage}<p class="backend-msg">{edlBackendMessage}</p>{/if}
+        </section>
+      {:else if page === 'logs'}
+        <div class="page-heading"><div><div class="eyebrow">{lang === 'ru' ? 'СИСТЕМНЫЕ СОБЫТИЯ' : 'SYSTEM EVENTS'}</div><h1>{t.logs}</h1><p>{lang === 'ru' ? 'Вывод реальных вызовов обнаружения устройства.' : 'Output from real device discovery calls.'}</p></div><button class="button secondary" onclick={refreshDevices}><Activity size={16}/>{t.refresh}</button></div><div class="terminal"><div class="terminal-bar"><span></span><span></span><span></span><b>fckmi · backend</b><button onclick={() => logs = []}><X size={14}/></button></div><div class="terminal-body">{#if logs.length}{#each logs as line}<p><span class="prompt">›</span>{line}</p>{/each}{:else}<p class="muted">{t.emptyLogs}</p>{/if}</div></div>
+      {:else if page === 'about'}
+        <div class="page-heading"><div><div class="eyebrow">OPEN SOURCE · GPL-3.0</div><h1>{t.about}</h1><p>{lang === 'ru' ? 'Инструмент обслуживания смартфонов Xiaomi и Redmi на Qualcomm.' : 'A service utility for Qualcomm-based Xiaomi and Redmi devices.'}</p></div></div><div class="about-card"><img src="/branding/logo.svg" alt="FckMI logo"/><p>{lang === 'ru' ? 'FckMI — бесплатное приложение с открытым исходным кодом. Совместимость указывается только для проверенных профилей.' : 'FckMI is free, open source software. Device compatibility is listed only for verified profiles.'}</p><a href="https://github.com/blvcksyxx/FckMI" target="_blank" rel="noreferrer"><Code2 size={16}/> GitHub <span>↗</span></a><div class="about-facts"><span>Version <b>0.1.0</b></span><span>License <b>GPL-3.0</b></span><span>Author <b>blvcksyxx</b></span></div><div class="hardware-note"><TriangleAlert size={16}/><span>{t.hardware}</span></div></div>
+      {:else}
+        <div class="page-heading"><div><div class="eyebrow">{lang === 'ru' ? 'СЦЕНАРИЙ УСТРОЙСТВА' : 'DEVICE WORKFLOW'}</div><h1>{title(page)}</h1><p>{t.select}</p></div></div><div class="empty-card large"><div class="empty-icon"><Code2 size={23}/></div><span class="coming-tag">{t.unsupported}</span><h3>{t.coming}</h3><p>{t.comingText}</p>{#if page === 'recovery'}<p class="recovery-note"><BookOpen size={15}/>{lang === 'ru' ? 'Recovery ZIP не прошивается командами Fastboot или EDL. Установка выполняется пользователем в совместимом recovery.' : 'Recovery ZIPs are not flashed through Fastboot or EDL. The user installs them through a compatible recovery.'}</p>{/if}</div>
+      {/if}
+      <footer class="content-footer"><span>FckMI © 2026 blvcksyxx</span><span>{lang === 'ru' ? 'Без аккаунтов · Без телеметрии · Бесплатно' : 'No accounts · No telemetry · Free'} </span></footer>
+    </div>
+  </main>
+</div>
+
+{#if showSafety}<div class="modal-backdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" tabindex="-1"><button class="modal-close" onclick={() => showSafety = false}><X size={17}/></button><div class="modal-icon"><ShieldCheck size={22}/></div><h2>{t.safeTitle}</h2><p>{t.safeText}</p><p>{t.comingText}</p><button class="button primary" onclick={() => showSafety = false}>{lang === 'ru' ? 'Понятно' : 'Understood'}</button></div></div>{/if}
