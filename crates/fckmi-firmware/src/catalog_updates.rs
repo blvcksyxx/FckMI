@@ -157,7 +157,20 @@ pub fn write_cache(path: &Path, payload: String, signature: String) -> Result<u6
         &temp,
         serde_json::to_vec(&CachedEnvelope { payload, signature })?,
     )?;
-    fs::rename(temp, path)?;
+    if path.exists() {
+        let backup = path.with_extension("bak");
+        if backup.exists() {
+            fs::remove_file(&backup)?;
+        }
+        fs::rename(path, &backup)?;
+        if let Err(error) = fs::rename(&temp, path) {
+            let _ = fs::rename(&backup, path);
+            return Err(CatalogError::Io(error));
+        }
+        let _ = fs::remove_file(backup);
+    } else {
+        fs::rename(temp, path)?;
+    }
     Ok(version)
 }
 
@@ -196,13 +209,16 @@ pub async fn fetch_and_cache(path: &Path) -> Result<(u64, Vec<FirmwareRecord>), 
         String::from_utf8(payload.to_vec()).map_err(|e| CatalogError::Invalid(e.to_string()))?;
     let signature = String::from_utf8(signature.to_vec()).map_err(|_| CatalogError::Signature)?;
     let (version, records) = verify_catalog(&payload, &signature)?;
-    if let Some((current, _)) = cached_catalog(path)? {
-        if version < current {
-            return Err(CatalogError::Rollback {
-                remote: version,
-                current,
-            });
-        }
+    let current = cached_catalog(path)
+        .ok()
+        .flatten()
+        .map(|(current, _)| current)
+        .unwrap_or_else(|| bundled_catalog().map(|(version, _)| version).unwrap_or(1));
+    if version < current {
+        return Err(CatalogError::Rollback {
+            remote: version,
+            current,
+        });
     }
     write_cache(path, payload, signature)?;
     Ok((version, records))

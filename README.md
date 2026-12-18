@@ -28,7 +28,7 @@ npm install
 npm run dev
 ```
 
-Build the native desktop app with `npm run tauri build` from `apps/desktop` after installing platform dependencies. GitHub Actions builds Linux `.deb` and Windows NSIS packages, and includes a pinned qdl-rs backend in release packages. The workspace is modular under `crates/`.
+Build the native desktop app with `npm run tauri build` from `apps/desktop` after installing platform dependencies. GitHub Actions builds Linux `.deb` and Windows NSIS packages and attaches the pinned qdl-rs backend. On Arch Linux, `cd packaging/arch && makepkg -si` builds and installs the native `.pkg.tar.zst`, including qdl-rs and its BSD-3-Clause license. The workspace is modular under `crates/`.
 
 ## Safety status
 

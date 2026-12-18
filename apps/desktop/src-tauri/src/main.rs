@@ -390,6 +390,19 @@ async fn execute_edl_flash(
     if !safe_edl_partition(&reviewed_plan.partition) {
         return Err("This partition is blocked by the EDL safety policy".into());
     }
+    let image = Path::new(&reviewed_plan.image_path);
+    let image_extension_ok = image
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            extension.eq_ignore_ascii_case("img") || extension.eq_ignore_ascii_case("bin")
+        });
+    let image_size = std::fs::metadata(image)
+        .map_err(|error| error.to_string())?
+        .len();
+    if !image_extension_ok || image_size != reviewed_plan.image_size {
+        return Err("Image type or size changed after review; prepare a new EDL plan".into());
+    }
     validate_edl_serial(&reviewed_plan.serial)?;
     let storage = parse_storage(&reviewed_plan.storage)?;
     let loader = reviewed_plan.loader_path.clone();

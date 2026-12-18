@@ -1,0 +1,3 @@
+catalog/firmware/index.json text eol=lf
+catalog/firmware/index.sig text eol=lf
+catalog/firmware/signing-key.pub text eol=lf
