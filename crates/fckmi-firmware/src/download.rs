@@ -40,6 +40,8 @@ pub enum DownloadError {
     InvalidDestination,
     #[error("Destination file already exists")]
     DestinationExists,
+    #[error("Firmware download was cancelled; the partial file can be resumed later")]
+    Cancelled,
     #[error("File operation failed: {0}")]
     Io(#[from] std::io::Error),
 }
@@ -75,6 +77,34 @@ pub async fn download_resumable_with_progress<F>(
 where
     F: Fn(u64, Option<u64>) + Send + Sync,
 {
+    download_resumable_with_progress_and_cancel(
+        url,
+        destination,
+        expected_sha256,
+        expected_size,
+        max_bytes,
+        progress,
+        || false,
+    )
+    .await
+}
+
+pub async fn download_resumable_with_progress_and_cancel<F, C>(
+    url: &str,
+    destination: impl AsRef<Path>,
+    expected_sha256: Option<&str>,
+    expected_size: Option<u64>,
+    max_bytes: u64,
+    progress: F,
+    should_cancel: C,
+) -> Result<DownloadReport, DownloadError>
+where
+    F: Fn(u64, Option<u64>) + Send + Sync,
+    C: Fn() -> bool + Send + Sync,
+{
+    if should_cancel() {
+        return Err(DownloadError::Cancelled);
+    }
     let url =
         reqwest::Url::parse(url).map_err(|error| DownloadError::InvalidUrl(error.to_string()))?;
     if url.scheme() != "https" {
@@ -124,7 +154,18 @@ where
     if existing_size > 0 {
         request = request.header(reqwest::header::RANGE, format!("bytes={existing_size}-"));
     }
-    let mut response = request.send().await?;
+    let send = request.send();
+    tokio::pin!(send);
+    let mut response = loop {
+        tokio::select! {
+            response = &mut send => break response?,
+            _ = tokio::time::sleep(Duration::from_millis(200)) => {
+                if should_cancel() {
+                    return Err(DownloadError::Cancelled);
+                }
+            }
+        }
+    };
     if response.url().scheme() != "https" {
         return Err(DownloadError::InsecureUrl);
     }
@@ -170,7 +211,15 @@ where
     let mut received = 0_u64;
     let declared_total = (response_size > 0).then_some(base_size.saturating_add(response_size));
     progress(base_size, declared_total);
-    while let Some(chunk) = response.chunk().await? {
+    loop {
+        if should_cancel() {
+            return Err(DownloadError::Cancelled);
+        }
+        let chunk = tokio::select! {
+            chunk = response.chunk() => chunk?,
+            _ = tokio::time::sleep(Duration::from_millis(200)) => continue,
+        };
+        let Some(chunk) = chunk else { break };
         received = received
             .checked_add(chunk.len() as u64)
             .ok_or(DownloadError::TooLarge)?;
@@ -203,4 +252,32 @@ where
         sha256: digest,
         checksum_verified: expected_sha256.is_some(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn cancellation_before_start_does_not_touch_destination_or_network() {
+        let destination = std::env::temp_dir().join(format!(
+            "fckmi-download-cancel-{}.zip",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let result = download_resumable_with_progress_and_cancel(
+            "https://example.invalid/rom.zip",
+            &destination,
+            None,
+            None,
+            1024,
+            |_, _| {},
+            || true,
+        )
+        .await;
+        assert!(matches!(result, Err(DownloadError::Cancelled)));
+        assert!(!destination.exists());
+    }
 }

@@ -59,6 +59,7 @@
   let discoveryBusy = false;
   let autoDiscovery = true;
   let downloadBusy = false;
+  let activeDownload: Firmware | null = null;
   let downloadStatus = '';
   let query = '';
   let logs: string[] = [];
@@ -117,6 +118,7 @@
   async function downloadFirmware(record: Firmware) {
     if (!isTauri()) { downloadStatus = t.downloadNeedsDesktop; return; }
     downloadBusy = true;
+    activeDownload = record;
     downloadStatus = t.downloading;
     let unlisten: (() => void) | undefined;
     try {
@@ -128,11 +130,24 @@
       downloadStatus = `${lang === 'ru' ? 'Сохранено' : 'Saved'}: ${result.path} · SHA-256 ${result.trusted_checksum_verified ? (lang === 'ru' ? 'проверен' : 'verified') : (lang === 'ru' ? 'вычислен, источник не публиковал' : 'calculated; source did not publish one')}`;
       logs = [...logs, `[info] Firmware downloaded to ${result.path}; sha256=${result.sha256}; trusted=${result.trusted_checksum_verified}`];
     } catch (e) {
-      downloadStatus = String(e);
+      downloadStatus = String(e).includes('cancelled')
+        ? (lang === 'ru' ? 'Загрузка отменена; частичный файл сохранён для продолжения.' : 'Download cancelled; partial file saved for resuming.')
+        : String(e);
       logs = [...logs, `[error] Firmware download failed: ${String(e)}`];
     } finally {
       unlisten?.();
       downloadBusy = false;
+      activeDownload = null;
+    }
+  }
+  async function cancelFirmwareDownload() {
+    const record = activeDownload;
+    if (!record || !isTauri()) return;
+    try {
+      await invoke('cancel_firmware_download', { codename: record.codename, version: record.version });
+      downloadStatus = lang === 'ru' ? 'Отправлен запрос отмены загрузки…' : 'Download cancellation requested…';
+    } catch (e) {
+      downloadStatus = String(e);
     }
   }
   async function importLocalFirmware() {
@@ -373,6 +388,7 @@
         <div class="page-heading"><div><div class="eyebrow">{lang === 'ru' ? 'ПРОВЕРЕННЫЕ ИСТОЧНИКИ' : 'UPSTREAM SOURCES'}</div><h1>{t.firmware}</h1><p>{lang === 'ru' ? 'Каталог содержит подписанные записи с проверяемыми первоисточниками.' : 'The catalog is signed and links to verifiable upstream sources.'}</p></div><div class="partition-controls"><button class="button secondary" disabled={catalogBusy} onclick={updateCatalog}><RotateCcw size={16}/>{catalogBusy ? (lang === 'ru' ? 'Проверка…' : 'Checking…') : (lang === 'ru' ? 'Проверить каталог' : 'Check catalog')}</button><button class="button secondary" onclick={importLocalFirmware}><Archive size={16}/>{t.importLocal}</button></div></div>
         {#if catalogStatus}<p class="download-status" role="status">{catalogStatus}</p>{/if}
         {#if downloadStatus}<p class="download-status" role="status">{downloadStatus}</p>{/if}
+        {#if downloadBusy}<button class="button secondary" onclick={cancelFirmwareDownload}>{lang === 'ru' ? 'Отменить загрузку' : 'Cancel download'}</button>{/if}
         {#if error}<div class="alert danger" role="alert"><TriangleAlert size={17}/>{error}</div>{/if}
         <div class="search-line"><Search size={17}/><input bind:value={query} placeholder={lang === 'ru' ? 'Поиск по модели или версии' : 'Search by device or version'} /></div>
         {#if firmware.length === 0}<div class="empty-card"><Database size={22}/><h3>{isTauri() ? t.noResults : (lang === 'ru' ? 'Каталог доступен в приложении' : 'Catalog available in desktop app')}</h3><p>{lang === 'ru' ? 'Запись каталога загружается из локальной базы приложения.' : 'The catalog record is loaded from the desktop app bundled data.'}</p></div>{/if}

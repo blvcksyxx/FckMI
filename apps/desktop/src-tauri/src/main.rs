@@ -1,7 +1,25 @@
 use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex, OnceLock,
+    },
+};
 use tauri::{Emitter, Manager};
+
+static FIRMWARE_DOWNLOAD_CANCELLATIONS: OnceLock<Mutex<HashMap<String, Arc<AtomicBool>>>> =
+    OnceLock::new();
+
+fn active_firmware_downloads() -> &'static Mutex<HashMap<String, Arc<AtomicBool>>> {
+    FIRMWARE_DOWNLOAD_CANCELLATIONS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn firmware_download_key(codename: &str, version: &str) -> String {
+    format!("{codename}\0{version}")
+}
 
 #[derive(Serialize)]
 struct DeviceResult {
@@ -1179,6 +1197,8 @@ async fn download_firmware(
         .into_iter()
         .find(|item| item.codename == codename && item.version == version)
         .ok_or_else(|| "Firmware record is not in the bundled catalog".to_owned())?;
+    let download_key = firmware_download_key(&codename, &version);
+    let cancelled = Arc::new(AtomicBool::new(false));
     if Path::new(&record.file_name)
         .file_name()
         .and_then(|name| name.to_str())
@@ -1196,7 +1216,16 @@ async fn download_firmware(
     let app_handle = app.clone();
     let progress_codename = record.codename.clone();
     let progress_version = record.version.clone();
-    let report = fckmi_firmware::download::download_resumable_with_progress(
+    {
+        let mut active = active_firmware_downloads()
+            .lock()
+            .map_err(|_| "Download state lock is unavailable".to_owned())?;
+        if active.contains_key(&download_key) {
+            return Err("This firmware download is already running".into());
+        }
+        active.insert(download_key.clone(), cancelled.clone());
+    }
+    let result = fckmi_firmware::download::download_resumable_with_progress_and_cancel(
         &record.download_url,
         &destination,
         record.sha256.as_deref(),
@@ -1213,9 +1242,16 @@ async fn download_firmware(
                 },
             );
         },
+        {
+            let cancelled = cancelled.clone();
+            move || cancelled.load(Ordering::Relaxed)
+        },
     )
-    .await
-    .map_err(|error| error.to_string())?;
+    .await;
+    if let Ok(mut active) = active_firmware_downloads().lock() {
+        active.remove(&download_key);
+    }
+    let report = result.map_err(|error| error.to_string())?;
     tracing::info!(
         codename = %record.codename,
         version = %record.version,
@@ -1230,6 +1266,29 @@ async fn download_firmware(
         sha256: report.sha256,
         trusted_checksum_verified: report.checksum_verified,
     })
+}
+
+#[tauri::command]
+fn cancel_firmware_download(
+    app: tauri::AppHandle,
+    codename: String,
+    version: String,
+) -> Result<(), String> {
+    if !firmware_catalog(app)
+        .iter()
+        .any(|record| record.codename == codename && record.version == version)
+    {
+        return Err("Firmware record is not in the catalog".into());
+    }
+    let key = firmware_download_key(&codename, &version);
+    let active = active_firmware_downloads()
+        .lock()
+        .map_err(|_| "Download state lock is unavailable".to_owned())?;
+    let cancelled = active
+        .get(&key)
+        .ok_or_else(|| "No matching firmware download is running".to_owned())?;
+    cancelled.store(true, Ordering::Relaxed);
+    Ok(())
 }
 
 fn main() {
@@ -1271,7 +1330,8 @@ fn main() {
             update_firmware_catalog,
             analyze_fastboot_script,
             import_firmware,
-            download_firmware
+            download_firmware,
+            cancel_firmware_download
         ])
         .plugin(tauri_plugin_dialog::init())
         .run(tauri::generate_context!())

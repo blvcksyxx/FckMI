@@ -42,7 +42,8 @@ This is the current implementation and remaining-work register. Passing CI valid
 ### Catalog and local firmware
 
 - The bundled records are MIUI 11 Global Stable (Fastboot and Recovery), crDroid 7.15 Android 11, and Evolution X 11.12 Android 16 for `mido`. The Evolution X source publishes a direct package link and exact SHA-256 but flags that file as not up-to-date. Verified HyperOS and official LineageOS packages for `mido` are absent; LineageOS marks the device no longer maintained.
-- Archive extraction is path/size guarded, but manifests and flashing scripts are not yet converted into reviewed operation plans. XML imports are validated and stored for inspection but are not executed or converted into a reviewed operation plan.
+- Archive extraction is path/size guarded, but recovery archives and stock Fastboot scripts are not yet converted into complete reviewed plans. Safe rawprogram XML entries can be converted into a reviewed multi-action EDL plan when they match whole live GPT partitions. Patch XML remains validation-only.
+- Firmware downloads can be cancelled while waiting on HTTP headers or streaming chunks; partial data is preserved for resume, while the final destination is not created. A cancellation command is exposed in the UI. Unit coverage verifies cancellation before networking; slow-stream interruption/resume still needs an integration fixture.
 - Recovery ZIP installation instructions are not yet a guided, project-specific wizard.
 
 ### GUI, website, and platform integration
@@ -55,7 +56,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### Regression and release
 
-- Test coverage is currently unit-focused, including Node tests for catalog search, EDL XML validation and exact live-GPT rawprogram-to-FlashPlan conversion, backup manifest identity/size/hash tampering, ROM script-to-FlashPlan composition, Fastboot preflight/confirmation against an injected mock transport, EDL write argument/precondition checks against an injected executor, and in-memory mock USB/EDL fixture scenarios for multiple devices, disconnect, GPT listing, and seeded backup data. Those device mocks are not wired into the production GUI. Missing cases include Tauri GUI workflows, download interruption/cancellation, corrupted archives/signatures, and screenshots.
+- Test coverage is currently unit-focused, including Node tests for catalog search, EDL XML validation and exact live-GPT rawprogram-to-FlashPlan conversion, backup manifest identity/size/hash tampering, ROM script-to-FlashPlan composition, Fastboot preflight/confirmation against an injected mock transport, EDL write argument/precondition checks against an injected executor, and in-memory mock USB/EDL fixture scenarios for multiple devices, disconnect, GPT listing, and seeded backup data. Those device mocks are not wired into the production GUI. Missing cases include Tauri GUI workflows, slow-stream download interruption/resume, corrupted archives/signatures, and screenshots.
 - Actual EDL detection/GPT/backup require the owner to switch the phone to EDL and provide a compatible programmer they are authorized to use. Those results must be recorded separately from software tests.
 - ROM flashing requires a later, separate confirmation for the exact reviewed plan. The current session has not flashed the phone.
 - Stable tag/release `v0.1.0` remains blocked on hardware tests, acceptance of results, and the outstanding release-critical work above.
