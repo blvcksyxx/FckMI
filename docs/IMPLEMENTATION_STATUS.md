@@ -10,7 +10,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Rust unit checks, frontend diagnostics/build, Linux/Windows release compilation and `.deb`/NSIS artifact generation pass in GitHub Actions.
 - Fastboot identity was manually confirmed on the owner's mido. Read-only `oem device-info` confirmed an unlocked bootloader. No partition write has been issued.
 - A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The current GUI device row omitted the backend-provided bootloader status; the next package adds a visible, localized state label.
-- The owner confirmed in Arch packages `0.1.0-6` and `0.1.0-7` that Devices displays mido as unlocked and that Settings selectors have readable dark/light text. The UI's About/version label remains `0.1.0`; `-8` is the current Arch package release number. The owner has no rawprogram/patch XML sample; synthetic import smoke retest is pending after moving import feedback into the visible Firmware page.
+- The owner confirmed in Arch packages `0.1.0-6`, `0.1.0-7`, and `0.1.0-8` that Devices displays mido as unlocked and Settings selectors have readable dark/light text. The UI's About/version label remains `0.1.0`; `-8` is the current Arch package release number. Synthetic `rawprogram0.xml` and `patch0.xml` were both imported in the GUI; each showed one validated operation and was not executed. This checks only the local importer, not an EDL device.
 - The host USB layer and FckMI GUI both detected Qualcomm EDL 9008 after the owner switched modes. The owner returned the handset to Fastboot. No authorized programmer is available, so GPT and backup reads are blocked.
 
 ## Remaining engineering work
