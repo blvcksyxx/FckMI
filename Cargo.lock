@@ -932,6 +932,7 @@ name = "fckmi-testing"
 version = "0.1.0"
 dependencies = [
  "fckmi-core",
+ "fckmi-edl",
 ]
 
 [[package]]
