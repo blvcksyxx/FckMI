@@ -147,7 +147,8 @@ impl Fastboot {
         }
         plan.confirm_and_validate(device)
             .map_err(FastbootError::Failed)?;
-        let mut log = Vec::new();
+        // Validate every image before the first device write, so a corrupt
+        // later file cannot leave a multi-partition plan partially applied.
         for action in &plan.actions {
             let path = std::path::Path::new(&action.image_path);
             let metadata = std::fs::metadata(path)
@@ -164,6 +165,10 @@ impl Fastboot {
                     "image SHA-256 changed or does not match the reviewed plan".into(),
                 ));
             }
+        }
+        let mut log = Vec::new();
+        for action in &plan.actions {
+            let path = std::path::Path::new(&action.image_path);
             let out = Command::new(&self.executable)
                 .args(["-s", &plan.device_serial, "flash", &action.partition])
                 .arg(path)

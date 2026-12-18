@@ -1,4 +1,4 @@
-use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan};
+use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use tauri::{Emitter, Manager};
@@ -106,6 +106,7 @@ fn prepare_fastboot_flash(
         device_serial: serial,
         expected_codename: "mido".into(),
         actions: vec![FlashAction {
+            target: FlashTarget::Fastboot,
             partition,
             image_path: image_path.clone(),
             image_size: metadata.len(),
@@ -125,6 +126,92 @@ fn prepare_fastboot_flash(
 }
 
 #[tauri::command]
+fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<FlashReview, String> {
+    let script = Path::new(&script_path);
+    let extension = script
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default();
+    if !extension.eq_ignore_ascii_case("bat") && !extension.eq_ignore_ascii_case("sh") {
+        return Err("Select a flash_all.bat or flash_all.sh file".into());
+    }
+    let metadata = std::fs::metadata(script).map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > 2 * 1024 * 1024 {
+        return Err("Fastboot script must be a non-empty regular file under 2 MiB".into());
+    }
+    let contents = std::fs::read_to_string(script)
+        .map_err(|error| format!("Fastboot script is not valid UTF-8: {error}"))?;
+    let root = script
+        .parent()
+        .ok_or_else(|| "Fastboot script has no parent directory".to_owned())?;
+    let parsed = fckmi_fastboot::rom_script::parse_flash_script(&contents, root)
+        .map_err(|error| error.to_string())?;
+    if parsed.is_empty() {
+        return Err("The selected script contains no supported flash actions".into());
+    }
+
+    let fastboot = fckmi_fastboot::Fastboot::discover().map_err(|error| error.to_string())?;
+    let device = current_fastboot_device(&fastboot, &serial)?;
+    if device.codename.as_deref() != Some("mido") {
+        return Err("This reviewed ROM flow currently supports mido only".into());
+    }
+    if device.bootloader_unlocked != Some(true) {
+        return Err("Fastboot must confirm that the bootloader is unlocked".into());
+    }
+
+    let mut actions = Vec::with_capacity(parsed.len());
+    for parsed_action in parsed {
+        if !safe_fastboot_partition(&parsed_action.partition) {
+            return Err(format!(
+                "Partition {} on script line {} is outside the reviewed mido Fastboot policy",
+                parsed_action.partition, parsed_action.line
+            ));
+        }
+        let partition_size = fastboot
+            .partition_size(&serial, &parsed_action.partition)
+            .map_err(|error| {
+                format!(
+                    "Cannot prepare a safe plan for {}: {error}",
+                    parsed_action.partition
+                )
+            })?;
+        let image_metadata =
+            std::fs::metadata(&parsed_action.image_path).map_err(|error| error.to_string())?;
+        if !image_metadata.is_file() || image_metadata.len() == 0 {
+            return Err(format!(
+                "Image for {} is empty or is not a regular file",
+                parsed_action.partition
+            ));
+        }
+        let expected_sha256 = fckmi_security::sha256_file(&parsed_action.image_path)
+            .map_err(|error| error.to_string())?;
+        actions.push(FlashAction {
+            target: FlashTarget::Fastboot,
+            partition: parsed_action.partition,
+            image_path: parsed_action.image_path.to_string_lossy().into_owned(),
+            image_size: image_metadata.len(),
+            expected_sha256,
+            partition_size: Some(partition_size),
+        });
+    }
+    let image_sha256 = actions[0].expected_sha256.clone();
+    let plan = FlashPlan {
+        device_serial: serial,
+        expected_codename: "mido".into(),
+        actions,
+        erases_user_data: false,
+        dry_run: true,
+    };
+    plan.validate().map_err(|error| error.to_string())?;
+    tracing::info!(serial = %plan.device_serial, actions = plan.actions.len(), "Fastboot ROM dry-run plan prepared; no device commands executed");
+    Ok(FlashReview {
+        plan,
+        device_model: device.model.unwrap_or_else(|| "mido".into()),
+        image_sha256,
+    })
+}
+
+#[tauri::command]
 fn execute_fastboot_flash(
     reviewed_plan: FlashPlan,
     confirmation_serial: String,
@@ -135,25 +222,36 @@ fn execute_fastboot_flash(
     if confirmation_serial != reviewed_plan.device_serial {
         return Err("Type the exact device serial to confirm this write".into());
     }
-    if reviewed_plan.actions.len() != 1 {
-        return Err("The reviewed UI flow accepts exactly one partition action".into());
-    }
-    let action = &reviewed_plan.actions[0];
-    if !safe_fastboot_partition(&action.partition) {
-        return Err("This partition is blocked by the mido safety policy".into());
-    }
-    let partition_name = action.partition.clone();
     let fastboot = fckmi_fastboot::Fastboot::discover().map_err(|error| error.to_string())?;
     let device = current_fastboot_device(&fastboot, &reviewed_plan.device_serial)?;
     if device.codename.as_deref() != Some(reviewed_plan.expected_codename.as_str()) {
         return Err("Device codename changed after review".into());
     }
-    let current_size = fastboot
-        .partition_size(&reviewed_plan.device_serial, &action.partition)
-        .map_err(|error| error.to_string())?;
-    if Some(current_size) != action.partition_size {
-        return Err("Partition size changed after review; prepare a new plan".into());
+    for action in &reviewed_plan.actions {
+        if !matches!(action.target, FlashTarget::Fastboot)
+            || !safe_fastboot_partition(&action.partition)
+        {
+            return Err(format!(
+                "Partition {} is blocked by the mido Fastboot safety policy",
+                action.partition
+            ));
+        }
+        let current_size = fastboot
+            .partition_size(&reviewed_plan.device_serial, &action.partition)
+            .map_err(|error| error.to_string())?;
+        if Some(current_size) != action.partition_size {
+            return Err(format!(
+                "Partition size for {} changed after review; prepare a new plan",
+                action.partition
+            ));
+        }
     }
+    let partition_name = reviewed_plan
+        .actions
+        .iter()
+        .map(|action| action.partition.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
     let mut executable_plan = reviewed_plan;
     executable_plan.dry_run = false;
     let log = fastboot
@@ -363,21 +461,6 @@ struct BackupVerification {
     sha256: String,
 }
 
-#[derive(Serialize, Deserialize)]
-struct EdlFlashReview {
-    serial: String,
-    storage: String,
-    lun: u8,
-    loader_path: String,
-    partition: String,
-    start_sector: u64,
-    partition_size: u64,
-    image_path: String,
-    image_sha256: String,
-    image_size: u64,
-    dry_run: bool,
-}
-
 #[derive(Serialize)]
 struct EdlFlashResult {
     log: String,
@@ -421,7 +504,7 @@ async fn prepare_edl_flash(
     serial: String,
     partition: String,
     image_path: String,
-) -> Result<EdlFlashReview, String> {
+) -> Result<FlashReview, String> {
     let storage_type = parse_storage(&storage)?;
     validate_edl_serial(&serial)?;
     if !safe_edl_partition(&partition) {
@@ -467,34 +550,66 @@ async fn prepare_edl_flash(
         return Err("Image exceeds the live GPT partition size".into());
     }
     tracing::warn!(serial = %serial, partition = %partition, bytes = metadata.len(), "EDL write dry-run plan prepared; no device write issued");
-    Ok(EdlFlashReview {
-        serial,
-        storage,
-        lun,
-        loader_path,
-        partition,
-        start_sector: target.start_sector,
-        partition_size: target.size_bytes,
-        image_path,
-        image_sha256,
-        image_size: metadata.len(),
+    let plan = FlashPlan {
+        device_serial: serial,
+        expected_codename: "mido".into(),
+        actions: vec![FlashAction {
+            target: FlashTarget::Edl {
+                loader_path,
+                storage,
+                lun,
+                start_sector: target.start_sector,
+            },
+            partition,
+            image_path,
+            image_size: metadata.len(),
+            expected_sha256: image_sha256.clone(),
+            partition_size: Some(target.size_bytes),
+        }],
+        erases_user_data: false,
         dry_run: true,
+    };
+    plan.validate().map_err(|error| error.to_string())?;
+    Ok(FlashReview {
+        plan,
+        device_model: "mido (owner confirmed; EDL does not identify model)".into(),
+        image_sha256,
     })
 }
 
 #[tauri::command]
 async fn execute_edl_flash(
-    reviewed_plan: EdlFlashReview,
+    reviewed_plan: FlashReview,
     confirmation_serial: String,
     confirmed_mido: bool,
 ) -> Result<EdlFlashResult, String> {
-    if !reviewed_plan.dry_run || confirmation_serial != reviewed_plan.serial || !confirmed_mido {
+    let reviewed_plan = reviewed_plan.plan;
+    if !reviewed_plan.dry_run
+        || confirmation_serial != reviewed_plan.device_serial
+        || !confirmed_mido
+    {
         return Err("A dry-run plan, exact serial confirmation, and owner confirmation of the mido model are required".into());
     }
-    if !safe_edl_partition(&reviewed_plan.partition) {
+    reviewed_plan
+        .validate()
+        .map_err(|error| error.to_string())?;
+    if reviewed_plan.actions.len() != 1 {
+        return Err("This EDL write flow accepts exactly one action per reviewed plan".into());
+    }
+    let action = &reviewed_plan.actions[0];
+    let FlashTarget::Edl {
+        loader_path,
+        storage,
+        lun,
+        start_sector,
+    } = &action.target
+    else {
+        return Err("EDL execution accepts EDL-targeted FlashPlan actions only".into());
+    };
+    if !safe_edl_partition(&action.partition) {
         return Err("This partition is blocked by the EDL safety policy".into());
     }
-    let image = Path::new(&reviewed_plan.image_path);
+    let image = Path::new(&action.image_path);
     let image_extension_ok = image
         .extension()
         .and_then(|extension| extension.to_str())
@@ -504,19 +619,21 @@ async fn execute_edl_flash(
     let image_size = std::fs::metadata(image)
         .map_err(|error| error.to_string())?
         .len();
-    if !image_extension_ok || image_size != reviewed_plan.image_size {
+    if !image_extension_ok || image_size != action.image_size {
         return Err("Image type or size changed after review; prepare a new EDL plan".into());
     }
-    validate_edl_serial(&reviewed_plan.serial)?;
-    let storage = parse_storage(&reviewed_plan.storage)?;
-    let loader = reviewed_plan.loader_path.clone();
-    let serial = reviewed_plan.serial.clone();
-    let lun = reviewed_plan.lun;
-    let partition = reviewed_plan.partition.clone();
-    let plan_start = reviewed_plan.start_sector;
-    let plan_size = reviewed_plan.partition_size;
+    validate_edl_serial(&reviewed_plan.device_serial)?;
+    let storage_type = parse_storage(storage)?;
+    let loader = loader_path.clone();
+    let serial = reviewed_plan.device_serial.clone();
+    let lun = *lun;
+    let partition = action.partition.clone();
+    let plan_start = *start_sector;
+    let plan_size = action
+        .partition_size
+        .ok_or_else(|| "Reviewed EDL plan is missing the GPT partition size".to_owned())?;
     let (current_start, current_size) = tauri::async_runtime::spawn_blocking(move || {
-        let output = fckmi_edl::read_gpt(Path::new(&loader), storage, lun, Some(&serial))
+        let output = fckmi_edl::read_gpt(Path::new(&loader), storage_type, lun, Some(&serial))
             .map_err(|error| error.to_string())?;
         let entry = fckmi_edl::parse_gpt(&output)
             .into_iter()
@@ -529,15 +646,20 @@ async fn execute_edl_flash(
     if current_start != plan_start || current_size != plan_size {
         return Err("Live GPT changed after review; prepare a new EDL plan".into());
     }
-    let digest = reviewed_plan.image_sha256.clone();
-    let bytes = reviewed_plan.image_size;
-    let loader_path = reviewed_plan.loader_path;
-    let serial = reviewed_plan.serial;
-    let partition = reviewed_plan.partition;
+    let mut executable_plan = reviewed_plan.clone();
+    executable_plan.dry_run = false;
+    executable_plan
+        .confirm_edl_and_validate(&reviewed_plan.device_serial, confirmed_mido)
+        .map_err(|error| error.to_string())?;
+    let digest = action.expected_sha256.clone();
+    let bytes = action.image_size;
+    let loader_path = loader_path.clone();
+    let serial = reviewed_plan.device_serial.clone();
+    let partition = action.partition.clone();
     let partition_log = partition.clone();
-    let image_path = reviewed_plan.image_path;
-    let image_sha256 = reviewed_plan.image_sha256;
-    let lun = reviewed_plan.lun;
+    let image_path = action.image_path.clone();
+    let image_sha256 = action.expected_sha256.clone();
+    let storage = storage_type;
     let log = tauri::async_runtime::spawn_blocking(move || {
         let request = fckmi_edl::EdlWriteRequest {
             loader: Path::new(&loader_path),
@@ -902,6 +1024,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             detect_fastboot_devices,
             prepare_fastboot_flash,
+            prepare_fastboot_rom_plan,
             execute_fastboot_flash,
             detect_edl_devices,
             read_edl_gpt,
