@@ -8,3 +8,4 @@ repository.workspace = true
 
 [dependencies]
 fckmi-core = { path = "../fckmi-core" }
+fckmi-edl = { path = "../fckmi-edl" }

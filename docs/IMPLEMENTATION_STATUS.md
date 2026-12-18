@@ -51,7 +51,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### Regression and release
 
-- Test coverage is currently unit-focused, including Node tests for catalog search and EDL XML validation. Missing cases include mock Fastboot/EDL integration, multiple devices, disconnect/reconnect, download interruption/cancellation, corrupted archives/signatures, XML-to-plan integration, backup restore, GUI workflows and screenshots.
+- Test coverage is currently unit-focused, including Node tests for catalog search, EDL XML validation, and in-memory mock USB/EDL fixture scenarios for multiple devices, disconnect, GPT listing, and seeded backup data. Those mocks are not wired into the production GUI. Missing cases include application-level Fastboot/EDL integration, download interruption/cancellation, corrupted archives/signatures, XML-to-plan integration, backup restore, GUI workflows and screenshots.
 - Actual EDL detection/GPT/backup require the owner to switch the phone to EDL and provide a compatible programmer they are authorized to use. Those results must be recorded separately from software tests.
 - ROM flashing requires a later, separate confirmation for the exact reviewed plan. The current session has not flashed the phone.
 - Stable tag/release `v0.1.0` remains blocked on hardware tests, acceptance of results, and the outstanding release-critical work above.
