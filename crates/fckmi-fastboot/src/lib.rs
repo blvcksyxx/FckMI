@@ -194,6 +194,31 @@ impl Fastboot {
         device: &Device,
         user_confirmed: bool,
     ) -> Result<Vec<String>, FastbootError> {
+        self.execute_confirmed_with(plan, device, user_confirmed, |serial, partition, path| {
+            let out = Command::new(&self.executable)
+                .args(["-s", serial, "flash", partition])
+                .arg(path)
+                .output()
+                .map_err(|_| FastbootError::Missing)?;
+            if !out.status.success() {
+                return Err(FastbootError::Failed(
+                    String::from_utf8_lossy(&out.stderr).trim().to_owned(),
+                ));
+            }
+            Ok(String::from_utf8_lossy(&out.stdout).to_string())
+        })
+    }
+
+    /// Execute a reviewed plan through an injected command function. The same
+    /// validation and all-image preflight used by production runs before the
+    /// first command is invoked, making it suitable for deterministic tests.
+    pub fn execute_confirmed_with(
+        &self,
+        plan: &FlashPlan,
+        device: &Device,
+        user_confirmed: bool,
+        mut flash: impl FnMut(&str, &str, &std::path::Path) -> Result<String, FastbootError>,
+    ) -> Result<Vec<String>, FastbootError> {
         if !user_confirmed {
             return Err(FastbootError::Failed(
                 "explicit owner confirmation is required".into(),
@@ -223,17 +248,7 @@ impl Fastboot {
         let mut log = Vec::new();
         for action in &plan.actions {
             let path = std::path::Path::new(&action.image_path);
-            let out = Command::new(&self.executable)
-                .args(["-s", &plan.device_serial, "flash", &action.partition])
-                .arg(path)
-                .output()
-                .map_err(|_| FastbootError::Missing)?;
-            if !out.status.success() {
-                return Err(FastbootError::Failed(
-                    String::from_utf8_lossy(&out.stderr).trim().to_owned(),
-                ));
-            }
-            log.push(String::from_utf8_lossy(&out.stdout).to_string());
+            log.push(flash(&plan.device_serial, &action.partition, path)?);
         }
         Ok(log)
     }
@@ -263,26 +278,40 @@ fn parse_unlocked(output: &str) -> Option<bool> {
 
 #[cfg(test)]
 mod tests {
-    use super::{build_rom_flash_plan, parse_unlocked, rom_script::ScriptFlashAction};
+    use super::{
+        build_rom_flash_plan, parse_unlocked, rom_script::ScriptFlashAction, Fastboot,
+        FastbootError,
+    };
+    use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
     use std::{path::PathBuf, time::SystemTime};
 
-    struct ImageFixture(PathBuf);
+    struct ImageFixture(Vec<PathBuf>);
 
     impl ImageFixture {
-        fn new() -> Self {
+        fn new(images: &[(&str, &[u8])]) -> Self {
             let nonce = SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos();
-            let path = std::env::temp_dir().join(format!("fckmi-flashplan-{nonce}"));
-            std::fs::write(&path, b"verified test image").unwrap();
-            Self(path)
+            let root = std::env::temp_dir().join(format!("fckmi-fastboot-test-{nonce}"));
+            std::fs::create_dir_all(&root).unwrap();
+            let paths = images
+                .iter()
+                .map(|(name, contents)| {
+                    let path = root.join(name);
+                    std::fs::write(&path, contents).unwrap();
+                    path
+                })
+                .collect();
+            Self(paths)
         }
     }
 
     impl Drop for ImageFixture {
         fn drop(&mut self) {
-            let _ = std::fs::remove_file(&self.0);
+            if let Some(root) = self.0.first().and_then(|path| path.parent()) {
+                let _ = std::fs::remove_dir_all(root);
+            }
         }
     }
 
@@ -313,8 +342,12 @@ mod tests {
 
     #[test]
     fn rom_script_actions_become_review_only_plan_with_live_bounds_and_hashes() {
-        let image = ImageFixture::new();
-        let actions = vec![action(&image.0, "boot", 12), action(&image.0, "system", 20)];
+        let image = ImageFixture::new(&[("boot.img", b"verified test image")]);
+        let image_path = &image.0[0];
+        let actions = vec![
+            action(image_path, "boot", 12),
+            action(image_path, "system", 20),
+        ];
         let plan = build_rom_flash_plan("mido-serial".into(), &actions, |partition| {
             Ok(if partition == "boot" { 64 } else { 1024 })
         })
@@ -330,15 +363,15 @@ mod tests {
         );
         assert_eq!(
             plan.actions[0].expected_sha256,
-            fckmi_security::sha256_file(&image.0).unwrap()
+            fckmi_security::sha256_file(image_path).unwrap()
         );
         plan.validate().unwrap();
     }
 
     #[test]
     fn rom_plan_fails_closed_on_missing_live_partition_bound() {
-        let image = ImageFixture::new();
-        let actions = vec![action(&image.0, "boot", 3)];
+        let image = ImageFixture::new(&[("boot.img", b"verified test image")]);
+        let actions = vec![action(&image.0[0], "boot", 3)];
         assert_eq!(
             build_rom_flash_plan("mido-serial".into(), &actions, |_| {
                 Err("bootloader returned an empty partition-size".into())
@@ -349,20 +382,107 @@ mod tests {
 
     #[test]
     fn rom_plan_rejects_unreviewed_partitions_and_oversized_images() {
-        let image = ImageFixture::new();
+        let image = ImageFixture::new(&[("boot.img", b"verified test image")]);
         assert!(build_rom_flash_plan(
             "mido-serial".into(),
-            &[action(&image.0, "userdata", 9)],
+            &[action(&image.0[0], "userdata", 9)],
             |_| { Ok(1024) }
         )
         .unwrap_err()
         .contains("outside the reviewed mido Fastboot policy"));
-        assert!(
-            build_rom_flash_plan("mido-serial".into(), &[action(&image.0, "boot", 9)], |_| {
-                Ok(1)
+        assert!(build_rom_flash_plan(
+            "mido-serial".into(),
+            &[action(&image.0[0], "boot", 9)],
+            |_| { Ok(1) }
+        )
+        .unwrap_err()
+        .contains("larger than its partition"));
+    }
+
+    fn reviewed_plan(images: &[PathBuf]) -> FlashPlan {
+        FlashPlan {
+            device_serial: "mido-serial".into(),
+            expected_codename: "mido".into(),
+            actions: images
+                .iter()
+                .enumerate()
+                .map(|(index, path)| FlashAction {
+                    target: FlashTarget::Fastboot,
+                    partition: if index == 0 { "boot" } else { "system" }.into(),
+                    image_path: path.to_string_lossy().into_owned(),
+                    image_size: std::fs::metadata(path).unwrap().len(),
+                    expected_sha256: fckmi_security::sha256_file(path).unwrap(),
+                    partition_size: Some(1024),
+                })
+                .collect(),
+            erases_user_data: false,
+            dry_run: false,
+        }
+    }
+
+    fn connected_device() -> Device {
+        Device {
+            serial: "mido-serial".into(),
+            manufacturer: Some("Xiaomi".into()),
+            model: Some("Redmi Note 4".into()),
+            codename: Some("mido".into()),
+            soc: Some("Qualcomm Snapdragon 625".into()),
+            mode: ConnectionMode::Fastboot,
+            bootloader_unlocked: Some(true),
+        }
+    }
+
+    #[test]
+    fn preflights_every_rom_image_before_invoking_any_write() {
+        let images = ImageFixture::new(&[("boot.img", b"boot"), ("system.img", b"system")]);
+        let plan = reviewed_plan(&images.0);
+        std::fs::write(&images.0[1], b"changed after review").unwrap();
+        let backend = Fastboot {
+            executable: PathBuf::new(),
+        };
+        let mut writes = Vec::new();
+        let result =
+            backend.execute_confirmed_with(&plan, &connected_device(), true, |_, part, _| {
+                writes.push(part.to_owned());
+                Ok("ok".into())
+            });
+        assert!(matches!(result, Err(FastbootError::Failed(_))));
+        assert!(writes.is_empty());
+    }
+
+    #[test]
+    fn injected_execution_requires_exact_identity_unlock_and_confirmation() {
+        let images = ImageFixture::new(&[("boot.img", b"boot")]);
+        let plan = reviewed_plan(&images.0);
+        let backend = Fastboot {
+            executable: PathBuf::new(),
+        };
+        let mut writes = Vec::new();
+        let denied =
+            backend.execute_confirmed_with(&plan, &connected_device(), false, |_, part, _| {
+                writes.push(part.to_owned());
+                Ok("ok".into())
+            });
+        assert!(matches!(denied, Err(FastbootError::Failed(_))));
+        assert!(writes.is_empty());
+
+        let mut locked = connected_device();
+        locked.bootloader_unlocked = Some(false);
+        let denied = backend.execute_confirmed_with(&plan, &locked, true, |_, part, _| {
+            writes.push(part.to_owned());
+            Ok("ok".into())
+        });
+        assert!(matches!(denied, Err(FastbootError::Failed(_))));
+        assert!(writes.is_empty());
+
+        let log = backend
+            .execute_confirmed_with(&plan, &connected_device(), true, |serial, part, _| {
+                assert_eq!(serial, "mido-serial");
+                writes.push(part.to_owned());
+                Ok("simulated success".into())
             })
-            .unwrap_err()
-            .contains("larger than its partition")
-        );
+            .unwrap();
+        assert_eq!(writes, ["boot"]);
+        assert_eq!(log, ["simulated success"]);
     }
 }

@@ -55,7 +55,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### Regression and release
 
-- Test coverage is currently unit-focused, including Node tests for catalog search, EDL XML validation, backup manifest identity/size/hash tampering, ROM script-to-FlashPlan composition, and in-memory mock USB/EDL fixture scenarios for multiple devices, disconnect, GPT listing, and seeded backup data. Those mocks are not wired into the production GUI. Missing cases include application-level Fastboot/EDL execution integration, download interruption/cancellation, corrupted archives/signatures, XML-to-plan integration, GUI workflows and screenshots.
+- Test coverage is currently unit-focused, including Node tests for catalog search, EDL XML validation, backup manifest identity/size/hash tampering, ROM script-to-FlashPlan composition, Fastboot preflight/confirmation against an injected mock transport, and in-memory mock USB/EDL fixture scenarios for multiple devices, disconnect, GPT listing, and seeded backup data. Those device mocks are not wired into the production GUI. Missing cases include Tauri GUI workflows, EDL execution integration, download interruption/cancellation, corrupted archives/signatures, XML-to-plan integration and screenshots.
 - Actual EDL detection/GPT/backup require the owner to switch the phone to EDL and provide a compatible programmer they are authorized to use. Those results must be recorded separately from software tests.
 - ROM flashing requires a later, separate confirmation for the exact reviewed plan. The current session has not flashed the phone.
 - Stable tag/release `v0.1.0` remains blocked on hardware tests, acceptance of results, and the outstanding release-critical work above.
