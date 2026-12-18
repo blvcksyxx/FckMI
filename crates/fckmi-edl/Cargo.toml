@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 nusb.workspace = true
+fckmi-core = { path = "../fckmi-core" }
 fckmi-security = { path = "../fckmi-security" }
 thiserror.workspace = true
 serde.workspace = true

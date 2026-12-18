@@ -1,3 +1,4 @@
+use fckmi_core::{FlashAction, FlashPlan, FlashTarget};
 use nusb::MaybeFuture;
 use serde::Serialize;
 use std::{
@@ -10,6 +11,126 @@ pub mod backup;
 pub mod xml;
 
 pub use backup::{BackupManifest, BackupManifestError};
+
+/// Turn validated rawprogram records into a review-only EDL FlashPlan only
+/// when every entry maps exactly to one whole live GPT partition and image.
+/// Partial writes, other LUNs, implicit fill operations, and unreviewed
+/// partition names are intentionally rejected.
+pub fn rawprogram_to_flash_plan(
+    entries: &[xml::RawProgramEntry],
+    image_root: &Path,
+    live_gpt: &[EdlPartition],
+    device_serial: &str,
+    loader_path: &Path,
+    storage: StorageType,
+    lun: u8,
+) -> Result<FlashPlan, String> {
+    if device_serial.trim().is_empty() || entries.is_empty() || !loader_path.is_file() {
+        return Err(
+            "serial, rawprogram entries, and a compatible authorized loader are required".into(),
+        );
+    }
+    let root = image_root
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    if !root.is_dir() {
+        return Err("rawprogram image root is not a directory".into());
+    }
+    let storage_name = match storage {
+        StorageType::Emmc => "emmc",
+        StorageType::Ufs => "ufs",
+        StorageType::Nvme => "nvme",
+        StorageType::Nand => "nand",
+    };
+    let mut seen = std::collections::HashSet::new();
+    let mut actions = Vec::with_capacity(entries.len());
+    for entry in entries {
+        if !matches!(
+            entry.label.as_str(),
+            "boot" | "recovery" | "system" | "vendor"
+        ) {
+            return Err(format!(
+                "partition {} is blocked by the EDL mido policy",
+                entry.label
+            ));
+        }
+        if entry.physical_partition != lun {
+            return Err(format!(
+                "partition {} targets a different physical LUN",
+                entry.label
+            ));
+        }
+        if entry.file_sector_offset != 0 || !seen.insert(entry.label.as_str()) {
+            return Err(format!(
+                "partition {} uses an unsupported file offset or is duplicated",
+                entry.label
+            ));
+        }
+        let expected_bytes = entry
+            .sector_count
+            .checked_mul(u64::from(entry.sector_size))
+            .ok_or_else(|| "rawprogram partition size overflows".to_owned())?;
+        let partition = live_gpt
+            .iter()
+            .find(|partition| partition.name == entry.label)
+            .ok_or_else(|| format!("partition {} is absent from live GPT", entry.label))?;
+        if entry.start_sector != partition.start_sector || expected_bytes != partition.size_bytes {
+            return Err(format!(
+                "rawprogram layout for {} does not match live GPT",
+                entry.label
+            ));
+        }
+        let filename = entry
+            .filename
+            .as_deref()
+            .ok_or_else(|| format!("partition {} has no image file", entry.label))?;
+        let relative = Path::new(filename);
+        if !fckmi_security::archive_path_is_safe(relative) {
+            return Err(format!("image path for {} is unsafe", entry.label));
+        }
+        let image = root
+            .join(relative)
+            .canonicalize()
+            .map_err(|error| format!("image for {} is unavailable: {error}", entry.label))?;
+        if !image.starts_with(&root) {
+            return Err(format!(
+                "image path for {} escapes the ROM directory",
+                entry.label
+            ));
+        }
+        let metadata = std::fs::metadata(&image).map_err(|error| error.to_string())?;
+        if !metadata.is_file() || metadata.len() != partition.size_bytes {
+            return Err(format!(
+                "image for {} must exactly match its live partition size",
+                entry.label
+            ));
+        }
+        let expected_sha256 =
+            fckmi_security::sha256_file(&image).map_err(|error| error.to_string())?;
+        actions.push(FlashAction {
+            target: FlashTarget::Edl {
+                loader_path: loader_path.to_string_lossy().into_owned(),
+                storage: storage_name.into(),
+                lun,
+                start_sector: partition.start_sector,
+            },
+            partition: entry.label.clone(),
+            image_path: image.to_string_lossy().into_owned(),
+            image_size: metadata.len(),
+            expected_sha256,
+            partition_size: Some(partition.size_bytes),
+        });
+    }
+    let plan = FlashPlan {
+        device_serial: device_serial.into(),
+        expected_codename: "mido".into(),
+        actions,
+        erases_user_data: false,
+        dry_run: true,
+    };
+    plan.validate().map_err(|error| error.to_string())?;
+    Ok(plan)
+}
 
 const QUALCOMM_VID: u16 = 0x05c6;
 const EDL_PIDS: [u16; 2] = [0x9008, 0x900e];
@@ -437,6 +558,90 @@ mod tests {
             matches!(result, Err(EdlError::InvalidInput(message)) if message.contains("exceeds the partition"))
         );
         assert_eq!(backend_calls, 0);
+    }
+
+    #[test]
+    fn rawprogram_plan_requires_exact_live_whole_partition_images() {
+        let fixture = WriteFixture::new();
+        let image_root = fixture.root.join("rom");
+        std::fs::create_dir_all(image_root.join("images")).unwrap();
+        std::fs::write(image_root.join("images/boot.img"), vec![0x5a; 512]).unwrap();
+        std::fs::write(image_root.join("images/system.img"), vec![0xa5; 512]).unwrap();
+        let entry = xml::RawProgramEntry {
+            label: "boot".into(),
+            filename: Some("images/boot.img".into()),
+            physical_partition: 0,
+            start_sector: 4096,
+            sector_count: 1,
+            sector_size: 512,
+            file_sector_offset: 0,
+        };
+        let system_entry = xml::RawProgramEntry {
+            label: "system".into(),
+            filename: Some("images/system.img".into()),
+            physical_partition: 0,
+            start_sector: 8192,
+            sector_count: 1,
+            sector_size: 512,
+            file_sector_offset: 0,
+        };
+        let entries = [entry.clone(), system_entry.clone()];
+        let live_gpt = [
+            EdlPartition {
+                index: 1,
+                name: "boot".into(),
+                start_sector: 4096,
+                size_bytes: 512,
+            },
+            EdlPartition {
+                index: 2,
+                name: "system".into(),
+                start_sector: 8192,
+                size_bytes: 512,
+            },
+        ];
+        let plan = rawprogram_to_flash_plan(
+            &entries,
+            &image_root,
+            &live_gpt,
+            "mido-edl-serial",
+            &fixture.loader,
+            StorageType::Emmc,
+            0,
+        )
+        .unwrap();
+        assert_eq!(plan.actions.len(), 2);
+        assert!(plan.dry_run);
+        assert_eq!(plan.actions[0].partition_size, Some(512));
+        assert_eq!(plan.actions[0].image_size, 512);
+
+        let mut different_layout = live_gpt.clone();
+        different_layout[0].start_sector += 1;
+        assert!(rawprogram_to_flash_plan(
+            &entries,
+            &image_root,
+            &different_layout,
+            "mido-edl-serial",
+            &fixture.loader,
+            StorageType::Emmc,
+            0,
+        )
+        .unwrap_err()
+        .contains("does not match live GPT"));
+
+        let mut partial_entry = system_entry;
+        partial_entry.file_sector_offset = 1;
+        assert!(rawprogram_to_flash_plan(
+            &[partial_entry],
+            &image_root,
+            &live_gpt,
+            "mido-edl-serial",
+            &fixture.loader,
+            StorageType::Emmc,
+            0,
+        )
+        .unwrap_err()
+        .contains("file offset"));
     }
 
     #[test]

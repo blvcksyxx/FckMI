@@ -428,6 +428,7 @@ struct EdlFlashResult {
     log: String,
     sha256: String,
     bytes: u64,
+    partitions: Vec<String>,
 }
 
 fn parse_storage(value: &str) -> Result<fckmi_edl::StorageType, String> {
@@ -572,94 +573,160 @@ async fn execute_edl_flash(
     reviewed_plan
         .validate()
         .map_err(|error| error.to_string())?;
-    if reviewed_plan.actions.len() != 1 {
-        return Err("This EDL write flow accepts exactly one action per reviewed plan".into());
-    }
-    let action = &reviewed_plan.actions[0];
+    let first = reviewed_plan
+        .actions
+        .first()
+        .ok_or_else(|| "EDL plan has no actions".to_owned())?;
     let FlashTarget::Edl {
         loader_path,
         storage,
         lun,
-        start_sector,
-    } = &action.target
+        ..
+    } = &first.target
     else {
         return Err("EDL execution accepts EDL-targeted FlashPlan actions only".into());
     };
-    if !safe_edl_partition(&action.partition) {
-        return Err("This partition is blocked by the EDL safety policy".into());
-    }
-    let image = Path::new(&action.image_path);
-    let image_extension_ok = image
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| {
-            extension.eq_ignore_ascii_case("img") || extension.eq_ignore_ascii_case("bin")
-        });
-    let image_size = std::fs::metadata(image)
-        .map_err(|error| error.to_string())?
-        .len();
-    if !image_extension_ok || image_size != action.image_size {
-        return Err("Image type or size changed after review; prepare a new EDL plan".into());
+    let mut layout = Vec::with_capacity(reviewed_plan.actions.len());
+    let mut seen_partitions = std::collections::HashSet::new();
+    let mut total_bytes = 0u64;
+    for action in &reviewed_plan.actions {
+        if !seen_partitions.insert(action.partition.as_str()) {
+            return Err(format!(
+                "Partition {} appears more than once in the EDL plan",
+                action.partition
+            ));
+        }
+        if !safe_edl_partition(&action.partition) {
+            return Err(format!(
+                "Partition {} is blocked by the EDL safety policy",
+                action.partition
+            ));
+        }
+        let FlashTarget::Edl {
+            loader_path: action_loader,
+            storage: action_storage,
+            lun: action_lun,
+            start_sector,
+        } = &action.target
+        else {
+            return Err("EDL execution accepts EDL-targeted FlashPlan actions only".into());
+        };
+        if action_loader != loader_path || action_storage != storage || action_lun != lun {
+            return Err("Every EDL action must use the same loader, storage type, and LUN".into());
+        }
+        let image = Path::new(&action.image_path);
+        let image_extension_ok = image
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| {
+                extension.eq_ignore_ascii_case("img") || extension.eq_ignore_ascii_case("bin")
+            });
+        let metadata = std::fs::metadata(image).map_err(|error| error.to_string())?;
+        if !image_extension_ok || !metadata.is_file() || metadata.len() != action.image_size {
+            return Err(format!(
+                "Image for {} changed type or size after review",
+                action.partition
+            ));
+        }
+        let digest = fckmi_security::sha256_file(image).map_err(|error| error.to_string())?;
+        if !digest.eq_ignore_ascii_case(&action.expected_sha256) {
+            return Err(format!(
+                "Image for {} changed after review; prepare a new EDL plan",
+                action.partition
+            ));
+        }
+        let partition_size = action
+            .partition_size
+            .ok_or_else(|| format!("EDL plan is missing the GPT size for {}", action.partition))?;
+        if metadata.len() > partition_size {
+            return Err(format!(
+                "Image for {} exceeds its live GPT partition",
+                action.partition
+            ));
+        }
+        total_bytes = total_bytes
+            .checked_add(metadata.len())
+            .ok_or_else(|| "Total EDL image size overflows".to_owned())?;
+        layout.push((action.partition.clone(), *start_sector, partition_size));
     }
     validate_edl_serial(&reviewed_plan.device_serial)?;
     let storage_type = parse_storage(storage)?;
     let loader = loader_path.clone();
     let serial = reviewed_plan.device_serial.clone();
     let lun = *lun;
-    let partition = action.partition.clone();
-    let plan_start = *start_sector;
-    let plan_size = action
-        .partition_size
-        .ok_or_else(|| "Reviewed EDL plan is missing the GPT partition size".to_owned())?;
-    let (current_start, current_size) = tauri::async_runtime::spawn_blocking(move || {
+    let expected_layout = layout.clone();
+    tauri::async_runtime::spawn_blocking(move || {
         let output = fckmi_edl::read_gpt(Path::new(&loader), storage_type, lun, Some(&serial))
             .map_err(|error| error.to_string())?;
-        let entry = fckmi_edl::parse_gpt(&output)
-            .into_iter()
-            .find(|entry| entry.name == partition)
-            .ok_or_else(|| "Selected partition disappeared from the live GPT".to_owned())?;
-        Ok::<_, String>((entry.start_sector, entry.size_bytes))
+        let live = fckmi_edl::parse_gpt(&output);
+        for (partition, start_sector, size) in &expected_layout {
+            let entry = live
+                .iter()
+                .find(|entry| entry.name == *partition)
+                .ok_or_else(|| format!("Partition {partition} disappeared from the live GPT"))?;
+            if entry.start_sector != *start_sector || entry.size_bytes != *size {
+                return Err(format!(
+                    "Live GPT changed for {partition}; prepare a new EDL plan"
+                ));
+            }
+        }
+        Ok::<_, String>(())
     })
     .await
     .map_err(|error| error.to_string())??;
-    if current_start != plan_start || current_size != plan_size {
-        return Err("Live GPT changed after review; prepare a new EDL plan".into());
-    }
     let mut executable_plan = reviewed_plan.clone();
     executable_plan.dry_run = false;
     executable_plan
         .confirm_edl_and_validate(&reviewed_plan.device_serial, confirmed_mido)
         .map_err(|error| error.to_string())?;
-    let digest = action.expected_sha256.clone();
-    let bytes = action.image_size;
     let loader_path = loader_path.clone();
     let serial = reviewed_plan.device_serial.clone();
-    let partition = action.partition.clone();
-    let partition_log = partition.clone();
-    let image_path = action.image_path.clone();
-    let image_sha256 = action.expected_sha256.clone();
-    let storage = storage_type;
+    let actions = reviewed_plan.actions.clone();
     let log = tauri::async_runtime::spawn_blocking(move || {
-        let request = fckmi_edl::EdlWriteRequest {
-            loader: Path::new(&loader_path),
-            storage,
-            lun,
-            serial: &serial,
-            partition: &partition,
-            image: Path::new(&image_path),
-            expected_sha256: &image_sha256,
-            partition_size: plan_size,
-        };
-        fckmi_edl::write_partition_confirmed(request, true)
+        let mut outputs = Vec::with_capacity(actions.len());
+        for action in actions {
+            let partition_size = action
+                .partition_size
+                .ok_or_else(|| "missing GPT partition size".to_owned())?;
+            let request = fckmi_edl::EdlWriteRequest {
+                loader: Path::new(&loader_path),
+                storage: storage_type,
+                lun,
+                serial: &serial,
+                partition: &action.partition,
+                image: Path::new(&action.image_path),
+                expected_sha256: &action.expected_sha256,
+                partition_size,
+            };
+            let output = fckmi_edl::write_partition_confirmed(request, true).map_err(|error| {
+                format!(
+                    "EDL write failed for {}. Earlier actions may already be written: {error}",
+                    action.partition
+                )
+            })?;
+            outputs.push(format!("{}: {}", action.partition, output));
+        }
+        Ok::<_, String>(outputs.join("\n"))
     })
     .await
-    .map_err(|error| error.to_string())?
-    .map_err(|error| error.to_string())?;
-    tracing::warn!(partition = %partition_log, bytes, sha256 = %digest, "Owner-confirmed EDL partition write completed");
+    .map_err(|error| error.to_string())??;
+    let hashes = reviewed_plan
+        .actions
+        .iter()
+        .map(|action| format!("{}={}", action.partition, action.expected_sha256))
+        .collect::<Vec<_>>()
+        .join("; ");
+    let partitions = reviewed_plan
+        .actions
+        .iter()
+        .map(|action| action.partition.clone())
+        .collect::<Vec<_>>();
+    tracing::warn!(partitions = %partitions.join(", "), bytes = total_bytes, "Owner-confirmed EDL FlashPlan completed");
     Ok(EdlFlashResult {
         log,
-        sha256: digest,
-        bytes,
+        sha256: hashes,
+        bytes: total_bytes,
+        partitions,
     })
 }
 
@@ -684,6 +751,75 @@ async fn read_edl_gpt(
     }
     tracing::info!(partition_count = partitions.len(), "EDL GPT read completed");
     Ok(partitions)
+}
+
+#[tauri::command]
+async fn prepare_edl_xml_flash(
+    loader_path: String,
+    storage: String,
+    lun: u8,
+    serial: String,
+    xml_path: String,
+) -> Result<FlashReview, String> {
+    let storage_type = parse_storage(&storage)?;
+    validate_edl_serial(&serial)?;
+    let loader = Path::new(&loader_path);
+    if !loader.is_file() {
+        return Err("Select a compatible programmer you are authorized to use".into());
+    }
+    let source = Path::new(&xml_path);
+    if !source.is_file()
+        || source
+            .extension()
+            .and_then(|value| value.to_str())
+            .is_none_or(|value| !value.eq_ignore_ascii_case("xml"))
+    {
+        return Err("Select a rawprogram XML file".into());
+    }
+    let metadata = std::fs::metadata(source).map_err(|error| error.to_string())?;
+    if metadata.len() == 0 || metadata.len() > 4 * 1024 * 1024 {
+        return Err("rawprogram XML is empty or exceeds the 4 MiB validation limit".into());
+    }
+    let xml = std::fs::read_to_string(source).map_err(|error| error.to_string())?;
+    let entries =
+        fckmi_edl::xml::validate_rawprogram_xml(&xml).map_err(|error| error.to_string())?;
+    let root = source
+        .parent()
+        .ok_or_else(|| "XML file has no parent directory".to_owned())?
+        .to_path_buf();
+    let loader_for_gpt = loader_path.clone();
+    let serial_for_gpt = serial.clone();
+    let live_gpt = tauri::async_runtime::spawn_blocking(move || {
+        let output = fckmi_edl::read_gpt(
+            Path::new(&loader_for_gpt),
+            storage_type,
+            lun,
+            Some(&serial_for_gpt),
+        )
+        .map_err(|error| error.to_string())?;
+        let partitions = fckmi_edl::parse_gpt(&output);
+        if partitions.is_empty() {
+            return Err("qdl-rs returned no parseable GPT entries".into());
+        }
+        Ok::<_, String>(partitions)
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+    let plan = fckmi_edl::rawprogram_to_flash_plan(
+        &entries,
+        &root,
+        &live_gpt,
+        &serial,
+        loader,
+        storage_type,
+        lun,
+    )?;
+    let image_sha256 = plan.actions[0].expected_sha256.clone();
+    Ok(FlashReview {
+        device_model: "mido (owner confirmed; EDL does not identify model)".into(),
+        plan,
+        image_sha256,
+    })
 }
 
 #[tauri::command]
@@ -1124,6 +1260,7 @@ fn main() {
             execute_fastboot_flash,
             detect_edl_devices,
             read_edl_gpt,
+            prepare_edl_xml_flash,
             backup_edl_partition,
             prepare_backup_restore,
             list_backups,

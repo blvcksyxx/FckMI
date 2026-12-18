@@ -13,6 +13,7 @@ pub struct RawProgramEntry {
     pub start_sector: u64,
     pub sector_count: u64,
     pub sector_size: u32,
+    pub file_sector_offset: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,9 +67,11 @@ pub fn validate_rawprogram_xml(xml: &str) -> Result<Vec<RawProgramEntry>, XmlErr
         if sector_count == 0 || start_sector.checked_add(sector_count).is_none() {
             return Err(XmlError::RangeOverflow);
         }
-        if attributes.contains_key("file_sector_offset") {
-            parse_u64(attributes, "file_sector_offset")?;
-        }
+        let file_sector_offset = attributes
+            .get("file_sector_offset")
+            .map(|_| parse_u64(attributes, "file_sector_offset"))
+            .transpose()?
+            .unwrap_or(0);
         if physical_partition > u8::MAX as u64 {
             return Err(XmlError::InvalidAttribute("physical_partition_number"));
         }
@@ -79,6 +82,7 @@ pub fn validate_rawprogram_xml(xml: &str) -> Result<Vec<RawProgramEntry>, XmlErr
             start_sector,
             sector_count,
             sector_size,
+            file_sector_offset,
         });
         Ok(())
     })?;

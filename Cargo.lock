@@ -887,6 +887,7 @@ dependencies = [
 name = "fckmi-edl"
 version = "0.1.0"
 dependencies = [
+ "fckmi-core",
  "fckmi-security",
  "nusb",
  "quick-xml",
