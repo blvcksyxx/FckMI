@@ -36,7 +36,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### Catalog and local firmware
 
-- The bundled records are MIUI 11 Global Stable (Fastboot and Recovery) and crDroid 7.15 for `mido`. Verified HyperOS, LineageOS, and Evolution X records are absent; add them only when maintainers publish verifiable compatible packages and metadata.
+- The bundled records are MIUI 11 Global Stable (Fastboot and Recovery), crDroid 7.15 Android 11, and Evolution X 11.12 Android 16 for `mido`. The Evolution X source publishes a direct package link and exact SHA-256 but flags that file as not up-to-date. Verified HyperOS and official LineageOS packages for `mido` are absent; LineageOS marks the device no longer maintained.
 - Archive extraction is path/size guarded, but manifests and flashing scripts are not converted into reviewed operation plans. XML imports are stored but not validated or executed.
 - Recovery ZIP installation instructions are not yet a guided, project-specific wizard.
 

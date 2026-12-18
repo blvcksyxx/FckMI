@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": 1,
+  "catalog_version": 2,
   "firmware": [
     {
       "codename": "mido",
@@ -19,7 +19,9 @@
       "maintainer": "Xiaomi; metadata checked against XM Firmware Updater",
       "official": true,
       "maintenance": "archived official release",
-      "known_issues": ["Legacy Android 7.0 release. Confirm the phone is the Global mido variant and check anti-rollback/region requirements before any write."]
+      "known_issues": [
+        "Legacy Android 7.0 release. Confirm the phone is the Global mido variant and check anti-rollback/region requirements before any write."
+      ]
     },
     {
       "codename": "mido",
@@ -38,7 +40,9 @@
       "maintainer": "Xiaomi; metadata checked against XM Firmware Updater",
       "official": true,
       "maintenance": "archived official release",
-      "known_issues": ["Legacy Android 7.0 release. Confirm the exact region and supported update path before installation."]
+      "known_issues": [
+        "Legacy Android 7.0 release. Confirm the exact region and supported update path before installation."
+      ]
     },
     {
       "codename": "mido",
@@ -57,7 +61,30 @@
       "maintainer": "crDroid project listing",
       "official": true,
       "maintenance": "archived release",
-      "known_issues": ["Legacy Android 11 release; consult upstream notes and device-specific installation guide."]
+      "known_issues": [
+        "Legacy Android 11 release; consult upstream notes and device-specific installation guide."
+      ]
+    },
+    {
+      "codename": "mido",
+      "rom_name": "Evolution X",
+      "version": "11.12",
+      "android_version": "16",
+      "release_date": "2026-11-19",
+      "file_name": "EvolutionX-16.0-20261119-mido-11.12-Vanilla-Official.zip",
+      "download_url": "https://cdn.evolution-x.org/mido/16_vanilla/EvolutionX-16.0-20261119-mido-11.12-Vanilla-Official.zip/download",
+      "source_url": "https://evolution-x.org/device/mido",
+      "file_size_bytes": 1666838977,
+      "sha256": "c35f0226ccd553c66f0112c77952f372e632453465498ded821bdeb077201bb6",
+      "signature": "SHA-256 published by the official Evolution X mido page",
+      "installation_method": "Recovery ZIP; follow the official mido instructions. The published first-install flow boots to recovery, formats data, and sideloads the ZIP. Never write this ZIP through Fastboot or EDL.",
+      "gapps": "Vanilla; Google apps are not included",
+      "maintainer": "Nalinish Ranjan",
+      "official": true,
+      "maintenance": "Maintained; this published package is marked not up-to-date by the official device page",
+      "known_issues": [
+        "Android 16 on legacy mido. The official first-install instructions require Format Data, which erases user data. This package is not the Android 11 target ROM."
+      ]
     }
   ]
 }
