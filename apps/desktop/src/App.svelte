@@ -8,6 +8,7 @@
   type Device = { serial: string; manufacturer?: string; model?: string; codename?: string; soc?: string; mode: string; bootloader_unlocked?: boolean };
   type EdlDevice = { vendor_id: number; product_id: number; product?: string; serial?: string; qdl_serial?: string };
   type EdlPartition = { index: number; name: string; start_sector: number; size_bytes: number };
+  type BackupEntry = { path: string; name: string; bytes: number };
   type EdlFlashReview = { serial: string; storage: string; lun: number; loader_path: string; partition: string; start_sector: number; partition_size: number; image_path: string; image_sha256: string; image_size: number; dry_run: boolean };
   type FlashPlan = { device_serial: string; expected_codename: string; actions: Array<{ partition: string; image_path: string; image_size: number; expected_sha256: string; partition_size?: number }>; erases_user_data: boolean; dry_run: boolean };
   type FlashReview = { plan: FlashPlan; device_model: string; image_sha256: string };
@@ -40,6 +41,9 @@
   let edlFlashReview: EdlFlashReview | null = null;
   let edlConfirmationSerial = '';
   let edlConfirmedMido = false;
+  let backups: BackupEntry[] = [];
+  let backupStatus = '';
+  let verifyingBackup = '';
   let firmware: Firmware[] = [localFirmware];
   let catalogBusy = false;
   let catalogStatus = '';
@@ -169,7 +173,22 @@
       const result = await invoke<{ path: string; bytes: number; sha256: string }>('backup_edl_partition', { loaderPath: edlLoaderPath, storage: edlStorage, lun: Number(edlLun), serial, partition: edlPartition });
       edlOperation = `${result.path} · ${result.bytes} bytes · SHA-256 ${result.sha256}`;
       logs = [...logs, `[info] EDL partition backup: ${result.path}; sha256=${result.sha256}`];
+      await loadBackups();
     } catch (e) { edlOperation = String(e); logs = [...logs, `[error] EDL backup failed: ${String(e)}`]; }
+  }
+  async function loadBackups() {
+    if (!isTauri()) { backups = []; backupStatus = t.downloadNeedsDesktop; return; }
+    try { backups = await invoke<BackupEntry[]>('list_backups'); backupStatus = ''; }
+    catch (e) { backupStatus = String(e); }
+  }
+  async function verifyBackup(backup: BackupEntry) {
+    verifyingBackup = backup.path;
+    try {
+      const result = await invoke<{ path: string; bytes: number; sha256: string }>('verify_backup', { path: backup.path });
+      backupStatus = `${lang === 'ru' ? 'SHA-256 рассчитан' : 'SHA-256 computed'}: ${result.sha256}`;
+      logs = [...logs, `[info] Backup integrity hash: ${result.path}; bytes=${result.bytes}; sha256=${result.sha256}`];
+    } catch (e) { backupStatus = String(e); logs = [...logs, `[error] Backup verification failed: ${String(e)}`]; }
+    finally { verifyingBackup = ''; }
   }
   async function selectEdlImage() {
     const selected = await open({ multiple: false, directory: false, filters: [{ name: 'EDL partition image', extensions: ['img', 'bin'] }] });
@@ -194,7 +213,7 @@
       edlFlashReview = null; edlConfirmationSerial = ''; edlConfirmedMido = false;
     } catch (e) { edlOperation = String(e); logs = [...logs, `[error] EDL write failed: ${String(e)}`]; }
   }
-  function navigate(next: string) { page = next; if (next === 'logs') refreshDevices(); }
+  function navigate(next: string) { page = next; if (next === 'logs') refreshDevices(); if (next === 'backups') loadBackups(); }
   function title(section: string) { return t[section as keyof typeof t] ?? section; }
   $: pageTitle = t[page as keyof typeof t] ?? page;
   function showNotReady() { showSafety = true; }
@@ -263,6 +282,12 @@
           {#if edlFlashReview}<div class="flash-review"><h2>{lang === 'ru' ? 'Проверка записи EDL' : 'Review EDL write'}</h2><p class="firmware-warning">{lang === 'ru' ? 'EDL не подтверждает модель телефона. Сверьте модель/вариант mido самостоятельно. Продолжение может безвозвратно повредить устройство.' : 'EDL does not identify the handset model. Independently verify this is the correct mido variant. Continuing can permanently damage the device.'}</p><dl><dt>{t.serial}</dt><dd>{edlFlashReview.serial}</dd><dt>{t.partitionName}</dt><dd>{edlFlashReview.partition} · LUN {edlFlashReview.lun} · sector {edlFlashReview.start_sector}</dd><dt>{lang === 'ru' ? 'Образ / размер раздела' : 'Image / partition size'}</dt><dd>{edlFlashReview.image_size} / {edlFlashReview.partition_size} bytes</dd><dt>SHA-256</dt><dd>{edlFlashReview.image_sha256}</dd><dt>Dry-run</dt><dd>{edlFlashReview.dry_run ? (lang === 'ru' ? 'Да · запись не выполнялась' : 'Yes · no write issued') : 'No'}</dd></dl><label class="confirm-serial"><input type="checkbox" bind:checked={edlConfirmedMido}/>{lang === 'ru' ? 'Я лично подтвердил, что устройство — совместимый mido, программатор авторизован, образ предназначен для выбранного раздела.' : 'I verified this is a compatible mido, I am authorized to use this programmer, and the image matches the selected partition.'}</label><label class="confirm-serial">{lang === 'ru' ? 'Введите точный EDL serial' : 'Type the exact EDL serial'}<input bind:value={edlConfirmationSerial} autocomplete="off" spellcheck="false" placeholder={edlFlashReview.serial}/></label><div class="partition-controls"><button class="button secondary" onclick={() => { edlFlashReview = null; edlConfirmationSerial = ''; edlConfirmedMido = false; }}>{fl.cancel}</button><button class="button primary" disabled={edlConfirmationSerial !== edlFlashReview.serial || !edlConfirmedMido} onclick={executeEdlFlash}>{lang === 'ru' ? 'Записать через EDL' : 'Write through EDL'}</button></div></div>{/if}
           {#if edlOperation}<p class="download-status" role="status">{edlOperation}</p>{/if}{#if edlBackendMessage}<p class="backend-msg">{edlBackendMessage}</p>{/if}
         </section>
+      {:else if page === 'backups'}
+        <div class="page-heading"><div><div class="eyebrow">EDL · LOCAL BACKUPS</div><h1>{t.backups}</h1><p>{lang === 'ru' ? 'Локальные резервные копии разделов. Проверка пересчитывает SHA-256 исходного файла.' : 'Local partition backups. Verification recomputes SHA-256 from the stored file.'}</p></div><button class="button secondary" onclick={loadBackups}><Activity size={16}/>{t.refresh}</button></div>
+        {#if backupStatus}<p class="download-status" role="status">{backupStatus}</p>{/if}
+        {#if backups.length === 0}<div class="empty-card large"><div class="empty-icon"><Archive size={23}/></div><h3>{lang === 'ru' ? 'Резервных копий пока нет' : 'No backups yet'}</h3><p>{lang === 'ru' ? 'Подключите авторизованный EDL backend, прочитайте GPT и создайте копию раздела во вкладке «Разделы».' : 'Connect an authorized EDL backend, read GPT, and create a partition backup from Partitions.'}</p><button class="button secondary" onclick={() => navigate('partitions')}>{t.partitions} →</button></div>{:else}
+          <div class="backup-list">{#each backups as backup}<article class="device-row backup-row"><div class="device-row-icon"><Archive size={18}/></div><div class="device-data"><strong>{backup.name}</strong><span>{backup.path}</span></div><span class="device-mode">{(backup.bytes / 1048576).toFixed(2)} MiB</span><button class="button secondary" disabled={verifyingBackup === backup.path} onclick={() => verifyBackup(backup)}>{verifyingBackup === backup.path ? (lang === 'ru' ? 'Проверка…' : 'Verifying…') : (lang === 'ru' ? 'Проверить SHA-256' : 'Verify SHA-256')}</button></article>{/each}</div>
+        {/if}
       {:else if page === 'logs'}
         <div class="page-heading"><div><div class="eyebrow">{lang === 'ru' ? 'СИСТЕМНЫЕ СОБЫТИЯ' : 'SYSTEM EVENTS'}</div><h1>{t.logs}</h1><p>{lang === 'ru' ? 'Вывод реальных вызовов обнаружения устройства.' : 'Output from real device discovery calls.'}</p></div><button class="button secondary" onclick={refreshDevices}><Activity size={16}/>{t.refresh}</button></div><div class="terminal"><div class="terminal-bar"><span></span><span></span><span></span><b>fckmi · backend</b><button onclick={() => logs = []}><X size={14}/></button></div><div class="terminal-body">{#if logs.length}{#each logs as line}<p><span class="prompt">›</span>{line}</p>{/each}{:else}<p class="muted">{t.emptyLogs}</p>{/if}</div></div>
       {:else if page === 'about'}

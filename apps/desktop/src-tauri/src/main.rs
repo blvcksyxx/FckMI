@@ -259,6 +259,20 @@ struct EdlBackupResult {
     sha256: String,
 }
 
+#[derive(Serialize)]
+struct BackupEntry {
+    path: String,
+    name: String,
+    bytes: u64,
+}
+
+#[derive(Serialize)]
+struct BackupVerification {
+    path: String,
+    bytes: u64,
+    sha256: String,
+}
+
 #[derive(Serialize, Deserialize)]
 struct EdlFlashReview {
     serial: String,
@@ -542,6 +556,70 @@ async fn backup_edl_partition(
 }
 
 #[tauri::command]
+fn list_backups(app: tauri::AppHandle) -> Result<Vec<BackupEntry>, String> {
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("backups")
+        .join("edl");
+    if !root.exists() {
+        return Ok(Vec::new());
+    }
+    let mut pending = vec![root];
+    let mut entries = Vec::new();
+    while let Some(directory) = pending.pop() {
+        for item in std::fs::read_dir(directory).map_err(|error| error.to_string())? {
+            let item = item.map_err(|error| error.to_string())?;
+            let file_type = item.file_type().map_err(|error| error.to_string())?;
+            if file_type.is_dir() {
+                pending.push(item.path());
+            } else if file_type.is_file() {
+                let path = item.path();
+                let metadata = item.metadata().map_err(|error| error.to_string())?;
+                entries.push(BackupEntry {
+                    name: path
+                        .file_name()
+                        .and_then(|name| name.to_str())
+                        .unwrap_or("backup")
+                        .to_owned(),
+                    path: path.to_string_lossy().into_owned(),
+                    bytes: metadata.len(),
+                });
+            }
+        }
+    }
+    entries.sort_by(|left, right| left.path.cmp(&right.path));
+    Ok(entries)
+}
+
+#[tauri::command]
+fn verify_backup(app: tauri::AppHandle, path: String) -> Result<BackupVerification, String> {
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("backups")
+        .join("edl")
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    let backup = Path::new(&path)
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    if !backup.starts_with(&root) || !backup.is_file() {
+        return Err("Only files in the managed EDL backup directory can be verified".into());
+    }
+    let metadata = std::fs::metadata(&backup).map_err(|error| error.to_string())?;
+    let sha256 = fckmi_security::sha256_file(&backup).map_err(|error| error.to_string())?;
+    tracing::info!(path = %backup.display(), bytes = metadata.len(), sha256 = %sha256, "Managed backup integrity hash computed");
+    Ok(BackupVerification {
+        path: backup.to_string_lossy().into_owned(),
+        bytes: metadata.len(),
+        sha256,
+    })
+}
+
+#[tauri::command]
 fn detect_edl_devices() -> EdlDeviceResult {
     let qdl_available = fckmi_edl::qdl_rs_status().is_ok();
     match fckmi_edl::detect_devices() {
@@ -744,6 +822,8 @@ fn main() {
             detect_edl_devices,
             read_edl_gpt,
             backup_edl_partition,
+            list_backups,
+            verify_backup,
             prepare_edl_flash,
             execute_edl_flash,
             firmware_catalog,
