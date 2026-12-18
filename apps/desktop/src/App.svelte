@@ -49,6 +49,7 @@
   let backups: BackupEntry[] = [];
   let backupStatus = '';
   let verifyingBackup = '';
+  let preparingRestore = '';
   let firmware: Firmware[] = [localFirmware];
   let catalogBusy = false;
   let catalogStatus = '';
@@ -231,6 +232,21 @@
     } catch (e) { backupStatus = String(e); logs = [...logs, `[error] Backup verification failed: ${String(e)}`]; }
     finally { verifyingBackup = ''; }
   }
+  async function prepareBackupRestore(backup: BackupEntry) {
+    if (!edlLoaderPath || !edlSelectedSerial) {
+      backupStatus = lang === 'ru' ? 'Сначала выберите EDL-устройство, программатор, storage и LUN во вкладке «Разделы».' : 'First select the EDL device, programmer, storage and LUN in Partitions.';
+      return;
+    }
+    preparingRestore = backup.path;
+    try {
+      edlFlashReview = await invoke<EdlFlashReview>('prepare_backup_restore', { path: backup.path, loaderPath: edlLoaderPath, storage: edlStorage, lun: Number(edlLun), serial: edlSelectedSerial });
+      edlConfirmationSerial = '';
+      edlConfirmedMido = false;
+      edlOperation = lang === 'ru' ? 'План восстановления проверен; запись не выполнялась.' : 'Restore plan verified; no write was issued.';
+      navigate('partitions');
+    } catch (e) { backupStatus = String(e); logs = [...logs, `[error] Backup restore plan preparation failed: ${String(e)}`]; }
+    finally { preparingRestore = ''; }
+  }
   async function selectEdlImage() {
     const selected = await open({ multiple: false, directory: false, filters: [{ name: 'EDL partition image', extensions: ['img', 'bin'] }] });
     if (selected && !Array.isArray(selected)) { edlImagePath = selected; edlFlashReview = null; edlConfirmedMido = false; edlConfirmationSerial = ''; }
@@ -366,7 +382,7 @@
         <div class="page-heading"><div><div class="eyebrow">EDL · LOCAL BACKUPS</div><h1>{t.backups}</h1><p>{lang === 'ru' ? 'Локальные резервные копии разделов. Проверка пересчитывает SHA-256 исходного файла.' : 'Local partition backups. Verification recomputes SHA-256 from the stored file.'}</p></div><button class="button secondary" onclick={loadBackups}><Activity size={16}/>{t.refresh}</button></div>
         {#if backupStatus}<p class="download-status" role="status">{backupStatus}</p>{/if}
         {#if backups.length === 0}<div class="empty-card large"><div class="empty-icon"><Archive size={23}/></div><h3>{lang === 'ru' ? 'Резервных копий пока нет' : 'No backups yet'}</h3><p>{lang === 'ru' ? 'Подключите авторизованный EDL backend, прочитайте GPT и создайте копию раздела во вкладке «Разделы».' : 'Connect an authorized EDL backend, read GPT, and create a partition backup from Partitions.'}</p><button class="button secondary" onclick={() => navigate('partitions')}>{t.partitions} →</button></div>{:else}
-          <div class="backup-list">{#each backups as backup}<article class="device-row backup-row"><div class="device-row-icon"><Archive size={18}/></div><div class="device-data"><strong>{backup.name}</strong><span>{backup.path}</span></div><span class="device-mode">{(backup.bytes / 1048576).toFixed(2)} MiB</span><button class="button secondary" disabled={verifyingBackup === backup.path} onclick={() => verifyBackup(backup)}>{verifyingBackup === backup.path ? (lang === 'ru' ? 'Проверка…' : 'Verifying…') : (lang === 'ru' ? 'Проверить SHA-256' : 'Verify SHA-256')}</button></article>{/each}</div>
+          <div class="backup-list">{#each backups as backup}<article class="device-row backup-row"><div class="device-row-icon"><Archive size={18}/></div><div class="device-data"><strong>{backup.name}</strong><span>{backup.path}</span></div><span class="device-mode">{(backup.bytes / 1048576).toFixed(2)} MiB</span><button class="button secondary" disabled={verifyingBackup === backup.path} onclick={() => verifyBackup(backup)}>{verifyingBackup === backup.path ? (lang === 'ru' ? 'Проверка…' : 'Verifying…') : (lang === 'ru' ? 'Проверить SHA-256' : 'Verify SHA-256')}</button><button class="button secondary" disabled={preparingRestore === backup.path} onclick={() => prepareBackupRestore(backup)}>{preparingRestore === backup.path ? (lang === 'ru' ? 'Подготовка…' : 'Preparing…') : (lang === 'ru' ? 'Подготовить восстановление' : 'Prepare restore')}</button></article>{/each}</div>
         {/if}
       {:else if page === 'recovery'}
         <div class="page-heading"><div><div class="eyebrow">MIDO · RECOVERY ZIP</div><h1>{t.recovery}</h1><p>{lang === 'ru' ? 'ZIP-прошивки устанавливаются только через совместимое recovery. FckMI не передаёт их в Fastboot или EDL.' : 'Recovery ZIPs are installed through a compatible recovery only. FckMI never sends them to Fastboot or EDL.'}</p></div><button class="button secondary" onclick={() => navigate('firmware')}>{t.firmware} →</button></div>

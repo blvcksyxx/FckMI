@@ -868,6 +868,7 @@ dependencies = [
  "fckmi-firmware",
  "fckmi-security",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

@@ -20,6 +20,7 @@ fckmi-edl = { path = "../../../crates/fckmi-edl" }
 fckmi-firmware = { path = "../../../crates/fckmi-firmware" }
 fckmi-security = { path = "../../../crates/fckmi-security" }
 serde.workspace = true
+serde_json.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 

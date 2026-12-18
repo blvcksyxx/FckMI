@@ -1,6 +1,6 @@
 use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tauri::{Emitter, Manager};
 
 #[derive(Serialize)]
@@ -496,6 +496,23 @@ fn safe_edl_partition(partition: &str) -> bool {
     matches!(partition, "boot" | "recovery" | "system" | "vendor")
 }
 
+fn storage_name(storage: fckmi_edl::StorageType) -> &'static str {
+    match storage {
+        fckmi_edl::StorageType::Emmc => "emmc",
+        fckmi_edl::StorageType::Ufs => "ufs",
+        fckmi_edl::StorageType::Nvme => "nvme",
+        fckmi_edl::StorageType::Nand => "nand",
+    }
+}
+
+fn backup_manifest_path(image: &Path) -> PathBuf {
+    let filename = image
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("backup");
+    image.with_file_name(format!("{filename}.manifest.json"))
+}
+
 #[tauri::command]
 async fn prepare_edl_flash(
     loader_path: String,
@@ -725,6 +742,28 @@ async fn backup_edl_partition(
     {
         return Err("Invalid partition name".into());
     }
+    let loader = Path::new(&loader_path);
+    if !loader.is_file() {
+        return Err("Select a compatible programmer you are authorized to use".into());
+    }
+    let loader_for_gpt = loader_path.clone();
+    let serial_for_gpt = serial.clone();
+    let requested_partition = partition.clone();
+    let gpt = tauri::async_runtime::spawn_blocking(move || {
+        let output = fckmi_edl::read_gpt(
+            Path::new(&loader_for_gpt),
+            storage,
+            lun,
+            Some(&serial_for_gpt),
+        )
+        .map_err(|error| error.to_string())?;
+        fckmi_edl::parse_gpt(&output)
+            .into_iter()
+            .find(|entry| entry.name == requested_partition)
+            .ok_or_else(|| "Selected partition was not found in the live GPT".to_owned())
+    })
+    .await
+    .map_err(|error| error.to_string())??;
     let directory = app
         .path()
         .app_data_dir()
@@ -740,6 +779,8 @@ async fn backup_edl_partition(
         );
     let image = directory.join(&partition);
     let partition_log = partition.clone();
+    let serial_for_backup = serial.clone();
+    let partition_for_backup = partition.clone();
     let path = tauri::async_runtime::spawn_blocking({
         let directory = directory.clone();
         move || {
@@ -747,8 +788,8 @@ async fn backup_edl_partition(
                 Path::new(&loader_path),
                 storage,
                 lun,
-                Some(&serial),
-                &partition,
+                Some(&serial_for_backup),
+                &partition_for_backup,
                 &directory,
             )
         }
@@ -758,6 +799,30 @@ async fn backup_edl_partition(
     .map_err(|error| error.to_string())?;
     let metadata = std::fs::metadata(&image).map_err(|error| error.to_string())?;
     let sha256 = fckmi_security::sha256_file(&image).map_err(|error| error.to_string())?;
+    if metadata.len() == 0 || metadata.len() != gpt.size_bytes {
+        let _ = std::fs::remove_file(&image);
+        return Err("qdl-rs backup size does not match the full live GPT partition".into());
+    }
+    let image_file = image
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or_else(|| "Invalid backup filename".to_owned())?
+        .to_owned();
+    let manifest = fckmi_edl::BackupManifest {
+        schema_version: 1,
+        device_serial: serial.clone(),
+        storage: storage_name(storage).to_owned(),
+        lun,
+        partition: partition.clone(),
+        start_sector: gpt.start_sector,
+        partition_size: gpt.size_bytes,
+        image_file,
+        image_bytes: metadata.len(),
+        sha256: sha256.clone(),
+    };
+    let manifest_path = backup_manifest_path(&image);
+    let manifest_bytes = serde_json::to_vec_pretty(&manifest).map_err(|error| error.to_string())?;
+    std::fs::write(&manifest_path, manifest_bytes).map_err(|error| error.to_string())?;
     tracing::info!(partition = %partition_log, bytes = metadata.len(), sha256 = %sha256, "EDL partition backup completed");
     Ok(EdlBackupResult {
         path: image.to_string_lossy().into_owned(),
@@ -765,6 +830,68 @@ async fn backup_edl_partition(
         bytes: metadata.len(),
         sha256,
     })
+}
+
+#[tauri::command]
+async fn prepare_backup_restore(
+    app: tauri::AppHandle,
+    path: String,
+    loader_path: String,
+    storage: String,
+    lun: u8,
+    serial: String,
+) -> Result<FlashReview, String> {
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("backups")
+        .join("edl")
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    let image = Path::new(&path)
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    if !image.starts_with(&root) || !image.is_file() {
+        return Err("Restore accepts only managed EDL backup files".into());
+    }
+    let manifest_path = backup_manifest_path(&image);
+    let metadata = std::fs::metadata(&manifest_path).map_err(|error| error.to_string())?;
+    if metadata.len() == 0 || metadata.len() > 64 * 1024 {
+        return Err("Backup manifest is missing or exceeds its validation limit".into());
+    }
+    let manifest: fckmi_edl::BackupManifest =
+        serde_json::from_slice(&std::fs::read(&manifest_path).map_err(|error| error.to_string())?)
+            .map_err(|error| format!("Invalid backup manifest: {error}"))?;
+    manifest
+        .validate_file(&image, &serial, &storage, lun)
+        .map_err(|error| error.to_string())?;
+    let expected_start_sector = manifest.start_sector;
+    let expected_partition_size = manifest.partition_size;
+    let partition = manifest.partition.clone();
+    let review = prepare_edl_flash(
+        loader_path,
+        storage,
+        lun,
+        serial,
+        partition,
+        image.to_string_lossy().into_owned(),
+    )
+    .await?;
+    let action = review
+        .plan
+        .actions
+        .first()
+        .ok_or_else(|| "Restore plan has no partition action".to_owned())?;
+    let FlashTarget::Edl { start_sector, .. } = &action.target else {
+        return Err("Restore plan does not target EDL".into());
+    };
+    if *start_sector != expected_start_sector
+        || action.partition_size != Some(expected_partition_size)
+    {
+        return Err("Backup partition layout does not match the live GPT".into());
+    }
+    Ok(review)
 }
 
 #[tauri::command]
@@ -788,6 +915,13 @@ fn list_backups(app: tauri::AppHandle) -> Result<Vec<BackupEntry>, String> {
                 pending.push(item.path());
             } else if file_type.is_file() {
                 let path = item.path();
+                if path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.ends_with(".manifest.json"))
+                {
+                    continue;
+                }
                 let metadata = item.metadata().map_err(|error| error.to_string())?;
                 entries.push(BackupEntry {
                     name: path
@@ -1029,6 +1163,7 @@ fn main() {
             detect_edl_devices,
             read_edl_gpt,
             backup_edl_partition,
+            prepare_backup_restore,
             list_backups,
             verify_backup,
             prepare_edl_flash,
