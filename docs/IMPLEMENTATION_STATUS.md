@@ -9,7 +9,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 - Fastboot single-image FlashPlan review and serial confirmation; constrained EDL single-partition GPT/backup/write commands through pinned qdl-rs; qdl-rs BSD-3-Clause license is packaged.
 - Rust unit checks, frontend diagnostics/build, Linux/Windows release compilation and `.deb`/NSIS artifact generation pass in GitHub Actions.
 - Fastboot identity was manually confirmed on the owner's mido. Read-only `oem device-info` confirmed an unlocked bootloader. No partition write has been issued.
-- A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The application previously showed the owner-matching mido entry; the corrected unlocked-state fallback will be checked in the next build.
+- A real Fastboot session confirmed `product: mido`, unlocked/critical-unlocked, `secure: yes`, and max download size. The current GUI device row omitted the backend-provided bootloader status; the next package adds a visible, localized state label.
 - The host USB layer and FckMI GUI both detected Qualcomm EDL 9008 after the owner switched modes. The owner returned the handset to Fastboot. No authorized programmer is available, so GPT and backup reads are blocked.
 
 ## Remaining engineering work
