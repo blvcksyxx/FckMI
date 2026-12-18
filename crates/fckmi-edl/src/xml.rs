@@ -44,6 +44,8 @@ pub enum XmlError {
     InvalidAttribute(&'static str),
     #[error("partition range overflows the supported sector range")]
     RangeOverflow,
+    #[error("rawprogram operations overlap on the same physical partition")]
+    OverlappingOperations,
 }
 
 pub fn validate_rawprogram_xml(xml: &str) -> Result<Vec<RawProgramEntry>, XmlError> {
@@ -80,6 +82,16 @@ pub fn validate_rawprogram_xml(xml: &str) -> Result<Vec<RawProgramEntry>, XmlErr
         });
         Ok(())
     })?;
+    entries.sort_by_key(|entry| (entry.physical_partition, entry.start_sector));
+    for pair in entries.windows(2) {
+        let previous = &pair[0];
+        let next = &pair[1];
+        if previous.physical_partition == next.physical_partition
+            && previous.start_sector + previous.sector_count > next.start_sector
+        {
+            return Err(XmlError::OverlappingOperations);
+        }
+    }
     Ok(entries)
 }
 
@@ -314,6 +326,15 @@ mod tests {
         assert!(matches!(
             validate_rawprogram_xml("<data/>"),
             Err(XmlError::Empty)
+        ));
+    }
+
+    #[test]
+    fn rejects_overlapping_rawprogram_entries_on_same_lun() {
+        let xml = r#"<data><program SECTOR_SIZE_IN_BYTES="512" filename="boot.img" label="boot" num_partition_sectors="64" physical_partition_number="0" start_sector="4096" /><program SECTOR_SIZE_IN_BYTES="512" filename="system.img" label="system" num_partition_sectors="128" physical_partition_number="0" start_sector="4128" /></data>"#;
+        assert!(matches!(
+            validate_rawprogram_xml(xml),
+            Err(XmlError::OverlappingOperations)
         ));
     }
 }
