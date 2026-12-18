@@ -222,6 +222,14 @@ pub fn write_partition_confirmed(
     request: EdlWriteRequest<'_>,
     confirmed: bool,
 ) -> Result<String, EdlError> {
+    write_partition_with(request, confirmed, run_qdl)
+}
+
+fn write_partition_with(
+    request: EdlWriteRequest<'_>,
+    confirmed: bool,
+    execute: impl FnOnce(&[String]) -> Result<String, EdlError>,
+) -> Result<String, EdlError> {
     if !confirmed {
         return Err(EdlError::InvalidInput(
             "explicit owner confirmation is required".into(),
@@ -266,7 +274,7 @@ pub fn write_partition_confirmed(
         request.partition.into(),
         request.image.to_string_lossy().into_owned(),
     ]);
-    run_qdl(&args)
+    execute(&args)
 }
 
 fn validate_loader(loader: &Path) -> Result<(), EdlError> {
@@ -306,6 +314,52 @@ fn valid_partition(partition: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::SystemTime;
+
+    struct WriteFixture {
+        root: PathBuf,
+        loader: PathBuf,
+        image: PathBuf,
+    }
+
+    impl WriteFixture {
+        fn new() -> Self {
+            let nonce = SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let root = std::env::temp_dir().join(format!("fckmi-edl-write-{nonce}"));
+            std::fs::create_dir_all(&root).unwrap();
+            let loader = root.join("authorized-test-loader.elf");
+            let image = root.join("boot.img");
+            std::fs::write(&loader, b"test loader fixture").unwrap();
+            std::fs::write(&image, b"test partition image").unwrap();
+            Self {
+                root,
+                loader,
+                image,
+            }
+        }
+    }
+
+    impl Drop for WriteFixture {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+
+    fn write_request<'a>(fixture: &'a WriteFixture, digest: &'a str) -> EdlWriteRequest<'a> {
+        EdlWriteRequest {
+            loader: &fixture.loader,
+            storage: StorageType::Emmc,
+            lun: 0,
+            serial: "mido-edl-serial",
+            partition: "boot",
+            image: &fixture.image,
+            expected_sha256: digest,
+            partition_size: 64,
+        }
+    }
 
     #[test]
     fn partition_names_are_safe_for_output_paths_and_cli() {
@@ -332,6 +386,57 @@ mod tests {
         assert!(
             matches!(result, Err(EdlError::InvalidInput(message)) if message.contains("confirmation"))
         );
+    }
+
+    #[test]
+    fn confirmed_edl_write_validates_then_invokes_selected_loader_and_serial() {
+        let fixture = WriteFixture::new();
+        let digest = fckmi_security::sha256_file(&fixture.image).unwrap();
+        let mut captured = None;
+        let result = write_partition_with(write_request(&fixture, &digest), true, |args| {
+            captured = Some(args.to_vec());
+            Ok("mock qdl response".into())
+        })
+        .unwrap();
+
+        assert_eq!(result, "mock qdl response");
+        let args = captured.unwrap();
+        assert_eq!(args[0..2], ["--backend", "usb"]);
+        assert_eq!(args[2], "--loader-path");
+        assert_eq!(args[3], fixture.loader.to_string_lossy());
+        assert_eq!(args[4..6], ["--storage-type", "emmc"]);
+        assert_eq!(args[6..8], ["--phys-part-idx", "0"]);
+        assert_eq!(args[8..10], ["--serial-no", "mido-edl-serial"]);
+        assert_eq!(
+            args[10..],
+            ["write", "boot", fixture.image.to_string_lossy().as_ref()]
+        );
+    }
+
+    #[test]
+    fn edl_write_blocks_bad_digest_or_partition_bound_before_backend_call() {
+        let fixture = WriteFixture::new();
+        let mut backend_calls = 0;
+        let result = write_partition_with(write_request(&fixture, &"0".repeat(64)), true, |_| {
+            backend_calls += 1;
+            Ok(String::new())
+        });
+        assert!(
+            matches!(result, Err(EdlError::InvalidInput(message)) if message.contains("SHA-256"))
+        );
+        assert_eq!(backend_calls, 0);
+
+        let digest = fckmi_security::sha256_file(&fixture.image).unwrap();
+        let mut request = write_request(&fixture, &digest);
+        request.partition_size = 1;
+        let result = write_partition_with(request, true, |_| {
+            backend_calls += 1;
+            Ok(String::new())
+        });
+        assert!(
+            matches!(result, Err(EdlError::InvalidInput(message)) if message.contains("exceeds the partition"))
+        );
+        assert_eq!(backend_calls, 0);
     }
 
     #[test]
