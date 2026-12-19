@@ -33,6 +33,7 @@ test('write review requires both an operation grant and a partition grant', () =
 test('ROM authenticity and AVB preflight blockers prevent the GUI from enabling writes', () => {
   const profile = {
     codename: 'mido',
+    codename_aliases: ['alias-mido'],
     allowed_operations: ['fastboot.flash_rom'],
     allowed_partitions: ['boot']
   };
