@@ -6,6 +6,8 @@ const DEVICE_INDEX: &str = include_str!("../../../catalog/devices/index.json");
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DeviceProfile {
     pub codename: String,
+    #[serde(default)]
+    pub codename_aliases: Vec<String>,
     pub marketing_names: Vec<String>,
     #[serde(default)]
     pub model_numbers: Vec<String>,
@@ -128,6 +130,10 @@ pub fn search(query: &str) -> Vec<DeviceProfile> {
     }
     rows.retain(|row| {
         row.codename.to_lowercase().contains(&needle)
+            || row
+                .codename_aliases
+                .iter()
+                .any(|alias| alias.to_lowercase().contains(&needle))
             || row.soc.to_lowercase().contains(&needle)
             || row
                 .marketing_names
@@ -146,9 +152,13 @@ pub fn search(query: &str) -> Vec<DeviceProfile> {
 }
 
 pub fn profile(codename: &str) -> Option<DeviceProfile> {
-    bundled()
-        .into_iter()
-        .find(|row| row.codename.eq_ignore_ascii_case(codename))
+    bundled().into_iter().find(|row| {
+        row.codename.eq_ignore_ascii_case(codename)
+            || row
+                .codename_aliases
+                .iter()
+                .any(|alias| alias.eq_ignore_ascii_case(codename))
+    })
 }
 
 #[cfg(test)]
@@ -182,6 +192,8 @@ mod tests {
             .iter()
             .any(|row| row.codename == "mido"));
         assert!(search("Note 17").iter().any(|row| row.codename == "mist"));
+        assert!(search("moscow").iter().any(|row| row.codename == "iolite"));
+        assert_eq!(profile("moscow").unwrap().codename, "iolite");
     }
 
     #[test]

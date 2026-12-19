@@ -19,6 +19,7 @@
       "required": ["codename", "marketing_names", "model_numbers", "regions", "soc", "storage", "partition_scheme", "dynamic_partitions", "fastbootd", "ab_slots", "anti_rollback", "avb", "support_status", "verified_operations", "firmware_catalog", "rom_metadata_status", "source"],
       "properties": {
         "codename": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"},
+        "codename_aliases": {"type": "array", "items": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"}},
         "marketing_names": {"type": "array", "items": {"type": "string"}},
         "model_numbers": {"type": "array", "items": {"type": "string"}},
         "regions": {"type": "array", "items": {"type": "string"}},

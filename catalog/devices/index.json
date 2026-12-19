@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-19",
-  "scope": "Curated Redmi Snapdragon profile registry (77 device/codename records, 2014–2026). Not exhaustive: some historic, China-only, and recently released regional variants still need source-by-source review. MediaTek-only variants are omitted.",
+  "scope": "Curated Redmi Snapdragon profile registry (80 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
   "support_levels": {
     "experimental": "Profile metadata exists; device behavior is unverified. No write support implied.",
     "software_verified": "Profile/schema and software behavior were checked in tests; no physical device claim.",
@@ -2823,6 +2823,126 @@
         "chipset_note": "Snapdragon 4 Gen 4, 2026",
         "launch_year": 2026,
         "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "warm",
+      "codename_aliases": [],
+      "marketing_names": [
+        "Redmi A4 5G"
+      ],
+      "model_numbers": [
+        "24116RNC1I"
+      ],
+      "regions": [
+        "India"
+      ],
+      "soc": "Snapdragon 4s Gen 2 (SM4635)",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No device-specific installable ROM source has been reviewed",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-a4-5g/specs/",
+        "chipset_note": "Xiaomi India lists Snapdragon 4s Gen 2 and UFS 2.2; codename/model ID are from MobileModels.",
+        "launch_year": 2024,
+        "source_kind": "manufacturer specification + community identity index"
+      }
+    },
+    {
+      "codename": "steppe",
+      "codename_aliases": [
+        "leeds"
+      ],
+      "marketing_names": [
+        "REDMI 17 5G / REDMI M100"
+      ],
+      "model_numbers": [
+        "26062RN92G",
+        "26062RN92I",
+        "26062RN92C"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 4 Gen 5",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No device-specific installable ROM source has been reviewed; verify regional hardware before ROM selection",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-17-5g/specs/",
+        "chipset_note": "Xiaomi India confirms Snapdragon 4 Gen 5 and UFS 2.2. MobileModels maps the regional model identifiers to steppe/leeds; China marketing alias is listed there.",
+        "launch_year": 2026,
+        "source_kind": "manufacturer specification + community identity index"
+      }
+    },
+    {
+      "codename": "iolite",
+      "codename_aliases": [
+        "moscow"
+      ],
+      "marketing_names": [
+        "REDMI Note 17 Pro 5G / REDMI Note 17 Pro"
+      ],
+      "model_numbers": [
+        "2607DRA18C",
+        "2607DRA18G",
+        "2607DRA18I"
+      ],
+      "regions": [
+        "China",
+        "Global",
+        "India"
+      ],
+      "soc": "Snapdragon 6s Gen 4",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No device-specific installable ROM source has been reviewed; storage configuration and regional compatibility vary",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-17-pro-5g/specs/",
+        "chipset_note": "Xiaomi confirms Snapdragon 6s Gen 4; storage options vary by capacity (UFS 2.2 and UFS 3.1). Codename aliases and model identifiers are from MobileModels.",
+        "launch_year": 2026,
+        "source_kind": "manufacturer specification + community identity index"
       }
     }
   ]

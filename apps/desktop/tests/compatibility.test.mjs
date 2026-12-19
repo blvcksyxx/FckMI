@@ -8,6 +8,8 @@ test('compatibility search matches marketing name, chipset, region and codename'
   assert.ok(filterDeviceProfiles(index.devices, 'Snapdragon 625').some((row) => row.codename === 'mido'));
   assert.ok(filterDeviceProfiles(index.devices, 'India').length > 0);
   assert.ok(filterDeviceProfiles(index.devices, 'Note 17').some((row) => row.codename === 'mist'));
+  assert.ok(filterDeviceProfiles(index.devices, 'moscow').some((row) => row.codename === 'iolite'));
+  assert.ok(filterDeviceProfiles(index.devices, '24116RNC1I').some((row) => row.codename === 'warm'));
 });
 test('catalog has no MediaTek-only profiles and never claims unknown layout facts', () => {
   assert.ok(index.devices.every((row) => !/mediatek/i.test(row.soc)));

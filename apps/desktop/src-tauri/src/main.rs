@@ -1135,10 +1135,13 @@ fn detect_fastboot_devices(app: tauri::AppHandle) -> DeviceResult {
                         });
                         if let Some(codename) = value.filter(|value| !value.is_empty()) {
                             device.codename = Some(codename.clone());
-                            if let Some(profile) = extension_profiles
-                                .iter()
-                                .find(|profile| profile.codename.eq_ignore_ascii_case(&codename))
-                            {
+                            if let Some(profile) = extension_profiles.iter().find(|profile| {
+                                profile.codename.eq_ignore_ascii_case(&codename)
+                                    || profile
+                                        .codename_aliases
+                                        .iter()
+                                        .any(|alias| alias.eq_ignore_ascii_case(&codename))
+                            }) {
                                 device.manufacturer = Some("Xiaomi".into());
                                 device.model = profile.marketing_names.first().cloned();
                                 device.soc =
