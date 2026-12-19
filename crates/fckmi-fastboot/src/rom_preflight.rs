@@ -178,6 +178,11 @@ pub fn check_rom_compatibility(
                 }
             }
         }
+        if action.partition.eq_ignore_ascii_case("super") && profile.dynamic_partitions != "yes" {
+            layout_compatible = false;
+            blockers
+                .push("Dynamic-partition support is not confirmed for the super partition".into());
+        }
     }
     if profile.partition_scheme == "unknown" {
         layout_compatible = false;
@@ -403,6 +408,27 @@ mod tests {
             "unexpected blockers: {:?}",
             result.blockers
         );
+    }
+
+    #[test]
+    fn super_image_requires_explicit_dynamic_partition_support() {
+        let profile = fckmi_devices::profile("mido").unwrap();
+        let mut super_action = action();
+        super_action.partition = "super".into();
+        let mut live = layout(None);
+        live.partitions[0].name = "super".into();
+        let result = check_rom_compatibility(
+            Path::new("/tmp/mido_global_V14.0.1.0.MGGMIXM"),
+            Some("global"),
+            &FlashTarget::Fastboot,
+            &[super_action],
+            &live,
+            &profile,
+        );
+        assert!(result
+            .blockers
+            .iter()
+            .any(|item| item.contains("super partition")));
     }
 
     #[test]
