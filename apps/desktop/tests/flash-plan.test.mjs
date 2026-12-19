@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fastbootPlanAllowed, fastbootReviewAllowed, profileAllows } from '../src/lib/flash-plan.js';
+import { fastbootPlanAllowed, fastbootReviewAllowed, firmwareDownloadEnabled, profileAllows } from '../src/lib/flash-plan.js';
 
 const plan = {
   expected_codename: 'alias-mido',
@@ -28,6 +28,29 @@ test('write review requires both an operation grant and a partition grant', () =
   assert.equal(fastbootPlanAllowed(plan, [profile]), true);
   assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers: [] } }, [profile]), true);
   assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers: ['unknown AVB'] } }, [profile]), false);
+});
+
+test('ROM authenticity and AVB preflight blockers prevent the GUI from enabling writes', () => {
+  const profile = {
+    codename: 'mido',
+    codename_aliases: ['alias-mido'],
+    allowed_operations: ['fastboot.flash_rom'],
+    allowed_partitions: ['boot']
+  };
+  const blockers = [
+    'ROM package authenticity is not verified against a trusted signed catalog digest',
+    'AVB support is unknown for this device profile'
+  ];
+  assert.equal(fastbootPlanAllowed(plan, [profile]), true);
+  assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers } }, [profile]), false);
+});
+
+test('firmware downloads require an exact trusted SHA-256 from the signed catalog', () => {
+  assert.equal(firmwareDownloadEnabled({ sha256: 'a'.repeat(64) }), true);
+  assert.equal(firmwareDownloadEnabled({ sha256: 'a'.repeat(63) }), false);
+  assert.equal(firmwareDownloadEnabled({ sha256: 'not a digest' }), false);
+  assert.equal(firmwareDownloadEnabled({}), false);
+  assert.equal(firmwareDownloadEnabled(undefined), false);
 });
 
 test('plans fail closed for unknown profiles, empty actions and executable submissions', () => {

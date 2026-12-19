@@ -8,6 +8,7 @@ use std::path::Path;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RomPreflight {
+    pub rom_authenticity_verified: bool,
     pub rom_region: Option<String>,
     pub device_region: Option<String>,
     pub region_compatible: Option<bool>,
@@ -53,6 +54,8 @@ pub fn check_rom_compatibility(
         _ => None,
     };
     let avb_image_present = has_vbmeta_image(rom_root);
+    // Fastboot's `secure` getvar describes the bootloader's secure state. It
+    // is not an AVB verdict, so never use it as a proxy for AVB support.
     let device_secure = layout.secure;
     let has_slot_operations = actions.iter().any(|action| {
         matches!(action.kind, FlashActionKind::SetActiveSlot)
@@ -68,6 +71,18 @@ pub fn check_rom_compatibility(
         .iter()
         .any(|partition| partition.has_slot == Some(true));
     let mut blockers = Vec::new();
+
+    // The selected script/image directory is user-controlled. FckMI does not
+    // yet bind extracted files to an archive whose digest is in the signed
+    // catalog, so names, local hashes, and anti_version.txt cannot establish
+    // ROM authenticity.
+    let rom_authenticity_verified = false;
+    if !rom_authenticity_verified {
+        blockers.push(
+            "ROM package authenticity is not verified against a trusted signed catalog digest"
+                .into(),
+        );
+    }
 
     if layout.product.as_deref() != Some(profile.codename.as_str()) {
         blockers.push("Live Fastboot product does not match the selected device profile".into());
@@ -88,14 +103,16 @@ pub fn check_rom_compatibility(
         }
         None => blockers.push("Anti-Rollback compatibility could not be verified".into()),
     }
-    match (profile.avb.as_str(), device_secure) {
-        ("yes", Some(true)) if avb_image_present => blockers.push(
-            "AVB metadata is present, but its rollback indexes and signing key are not authenticated by FckMI".into(),
+    match (profile.avb.as_str(), avb_image_present) {
+        ("no", false) => {}
+        ("no", true) => blockers.push(
+            "The profile says AVB is absent but the ROM contains vbmeta images".into(),
         ),
-        ("yes", Some(true)) => blockers.push("Secure device requires AVB metadata validation".into()),
-        ("no", Some(false)) if !avb_image_present => {}
-        ("yes", Some(false)) | ("no", Some(true)) => blockers.push("AVB/secure state conflicts with the device profile".into()),
-        _ => blockers.push("AVB and secure-boot compatibility is unknown".into()),
+        ("yes", true) => blockers.push(
+            "AVB metadata is present, but its chain, rollback indexes, and signing keys are not authenticated by FckMI".into(),
+        ),
+        ("yes", false) => blockers.push("The AVB-capable profile requires vbmeta images".into()),
+        _ => blockers.push("AVB support is unknown for this device profile".into()),
     }
     match profile.ab_slots.as_str() {
         "unknown" => {
@@ -189,6 +206,7 @@ pub fn check_rom_compatibility(
         blockers.push("Partition scheme is not established by the profile".into());
     }
     RomPreflight {
+        rom_authenticity_verified,
         rom_region,
         device_region,
         region_compatible,
@@ -378,11 +396,84 @@ mod tests {
             &layout(None),
             &profile,
         );
-        assert!(
-            result.can_flash(),
-            "unexpected blockers: {:?}",
-            result.blockers
+        assert!(!result.can_flash());
+        assert!(result
+            .blockers
+            .iter()
+            .any(|item| item.contains("authenticity")));
+    }
+
+    #[test]
+    fn legacy_non_avb_profile_does_not_conflict_with_fastboot_secure_flag() {
+        let mut profile = fckmi_devices::profile("mido").unwrap();
+        profile.anti_rollback = "no".into();
+        profile.avb = "no".into();
+        profile.ab_slots = "no".into();
+        profile.partition_scheme = "legacy".into();
+        profile.dynamic_partitions = "no".into();
+        let mut live = layout(None);
+        live.secure = Some(true);
+        let result = check_rom_compatibility(
+            Path::new("/tmp/mido_global_V14.0.1.0.MGGMIXM"),
+            Some("global"),
+            &FlashTarget::Fastboot,
+            &[action()],
+            &live,
+            &profile,
         );
+        assert!(!result.can_flash());
+        assert_eq!(result.device_secure, Some(true));
+        assert!(!result
+            .blockers
+            .iter()
+            .any(|item| item.contains("AVB/secure state conflicts")));
+    }
+
+    #[test]
+    fn unknown_or_unverified_avb_stays_blocked() {
+        let profile = fckmi_devices::profile("mido").unwrap();
+        let result = check_rom_compatibility(
+            Path::new("/tmp/mido_global_V14.0.1.0.MGGMIXM"),
+            Some("global"),
+            &FlashTarget::Fastboot,
+            &[action()],
+            &layout(None),
+            &profile,
+        );
+        assert!(result
+            .blockers
+            .iter()
+            .any(|item| item.contains("AVB support is unknown")));
+    }
+
+    #[test]
+    fn avb_images_are_blocked_until_chain_and_rollback_metadata_are_authenticated() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("fckmi-vbmeta-{nonce}_MIXM"));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("vbmeta.img"), b"synthetic vbmeta fixture").unwrap();
+        let mut profile = fckmi_devices::profile("mido").unwrap();
+        profile.anti_rollback = "no".into();
+        profile.avb = "yes".into();
+        profile.ab_slots = "no".into();
+        profile.partition_scheme = "legacy".into();
+        profile.dynamic_partitions = "no".into();
+        let result = check_rom_compatibility(
+            &root,
+            Some("global"),
+            &FlashTarget::Fastboot,
+            &[action()],
+            &layout(None),
+            &profile,
+        );
+        let _ = std::fs::remove_dir_all(root);
+        assert!(result.avb_image_present);
+        assert!(result.blockers.iter().any(|item| {
+            item.contains("chain, rollback indexes, and signing keys are not authenticated")
+        }));
     }
 
     #[test]
@@ -403,11 +494,11 @@ mod tests {
             &live,
             &profile,
         );
-        assert!(
-            result.can_flash(),
-            "unexpected blockers: {:?}",
-            result.blockers
-        );
+        assert!(!result.can_flash());
+        assert!(result
+            .blockers
+            .iter()
+            .any(|item| item.contains("authenticity")));
     }
 
     #[test]

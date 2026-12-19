@@ -125,6 +125,11 @@ pub struct Fastboot {
     executable: PathBuf,
 }
 
+struct ExecutionPolicy<'a> {
+    allowed_operations: &'a [String],
+    allowed_partitions: &'a [String],
+}
+
 impl Fastboot {
     pub fn discover() -> Result<Self, FastbootError> {
         let name = if cfg!(windows) {
@@ -301,39 +306,61 @@ impl Fastboot {
         device: &Device,
         user_confirmed: bool,
     ) -> Result<Vec<String>, FastbootError> {
-        self.execute_confirmed_with(plan, device, user_confirmed, |serial, action| {
-            let mut command = Command::new(&self.executable);
-            command.args(["-s", serial]);
-            match action.kind {
-                FlashActionKind::Flash => {
-                    command.args(["flash", action.partition.as_str()]);
-                    command.arg(&action.image_path);
-                }
-                FlashActionKind::Erase => {
-                    command.args(["erase", action.partition.as_str()]);
-                }
-                FlashActionKind::WipeUserdata => {
-                    command.arg("-w");
-                }
-                FlashActionKind::SetActiveSlot => {
-                    command.args(["set_active", action.argument.as_deref().unwrap_or_default()]);
-                }
-                FlashActionKind::Reboot => {
-                    command.arg("reboot");
-                    if let Some(mode) = action.argument.as_deref().filter(|mode| *mode != "system")
-                    {
-                        command.arg(mode);
-                    }
+        self.execute_confirmed_with_system_progress(
+            plan,
+            device,
+            user_confirmed,
+            |_, _, _, _, _| {},
+        )
+    }
+
+    pub fn execute_confirmed_with_system_progress(
+        &self,
+        plan: &FlashPlan,
+        device: &Device,
+        user_confirmed: bool,
+        progress: impl FnMut(usize, usize, &FlashAction, &str, Option<&str>),
+    ) -> Result<Vec<String>, FastbootError> {
+        self.execute_confirmed_with_progress(
+            plan,
+            device,
+            user_confirmed,
+            |serial, action| self.run_action(serial, action),
+            progress,
+        )
+    }
+
+    fn run_action(&self, serial: &str, action: &FlashAction) -> Result<String, FastbootError> {
+        let mut command = Command::new(&self.executable);
+        command.args(["-s", serial]);
+        match action.kind {
+            FlashActionKind::Flash => {
+                command.args(["flash", action.partition.as_str()]);
+                command.arg(&action.image_path);
+            }
+            FlashActionKind::Erase => {
+                command.args(["erase", action.partition.as_str()]);
+            }
+            FlashActionKind::WipeUserdata => {
+                command.arg("-w");
+            }
+            FlashActionKind::SetActiveSlot => {
+                command.args(["set_active", action.argument.as_deref().unwrap_or_default()]);
+            }
+            FlashActionKind::Reboot => {
+                command.arg("reboot");
+                if let Some(mode) = action.argument.as_deref().filter(|mode| *mode != "system") {
+                    command.arg(mode);
                 }
             }
-            let output = command.output().map_err(|_| FastbootError::Missing)?;
-            if !output.status.success() {
-                return Err(FastbootError::Failed(
-                    String::from_utf8_lossy(&output.stderr).trim().to_owned(),
-                ));
-            }
-            Ok(String::from_utf8_lossy(&output.stdout).to_string())
-        })
+        }
+        let output = command.output().map_err(|_| FastbootError::Missing)?;
+        if !output.status.success() {
+            return Err(FastbootError::Failed(
+                String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+            ));
+        }
+        Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
 
     /// Execute a reviewed plan through an injected command function. The same
@@ -346,18 +373,41 @@ impl Fastboot {
         user_confirmed: bool,
         command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
     ) -> Result<Vec<String>, FastbootError> {
-        let profile = fckmi_devices::profile(&plan.expected_codename)
-            .ok_or_else(|| FastbootError::Failed("device profile is not available".into()))?;
-        self.execute_confirmed_with_policy(
+        self.execute_confirmed_with_progress(
             plan,
             device,
             user_confirmed,
-            &profile.allowed_operations,
-            &profile.allowed_partitions,
             command,
+            |_, _, _, _, _| {},
         )
     }
 
+    /// Same validation as `execute_confirmed_with`, with per-action lifecycle
+    /// notifications for operation progress and diagnostics.
+    pub fn execute_confirmed_with_progress(
+        &self,
+        plan: &FlashPlan,
+        device: &Device,
+        user_confirmed: bool,
+        command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
+        progress: impl FnMut(usize, usize, &FlashAction, &str, Option<&str>),
+    ) -> Result<Vec<String>, FastbootError> {
+        let profile = fckmi_devices::profile(&plan.expected_codename)
+            .ok_or_else(|| FastbootError::Failed("device profile is not available".into()))?;
+        self.execute_confirmed_with_policy_progress(
+            plan,
+            device,
+            user_confirmed,
+            &ExecutionPolicy {
+                allowed_operations: &profile.allowed_operations,
+                allowed_partitions: &profile.allowed_partitions,
+            },
+            command,
+            progress,
+        )
+    }
+
+    #[cfg(test)]
     fn execute_confirmed_with_policy(
         &self,
         plan: &FlashPlan,
@@ -365,14 +415,37 @@ impl Fastboot {
         user_confirmed: bool,
         allowed_operations: &[String],
         allowed_partitions: &[String],
+        command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
+    ) -> Result<Vec<String>, FastbootError> {
+        self.execute_confirmed_with_policy_progress(
+            plan,
+            device,
+            user_confirmed,
+            &ExecutionPolicy {
+                allowed_operations,
+                allowed_partitions,
+            },
+            command,
+            |_, _, _, _, _| {},
+        )
+    }
+
+    fn execute_confirmed_with_policy_progress(
+        &self,
+        plan: &FlashPlan,
+        device: &Device,
+        user_confirmed: bool,
+        policy: &ExecutionPolicy<'_>,
         mut command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
+        mut progress: impl FnMut(usize, usize, &FlashAction, &str, Option<&str>),
     ) -> Result<Vec<String>, FastbootError> {
         if !user_confirmed {
             return Err(FastbootError::Failed(
                 "explicit owner confirmation is required".into(),
             ));
         }
-        if !allowed_operations
+        if !policy
+            .allowed_operations
             .iter()
             .any(|operation| operation == &plan.operation)
             || (plan.operation == "fastboot.fastbootd_flash"
@@ -386,7 +459,8 @@ impl Fastboot {
                     FlashActionKind::SetActiveSlot => "fastboot.set_active",
                     FlashActionKind::Reboot => "fastboot.reboot",
                 };
-                !allowed_operations
+                !policy
+                    .allowed_operations
                     .iter()
                     .any(|operation| operation == required_operation)
                     || (matches!(
@@ -394,7 +468,8 @@ impl Fastboot {
                         FlashActionKind::Flash
                             | FlashActionKind::Erase
                             | FlashActionKind::WipeUserdata
-                    ) && !allowed_partitions
+                    ) && !policy
+                        .allowed_partitions
                         .iter()
                         .any(|partition| partition.eq_ignore_ascii_case(&action.partition)))
             })
@@ -405,10 +480,10 @@ impl Fastboot {
         }
         match plan.operation.as_str() {
             "fastboot.fastbootd_flash" => plan
-                .confirm_fastbootd_and_validate(device, allowed_operations)
+                .confirm_fastbootd_and_validate(device, policy.allowed_operations)
                 .map_err(FastbootError::Failed)?,
             _ => plan
-                .confirm_and_validate(device, allowed_operations)
+                .confirm_and_validate(device, policy.allowed_operations)
                 .map_err(FastbootError::Failed)?,
         }
         // Validate every image before the first device write, so a corrupt
@@ -434,8 +509,21 @@ impl Fastboot {
             }
         }
         let mut log = Vec::new();
-        for action in &plan.actions {
-            log.push(command(&plan.device_serial, action)?);
+        let total = plan.actions.len();
+        for (index, action) in plan.actions.iter().enumerate() {
+            let step = index + 1;
+            progress(step, total, action, "started", None);
+            match command(&plan.device_serial, action) {
+                Ok(output) => {
+                    progress(step, total, action, "completed", None);
+                    log.push(output);
+                }
+                Err(error) => {
+                    let detail = error.to_string();
+                    progress(step, total, action, "failed", Some(&detail));
+                    return Err(error);
+                }
+            }
         }
         Ok(log)
     }
@@ -532,7 +620,7 @@ fn parse_index(raw: &str) -> Option<u32> {
 mod tests {
     use super::{
         build_rom_flash_plan, parse_getvar, parse_index, parse_is_userspace, parse_unlocked,
-        rom_script::ScriptFlashAction, Fastboot, FastbootError,
+        rom_script::ScriptFlashAction, ExecutionPolicy, Fastboot, FastbootError,
     };
     use fckmi_core::{
         ConnectionMode, Device, FlashAction, FlashActionKind, FlashPlan, FlashTarget,
@@ -834,5 +922,54 @@ mod tests {
             .unwrap();
         assert_eq!(writes, ["boot"]);
         assert_eq!(log, ["simulated success"]);
+    }
+
+    #[test]
+    fn action_progress_reports_failure_details_without_continuing_the_plan() {
+        let images = ImageFixture::new(&[("boot.img", b"boot"), ("system.img", b"system")]);
+        let plan = reviewed_plan(&images.0);
+        let backend = Fastboot {
+            executable: PathBuf::new(),
+        };
+        let mut progress = Vec::new();
+        let mut invoked = Vec::new();
+        let result = backend.execute_confirmed_with_policy_progress(
+            &plan,
+            &connected_device(),
+            true,
+            &ExecutionPolicy {
+                allowed_operations: &["fastboot.flash".into()],
+                allowed_partitions: &["boot".into(), "system".into()],
+            },
+            |_, action| {
+                invoked.push(action.partition.clone());
+                Err(FastbootError::Failed("mock transport error".into()))
+            },
+            |index, total, action, status, detail| {
+                progress.push((
+                    index,
+                    total,
+                    action.partition.clone(),
+                    status.to_owned(),
+                    detail.map(str::to_owned),
+                ));
+            },
+        );
+
+        assert!(matches!(result, Err(FastbootError::Failed(_))));
+        assert_eq!(invoked, ["boot"]);
+        assert_eq!(
+            progress,
+            [
+                (1, 2, "boot".into(), "started".into(), None),
+                (
+                    1,
+                    2,
+                    "boot".into(),
+                    "failed".into(),
+                    Some("fastboot failed: mock transport error".into())
+                )
+            ]
+        );
     }
 }
