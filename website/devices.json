@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-19",
-  "scope": "Curated Redmi Snapdragon profile registry (86 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
+  "scope": "Curated Redmi Snapdragon profile registry (87 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
   "support_levels": {
     "experimental": "Profile metadata exists; device behavior is unverified. No write support implied.",
     "software_verified": "Profile/schema and software behavior were checked in tests; no physical device claim.",
@@ -4366,6 +4366,53 @@
         "chipset_note": "Xiaomi specifications identify Snapdragon 7s Gen 3 and UFS 2.2 for the listed product family.",
         "launch_year": 2024,
         "source_kind": "community identity index plus Xiaomi primary specification page"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "sweetin",
+      "marketing_names": [
+        "Redmi Note 10 Pro / Redmi Note 10 Pro Max (India)"
+      ],
+      "model_numbers": [
+        "M2101K6P",
+        "M2101K6I"
+      ],
+      "regions": [
+        "India"
+      ],
+      "soc": "Snapdragon 732G (SM7150-AC)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No device-specific installable ROM source has been reviewed",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi.md",
+        "soc_and_storage": "https://www.mi.com/in/redmi-note-10-pro-max/",
+        "chipset_note": "Xiaomi lists Snapdragon 732G for the Indian Redmi Note 10 Pro Max; the India Pro and Pro Max SKUs share the sweetin firmware family. Storage type remains unknown.",
+        "launch_year": 2021,
+        "source_kind": "MobileModels SKU index and Xiaomi India product specification"
       },
       "allowed_operations": [
         "fastboot.discover",
