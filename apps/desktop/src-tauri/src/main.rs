@@ -340,6 +340,13 @@ fn execute_fastboot_flash(
             .as_deref()
             .ok_or_else(|| "Reviewed ROM script path is missing; prepare a new plan".to_owned())?;
         let script = Path::new(script_path);
+        let script_metadata = std::fs::metadata(script).map_err(|error| error.to_string())?;
+        if !script_metadata.is_file()
+            || script_metadata.len() == 0
+            || script_metadata.len() > 2 * 1024 * 1024
+        {
+            return Err("Reviewed ROM script changed size or type; prepare a new plan".into());
+        }
         let contents = std::fs::read_to_string(script)
             .map_err(|error| format!("Cannot re-read reviewed ROM script: {error}"))?;
         let root = script
