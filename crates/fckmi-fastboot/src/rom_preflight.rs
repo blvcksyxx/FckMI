@@ -45,8 +45,8 @@ pub fn check_rom_compatibility(
     let rom_anti_rollback = parse_anti_rollback(rom_root);
     let device_anti_rollback = layout.anti_rollback_index;
     let anti_rollback_safe = match profile.anti_rollback.as_str() {
-        "no" => Some(true),
-        "yes" => match (rom_anti_rollback, device_anti_rollback) {
+        "no" if rom_anti_rollback.is_none() && device_anti_rollback.is_none() => Some(true),
+        "no" | "yes" => match (rom_anti_rollback, device_anti_rollback) {
             (Some(rom), Some(device)) => Some(rom >= device),
             _ => None,
         },
@@ -329,7 +329,7 @@ mod tests {
             Some("global"),
             &FlashTarget::Fastboot,
             &[action()],
-            &layout(Some(0)),
+            &layout(None),
             &profile,
         );
         assert_eq!(result.region_compatible, Some(false));
@@ -360,5 +360,36 @@ mod tests {
             "unexpected blockers: {:?}",
             result.blockers
         );
+    }
+
+    #[test]
+    fn compares_available_anti_rollback_indexes_even_when_profile_says_no() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("fckmi-rom-arb-{nonce}_MIXM"));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("anti_version.txt"), "0x2\n").unwrap();
+        let mut profile = fckmi_devices::profile("mido").unwrap();
+        profile.anti_rollback = "no".into();
+        profile.avb = "no".into();
+        profile.ab_slots = "no".into();
+        profile.partition_scheme = "legacy".into();
+        let result = check_rom_compatibility(
+            &root,
+            Some("global"),
+            &FlashTarget::Fastboot,
+            &[action()],
+            &layout(Some(3)),
+            &profile,
+        );
+        let _ = std::fs::remove_dir_all(root);
+        assert_eq!(result.rom_anti_rollback, Some(2));
+        assert_eq!(result.anti_rollback_safe, Some(false));
+        assert!(result
+            .blockers
+            .iter()
+            .any(|item| item.contains("Anti-Rollback index is lower")));
     }
 }

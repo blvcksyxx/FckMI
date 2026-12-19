@@ -531,7 +531,7 @@ fn parse_index(raw: &str) -> Option<u32> {
 #[cfg(test)]
 mod tests {
     use super::{
-        build_rom_flash_plan, parse_getvar, parse_is_userspace, parse_unlocked,
+        build_rom_flash_plan, parse_getvar, parse_index, parse_is_userspace, parse_unlocked,
         rom_script::ScriptFlashAction, Fastboot, FastbootError,
     };
     use fckmi_core::{
