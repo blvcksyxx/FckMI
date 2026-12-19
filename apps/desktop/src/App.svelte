@@ -4,10 +4,13 @@
   import { listen } from '@tauri-apps/api/event';
   import { open } from '@tauri-apps/plugin-dialog';
   import { filterFirmwareRecords } from './lib/catalog.js';
+  import { filterDeviceProfiles } from './lib/compatibility.js';
   import { exportPartitionCsv, filterPartitions } from './lib/partitions.js';
   import { Activity, Archive, ArrowDownToLine, BookOpen, Cable, Check, ChevronDown, CircleHelp, Code2, Database, Download, FileArchive, Languages, LayoutDashboard, List, LockKeyhole, RotateCcw, Search, Settings, ShieldCheck, Smartphone, Terminal, TriangleAlert, Usb, X } from '@lucide/svelte';
   import bundledFirmware from './data/catalog.json';
+  import bundledDevices from './data/devices.json';
 
+  type DeviceProfile = { codename: string; marketing_names: string[]; model_numbers: string[]; regions: string[]; soc: string; storage: string; partition_scheme: string; dynamic_partitions: string; fastbootd: string; ab_slots: string; anti_rollback: string; avb: string; support_status: string; verified_operations: string[]; rom_metadata_status: string; external?: boolean; source: { model_identity: string; soc_and_storage: string } };
   type Device = { serial: string; manufacturer?: string; model?: string; codename?: string; soc?: string; mode: string; bootloader_unlocked?: boolean };
   type EdlDevice = { vendor_id: number; product_id: number; product?: string; serial?: string; qdl_serial?: string };
   type EdlPartition = { index: number; name: string; start_sector: number; size_bytes: number };
@@ -25,6 +28,8 @@
   let lang: 'en' | 'ru' = 'en';
   let expert = false;
   let devices: Device[] = [];
+  let deviceProfiles: DeviceProfile[] = bundledDevices.devices as DeviceProfile[];
+  let deviceQuery = '';
   let fastbootSelectedSerial = '';
   let flashImagePath = '';
   let fastbootScriptPath = '';
@@ -80,6 +85,7 @@
   };
   $: t = copy[lang];
   $: filteredFirmware = filterFirmwareRecords(firmware, query);
+  $: filteredDeviceProfiles = filterDeviceProfiles(deviceProfiles, deviceQuery);
   $: filteredPartitions = filterPartitions(edlPartitions, partitionQuery);
   $: recoveryArchiveAccepted = Boolean(recoveryArchiveSha256) && (recoveryGuide?.sha256
     ? recoveryArchiveSha256.toLowerCase() === recoveryGuide.sha256.toLowerCase()
@@ -110,6 +116,10 @@
       }
     } catch (e) { error = String(e); if (!quiet) logs = [...logs, `[error] ${String(e)}`]; }
     finally { discoveryBusy = false; }
+  }
+  async function loadDeviceProfiles() {
+    if (!isTauri()) return;
+    try { deviceProfiles = await invoke<DeviceProfile[]>('device_compatibility_catalog'); } catch (e) { logs = [...logs, `[warn] Device profile extensions unavailable: ${String(e)}`]; }
   }
   async function loadCatalog() {
     if (!isTauri()) return;
@@ -388,6 +398,7 @@
     autoDiscovery = localStorage.getItem('fckmi.auto-discovery') !== 'false';
     refreshDevices();
     loadCatalog();
+    loadDeviceProfiles();
     const timer = window.setInterval(() => {
       if (isTauri() && autoDiscovery && !flashBusy && !downloadBusy && !catalogBusy) refreshDevices(true);
     }, 5000);
@@ -454,6 +465,10 @@
         {#if devices.length === 0 && edlDevices.length === 0}<div class="empty-card large"><div class="empty-icon"><Usb size={24}/></div><h3>{t.noDevice}</h3><p>{t.connect}</p><button class="button secondary" onclick={() => refreshDevices()}>{t.retry}</button><div class="backend-msg">{backendMessage}</div><div class="backend-msg">{edlBackendMessage}</div></div>{/if}
         {#each devices as d}<div class="device-row"><div class="device-row-icon"><Smartphone size={20}/></div><div class="device-data"><strong>{d.model ?? d.codename ?? 'Fastboot device'}</strong><span>{d.serial}</span></div><span class="device-mode">Fastboot</span><span class="device-mode">{d.codename ?? '—'}</span><span class="device-mode bootloader-state" class:unlocked={d.bootloader_unlocked === true} class:locked={d.bootloader_unlocked === false}>{lang === 'ru' ? (d.bootloader_unlocked === true ? 'Загрузчик разблокирован' : d.bootloader_unlocked === false ? 'Загрузчик заблокирован' : 'Статус загрузчика неизвестен') : (d.bootloader_unlocked === true ? 'Bootloader unlocked' : d.bootloader_unlocked === false ? 'Bootloader locked' : 'Bootloader unknown')}</span></div>{/each}
         {#each edlDevices as d}<div class="device-row"><div class="device-row-icon"><Usb size={20}/></div><div class="device-data"><strong>{d.product ?? (d.product_id === 0x9008 ? 'Qualcomm EDL 9008' : 'Qualcomm Ramdump 900E')}</strong><span>{d.serial ?? (lang === 'ru' ? 'Серийный номер USB недоступен' : 'USB serial unavailable')}</span></div><span class="device-mode">{d.product_id === 0x9008 ? 'EDL 9008' : 'Ramdump'}</span><span class="device-mode">{lang === 'ru' ? 'Модель не определена' : 'Model unknown'}</span></div>{/each}
+        <div class="section-head lower"><div><h3>{lang === 'ru' ? 'Совместимость устройств Redmi на Snapdragon' : 'Redmi Snapdragon compatibility'}</h3><p>{lang === 'ru' ? `${filteredDeviceProfiles.length} профилей · наличие профиля не означает поддержку прошивки` : `${filteredDeviceProfiles.length} profiles · a profile does not imply flash support`}</p></div></div>
+        <div class="search-line"><Search size={17}/><input bind:value={deviceQuery} aria-label={lang === 'ru' ? 'Поиск устройств' : 'Search devices'} placeholder={lang === 'ru' ? 'Название, Snapdragon, кодовое имя, регион' : 'Model, Snapdragon, codename or region'} /></div>
+        <div class="gpt-table-wrap"><table class="gpt-table"><thead><tr><th>{lang === 'ru' ? 'Модель' : 'Model'}</th><th>Codename</th><th>SoC</th><th>{lang === 'ru' ? 'Память' : 'Storage'}</th><th>{lang === 'ru' ? 'Регионы' : 'Regions'}</th><th>{lang === 'ru' ? 'Разметка' : 'Layout'}</th><th>A/B · AVB · ARB</th><th>{lang === 'ru' ? 'Статус и источники' : 'Status and sources'}</th></tr></thead><tbody>{#each filteredDeviceProfiles as item}<tr><td>{item.marketing_names.join(' / ')}</td><td><code>{item.codename}</code></td><td>{item.soc}</td><td>{item.storage}</td><td>{item.regions.join(', ') || '—'}</td><td>{item.partition_scheme} · dynamic: {item.dynamic_partitions} · Fastbootd: {item.fastbootd}</td><td>{item.ab_slots} · {item.avb} · {item.anti_rollback}</td><td><span class="status-chip chip-neutral">{item.support_status.replace('_', ' ')}</span>{#if item.external}<small> · {lang === 'ru' ? 'внешний профиль' : 'external profile'}</small>{/if}<details><summary>{lang === 'ru' ? 'Источники' : 'Sources'}</summary><a href={item.source.model_identity} target="_blank" rel="noreferrer">{lang === 'ru' ? 'Идентификатор и SKU' : 'Identity and SKUs'} ↗</a><br/><a href={item.source.soc_and_storage} target="_blank" rel="noreferrer">{lang === 'ru' ? 'SoC и память' : 'SoC and storage'} ↗</a><small>{item.source.chipset_note}</small><small>{lang === 'ru' ? `Проверенные операции: ${item.verified_operations.join(', ') || 'нет'}` : `Verified operations: ${item.verified_operations.join(', ') || 'none'}`}</small></details></td></tr>{/each}</tbody></table>{#if !filteredDeviceProfiles.length}<p class="muted">{lang === 'ru' ? 'Совпадений нет.' : 'No matching devices.'}</p>{/if}</div>
+        <p class="muted">{lang === 'ru' ? 'Anti-Rollback и AVB сверяются только по достоверным данным прошивки и устройства. Сейчас неизвестные значения не позволяют включить запись. Каталоги MIUI/HyperOS, кастомных ROM и EDL-программаторов добавляются только после проверки прямого первоисточника.' : 'Anti-Rollback and AVB require trustworthy device and firmware data. Unknown values keep writes blocked. MIUI/HyperOS, custom ROM and EDL programmer entries are added only after their primary sources are verified.'}</p>
       {:else if page === 'partitions'}
         <div class="page-heading"><div><div class="eyebrow">EDL · GPT / BACKUP / REVIEWED WRITE</div><h1>{t.partitions}</h1><p>{t.edlIdentity}</p></div><button class="button secondary" onclick={() => refreshDevices()}><Activity size={16}/>{t.refresh}</button></div>
         <section class="partition-panel"><p>{t.chooseEdl}</p>{#if edlDevices.length}<div class="partition-controls"><label>{lang === 'ru' ? 'Устройство' : 'Device'}<select bind:value={edlSelectedSerial} aria-label="EDL device"><option value="">{lang === 'ru' ? 'Выбрать устройство' : 'Select device'}</option>{#each edlDevices.filter((device) => device.qdl_serial) as device}<option value={device.qdl_serial}>{device.product ?? 'Qualcomm EDL'} · {device.qdl_serial}</option>{/each}</select></label></div>{/if}

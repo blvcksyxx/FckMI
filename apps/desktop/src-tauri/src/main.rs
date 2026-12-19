@@ -74,10 +74,10 @@ fn current_fastboot_device(
     } else {
         None
     };
-    device.manufacturer = Some(profile.manufacturer.into());
-    device.model = Some(profile.model.into());
+    device.manufacturer = Some("Xiaomi".into());
+    device.model = profile.marketing_names.first().cloned();
     device.codename = Some(codename);
-    device.soc = Some(profile.soc.into());
+    device.soc = (profile.soc != "unknown").then(|| profile.soc.clone());
     device.mode = ConnectionMode::Fastboot;
     device.bootloader_unlocked = unlocked;
     Ok(device)
@@ -1103,8 +1103,26 @@ fn detect_edl_devices() -> EdlDeviceResult {
 }
 
 #[tauri::command]
-fn detect_fastboot_devices() -> DeviceResult {
+fn device_compatibility_catalog(
+    app: tauri::AppHandle,
+) -> Result<Vec<fckmi_devices::DeviceProfile>, String> {
+    let directory = app
+        .path()
+        .app_config_dir()
+        .map_err(|error| error.to_string())?
+        .join("device-profiles");
+    Ok(fckmi_devices::profiles_with_external(&directory))
+}
+
+#[tauri::command]
+fn detect_fastboot_devices(app: tauri::AppHandle) -> DeviceResult {
     tracing::info!("Starting Fastboot device discovery");
+    let extension_profiles = app
+        .path()
+        .app_config_dir()
+        .ok()
+        .map(|path| fckmi_devices::profiles_with_external(&path.join("device-profiles")))
+        .unwrap_or_else(fckmi_devices::profiles);
     match fckmi_fastboot::Fastboot::discover() {
         Ok(fastboot) => match fastboot.enumerate() {
             Ok(mut devices) => {
@@ -1117,8 +1135,15 @@ fn detect_fastboot_devices() -> DeviceResult {
                         });
                         if let Some(codename) = value.filter(|value| !value.is_empty()) {
                             device.codename = Some(codename.clone());
-                            device.model = fckmi_devices::profile(&codename)
-                                .map(|profile| profile.model.into());
+                            if let Some(profile) = extension_profiles
+                                .iter()
+                                .find(|profile| profile.codename.eq_ignore_ascii_case(&codename))
+                            {
+                                device.manufacturer = Some("Xiaomi".into());
+                                device.model = profile.marketing_names.first().cloned();
+                                device.soc =
+                                    (profile.soc != "unknown").then(|| profile.soc.clone());
+                            }
                         }
                     }
                     if device.codename.as_deref() == Some("mido") {
@@ -1337,6 +1362,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             detect_fastboot_devices,
+            device_compatibility_catalog,
             prepare_fastboot_flash,
             prepare_fastboot_rom_plan,
             execute_fastboot_flash,

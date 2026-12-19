@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fckmi.github.io/schemas/device.schema.json",
+  "title": "FckMI device compatibility metadata",
+  "type": "object",
+  "required": ["schema_version", "scope", "support_levels", "compatibility_notice", "sources", "devices"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "generated_at": {"type": "string", "format": "date"},
+    "scope": {"type": "string"},
+    "support_levels": {"type": "object", "required": ["experimental", "software_verified", "hardware_tested"]},
+    "compatibility_notice": {"type": "string"},
+    "sources": {"type": "array", "items": {"type": "string", "format": "uri"}},
+    "devices": {"type": "array", "items": {"$ref": "#/$defs/device"}}
+  },
+  "$defs": {
+    "device": {
+      "type": "object",
+      "required": ["codename", "marketing_names", "model_numbers", "regions", "soc", "storage", "partition_scheme", "dynamic_partitions", "fastbootd", "ab_slots", "anti_rollback", "avb", "support_status", "verified_operations", "firmware_catalog", "rom_metadata_status", "source"],
+      "properties": {
+        "codename": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"},
+        "marketing_names": {"type": "array", "items": {"type": "string"}},
+        "model_numbers": {"type": "array", "items": {"type": "string"}},
+        "regions": {"type": "array", "items": {"type": "string"}},
+        "soc": {"type": "string"},
+        "storage": {"enum": ["eMMC", "UFS", "unknown"]},
+        "partition_scheme": {"enum": ["a_only", "ab", "unknown"]},
+        "dynamic_partitions": {"enum": ["yes", "no", "unknown"]},
+        "fastbootd": {"enum": ["yes", "no", "unknown"]},
+        "ab_slots": {"enum": ["yes", "no", "unknown"]},
+        "anti_rollback": {"enum": ["yes", "no", "unknown"]},
+        "avb": {"enum": ["yes", "no", "unknown"]},
+        "support_status": {"enum": ["experimental", "software_verified", "hardware_tested"]},
+        "verified_operations": {"type": "array", "items": {"type": "string"}},
+        "firmware_catalog": {"type": "object", "required": ["official_roms", "custom_roms", "edl_programmers"]},
+        "rom_metadata_status": {"type": "string"},
+        "source": {"type": "object", "required": ["model_identity", "soc_and_storage", "chipset_note", "launch_year", "source_kind"]}
+      }
+    }
+  }
+}

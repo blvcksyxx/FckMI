@@ -1,0 +1,2829 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-19",
+  "scope": "Curated Redmi Snapdragon profile registry (77 device/codename records, 2014–2026). Not exhaustive: some historic, China-only, and recently released regional variants still need source-by-source review. MediaTek-only variants are omitted.",
+  "support_levels": {
+    "experimental": "Profile metadata exists; device behavior is unverified. No write support implied.",
+    "software_verified": "Profile/schema and software behavior were checked in tests; no physical device claim.",
+    "hardware_tested": "Only operations listed in verified_operations were observed on physical hardware; current mido checks were read-only. This does not imply flash support."
+  },
+  "compatibility_notice": "A profile is identification metadata, not firmware compatibility. Only Fastboot product codename selects a profile; shared codenames do not establish regional ROM compatibility. Flash writes remain mido-only and independently gated. Unknown facts are not guessed.",
+  "sources": [
+    "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+    "https://github.com/MiCode/Xiaomi_Kernel_OpenSource"
+  ],
+  "devices": [
+    {
+      "codename": "dior",
+      "marketing_names": [
+        "Redmi Note 4G"
+      ],
+      "model_numbers": [
+        "2014715",
+        "2014712",
+        "2014022",
+        "2014021"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 400 (MSM8928)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2014,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "gucci",
+      "marketing_names": [
+        "Redmi Note 1S / Redmi Note Prime"
+      ],
+      "model_numbers": [
+        "2014912",
+        "2014915",
+        "2014911",
+        "2014916",
+        "2014910"
+      ],
+      "regions": [
+        "China",
+        "India"
+      ],
+      "soc": "Snapdragon 410 (MSM8916)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2015,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "wt88047",
+      "marketing_names": [
+        "Redmi 2"
+      ],
+      "model_numbers": [
+        "2014817",
+        "2014818",
+        "2014819",
+        "2014811",
+        "2014812",
+        "2014821"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "Brazil",
+        "China"
+      ],
+      "soc": "Snapdragon 410 (MSM8916)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Regional Redmi 2 Snapdragon 410 variants",
+        "launch_year": 2015,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "ido",
+      "marketing_names": [
+        "Redmi 3"
+      ],
+      "model_numbers": [
+        "2015816",
+        "2015811",
+        "2015815",
+        "2015812",
+        "2015810",
+        "2015817",
+        "2015819",
+        "2015818"
+      ],
+      "regions": [
+        "China / Global"
+      ],
+      "soc": "MSM8939v2 / Snapdragon 616",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 616, 2016",
+        "launch_year": 2016,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "kate",
+      "marketing_names": [
+        "Redmi Note 3 Special Edition"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global"
+      ],
+      "soc": "MSM8956 / Snapdragon 650",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 650, 2016",
+        "launch_year": 2016,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "kenzo",
+      "marketing_names": [
+        "Redmi Note 3 (Snapdragon)"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / China"
+      ],
+      "soc": "MSM8956 / Snapdragon 650",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 650, 2016",
+        "launch_year": 2016,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "land",
+      "marketing_names": [
+        "Redmi 3S / 3X"
+      ],
+      "model_numbers": [
+        "2016031",
+        "2016037",
+        "2016032",
+        "2016030",
+        "2016036",
+        "2016035",
+        "2016033"
+      ],
+      "regions": [
+        "China / Global"
+      ],
+      "soc": "MSM8937 / Snapdragon 430",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 430, 2016",
+        "launch_year": 2016,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "markw",
+      "marketing_names": [
+        "Redmi 4 Prime"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "China"
+      ],
+      "soc": "MSM8953 / Snapdragon 625",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 625, 2016",
+        "launch_year": 2016,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "mido",
+      "marketing_names": [
+        "Redmi Note 4 / Note 4X (Snapdragon)"
+      ],
+      "model_numbers": [
+        "2016100",
+        "2016102",
+        "2016101",
+        "2016130"
+      ],
+      "regions": [
+        "Global",
+        "China",
+        "India"
+      ],
+      "soc": "MSM8953 / Snapdragon 625",
+      "storage": "eMMC",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "hardware_tested",
+      "verified_operations": [
+        "Fastboot discovery",
+        "read-only product/unlock query",
+        "EDL USB enumeration"
+      ],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/note4/specs/",
+        "chipset_note": "Official Xiaomi Redmi Note 4 spec confirms Snapdragon 625; Qualcomm mido model/SKU mapping is documented by MobileModels. eMMC is corroborated by the published mido schematic.",
+        "launch_year": 2016,
+        "source_kind": "official Xiaomi specification, published device schematic, model index, and owner read-only hardware observations"
+      }
+    },
+    {
+      "codename": "rolex",
+      "marketing_names": [
+        "Redmi 4A"
+      ],
+      "model_numbers": [
+        "2016111",
+        "2016112",
+        "2016116"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 425 (MSM8917)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2016,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "riva",
+      "marketing_names": [
+        "Redmi 5A"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / China"
+      ],
+      "soc": "MSM8917 / Snapdragon 425",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 425, 2017",
+        "launch_year": 2017,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "santoni",
+      "marketing_names": [
+        "Redmi 4X / Redmi 4 (India)"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "China / Global"
+      ],
+      "soc": "MSM8940 / Snapdragon 435",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 435, 2017",
+        "launch_year": 2017,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "ugg",
+      "marketing_names": [
+        "Redmi Note 5A Prime / Redmi Y1"
+      ],
+      "model_numbers": [
+        "MDG6S",
+        "MDI6S",
+        "MDE6S",
+        "MDT6S"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 435 (MSM8940)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Qualcomm family inferred from device variant; primary spec link pending",
+        "launch_year": 2017,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "ugglite",
+      "marketing_names": [
+        "Redmi Note 5A / Redmi Y1 Lite"
+      ],
+      "model_numbers": [
+        "MDG6",
+        "MDI6",
+        "MDE6",
+        "MDT6"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 425 (MSM8917)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model IDs and codename from MobileModels; device chipset requires official/independent specs review",
+        "launch_year": 2017,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "vince",
+      "marketing_names": [
+        "Redmi 5 Plus / Redmi Note 5 (India)"
+      ],
+      "model_numbers": [
+        "MEG7",
+        "MEE7",
+        "MET7",
+        "MEI7"
+      ],
+      "regions": [
+        "Global",
+        "China",
+        "India"
+      ],
+      "soc": "Snapdragon 625 (MSM8953)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Same Snapdragon hardware sold under different regional marketing names",
+        "launch_year": 2017,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "sakura",
+      "marketing_names": [
+        "Redmi 6 Pro / Mi A2 Lite family"
+      ],
+      "model_numbers": [
+        "M1805D1SI",
+        "M1805D1SE",
+        "M1805D1ST",
+        "M1805D1SC"
+      ],
+      "regions": [
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 625 (MSM8953)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Redmi 6 Pro; avoid assuming Mi A2 Lite firmware interchangeability",
+        "launch_year": 2018,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "tulip",
+      "marketing_names": [
+        "Redmi Note 6 Pro"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / India"
+      ],
+      "soc": "SDM636 / Snapdragon 636",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 636, 2018",
+        "launch_year": 2018,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "whyred",
+      "marketing_names": [
+        "Redmi Note 5 / Note 5 Pro"
+      ],
+      "model_numbers": [
+        "M1803E7SG",
+        "M1803E7SH",
+        "MEI7S",
+        "MEE7S",
+        "MET7S",
+        "MEC7S"
+      ],
+      "regions": [
+        "Global / India / China"
+      ],
+      "soc": "Snapdragon 636",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 636, 2018",
+        "launch_year": 2018,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "davinci",
+      "marketing_names": [
+        "Redmi K20"
+      ],
+      "model_numbers": [
+        "M1903F10A",
+        "M1903F10C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 730",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/redmi-k20/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "davinciin",
+      "marketing_names": [
+        "Redmi K20 (India)"
+      ],
+      "model_numbers": [
+        "M1903F10I"
+      ],
+      "regions": [
+        "India"
+      ],
+      "soc": "Snapdragon 730",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/redmi-k20/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "ginkgo",
+      "marketing_names": [
+        "Redmi Note 8 (Snapdragon)"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / China"
+      ],
+      "soc": "Snapdragon 665",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 665, 2019",
+        "launch_year": 2019,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "lavender",
+      "marketing_names": [
+        "Redmi Note 7"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / China model variants"
+      ],
+      "soc": "Snapdragon 660",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 660, 2019",
+        "launch_year": 2019,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "olive",
+      "marketing_names": [
+        "Redmi 8"
+      ],
+      "model_numbers": [
+        "M1908C3IG",
+        "M1908C3IH",
+        "M1908C3II",
+        "M1908C3IE",
+        "M1908C3IC"
+      ],
+      "regions": [
+        "Global / China"
+      ],
+      "soc": "Snapdragon 439",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 439, 2019",
+        "launch_year": 2019,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "olivelite",
+      "marketing_names": [
+        "Redmi 8A"
+      ],
+      "model_numbers": [
+        "M1908C3KG",
+        "M1908C3KH",
+        "M1908C3KI",
+        "M1908C3KE"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "soc": "Snapdragon 439",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 439, 2019",
+        "launch_year": 2019,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "onclite",
+      "marketing_names": [
+        "Redmi 7"
+      ],
+      "model_numbers": [
+        "M1810F6LG",
+        "M1810F6LH",
+        "M1810F6LI",
+        "M1810F6LE",
+        "M1810F6LT"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 632 (SDM632)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Qualcomm variant; region-specific identifiers from MobileModels",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "phoenix",
+      "marketing_names": [
+        "Redmi K30 4G"
+      ],
+      "model_numbers": [
+        "M1912G7BE",
+        "M1912G7BC"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 730G",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "picasso",
+      "marketing_names": [
+        "Redmi K30 5G / K30 5G Speed"
+      ],
+      "model_numbers": [
+        "M2001G7AE",
+        "M2001G7AC"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 765G",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "pine",
+      "marketing_names": [
+        "Redmi 7A"
+      ],
+      "model_numbers": [
+        "M1903C3EG",
+        "M1903C3EH",
+        "M1903C3EI",
+        "M1903C3EE",
+        "M1903C3ET",
+        "M1903C3EC"
+      ],
+      "regions": [
+        "Global / China"
+      ],
+      "soc": "Snapdragon 439",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 439, 2019",
+        "launch_year": 2019,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "raphael",
+      "marketing_names": [
+        "Redmi K20 Pro / K20 Pro Premium"
+      ],
+      "model_numbers": [
+        "M1903F11A",
+        "M1903F11C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 855 / 855+",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "raphaelin",
+      "marketing_names": [
+        "Redmi K20 Pro (India)"
+      ],
+      "model_numbers": [
+        "M1903F11I"
+      ],
+      "regions": [
+        "India"
+      ],
+      "soc": "Snapdragon 855 / 855+",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "tiare",
+      "marketing_names": [
+        "Redmi Go"
+      ],
+      "model_numbers": [
+        "M1903C3GG",
+        "M1903C3GH",
+        "M1903C3GI"
+      ],
+      "regions": [
+        "Global",
+        "India"
+      ],
+      "soc": "Snapdragon 425 (MSM8917)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2019,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "willow",
+      "marketing_names": [
+        "Redmi Note 8T"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global"
+      ],
+      "soc": "Snapdragon 665",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 665, 2019",
+        "launch_year": 2019,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "apollo",
+      "marketing_names": [
+        "Redmi K30S Ultra"
+      ],
+      "model_numbers": [
+        "M2007J3SC"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 865",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2020,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "curtana",
+      "marketing_names": [
+        "Redmi Note 9S"
+      ],
+      "model_numbers": [
+        "M2003J6A1G",
+        "M2003J6A1R",
+        "M2003J6A1I"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "soc": "SM 아",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 720G, 2020",
+        "launch_year": 2020,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "excalibur",
+      "marketing_names": [
+        "Redmi Note 9 Pro Max"
+      ],
+      "model_numbers": [
+        "M2003J6B1I"
+      ],
+      "regions": [
+        "India"
+      ],
+      "soc": "Snapdragon 720G",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 720G, 2020",
+        "launch_year": 2020,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "gauguin",
+      "marketing_names": [
+        "Redmi Note 9 Pro 5G / Mi 10i (family)"
+      ],
+      "model_numbers": [
+        "M2007J17C"
+      ],
+      "regions": [
+        "China Redmi / India Mi 10i / Global Mi 10T Lite"
+      ],
+      "soc": "SM7125 / Snapdragon 750G",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 750G, 2020",
+        "launch_year": 2020,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "joyeuse",
+      "marketing_names": [
+        "Redmi Note 9 Pro (Global)"
+      ],
+      "model_numbers": [
+        "M2003J6B2G"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "soc": "Snapdragon 720G",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 720G, 2020",
+        "launch_year": 2020,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "lime",
+      "marketing_names": [
+        "Redmi 9T / Redmi 9 Power"
+      ],
+      "model_numbers": [
+        "M2010J19SG",
+        "M2010J19SI",
+        "M2010J19SR",
+        "M2010J19ST",
+        "M2010J19SY",
+        "M2010J19SL"
+      ],
+      "regions": [
+        "Global / India branding variants"
+      ],
+      "soc": "SM6115 / Snapdragon 662",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 662, 2021",
+        "launch_year": 2020,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "lmi",
+      "marketing_names": [
+        "Redmi K30 Pro / K30 Pro Zoom"
+      ],
+      "model_numbers": [
+        "M2001J11C",
+        "M2001J11E"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 865",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2020,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "olivewood",
+      "marketing_names": [
+        "Redmi 8A Dual / Redmi 8A Pro"
+      ],
+      "model_numbers": [
+        "M2001C3K3I"
+      ],
+      "regions": [
+        "India",
+        "Global"
+      ],
+      "soc": "Snapdragon 439 (SDM439)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Marketing names share profile; verify Fastboot product before selecting firmware",
+        "launch_year": 2020,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "alioth",
+      "marketing_names": [
+        "Redmi K40 / POCO F3 family"
+      ],
+      "model_numbers": [
+        "M2012K11AC"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 870",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2021,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "haydn",
+      "marketing_names": [
+        "Redmi K40 Pro / Pro+"
+      ],
+      "model_numbers": [
+        "M2012K11C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 888",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2021,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "mojito",
+      "marketing_names": [
+        "Redmi Note 10"
+      ],
+      "model_numbers": [
+        "M2101K7AG",
+        "M2101K7AI"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "soc": "Snapdragon 678",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-10/specs/",
+        "chipset_note": "Snapdragon 678, 2021",
+        "launch_year": 2021,
+        "source_kind": "official_specs_and_community_model_index"
+      }
+    },
+    {
+      "codename": "sunny",
+      "marketing_names": [
+        "Redmi Note 10 (NFC)"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global NFC regional variant"
+      ],
+      "soc": "Snapdragon 678",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-10/specs/",
+        "chipset_note": "Snapdragon 678, 2021",
+        "launch_year": 2021,
+        "source_kind": "official_specs_and_community_model_index"
+      }
+    },
+    {
+      "codename": "sweet",
+      "marketing_names": [
+        "Redmi Note 10 Pro"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / India variants"
+      ],
+      "soc": "Snapdragon 732G",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-10-pro/specs/",
+        "chipset_note": "Snapdragon 732G, 2021",
+        "launch_year": 2021,
+        "source_kind": "official_specs_and_community_model_index"
+      }
+    },
+    {
+      "codename": "diting",
+      "marketing_names": [
+        "Redmi K50 Ultra"
+      ],
+      "model_numbers": [
+        "22081212C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8+ Gen 1",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2022,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "fog",
+      "marketing_names": [
+        "Redmi 10C / Redmi 10 (India) / Redmi 10 Power"
+      ],
+      "model_numbers": [
+        "220333QAG",
+        "220333QBI"
+      ],
+      "regions": [
+        "Global",
+        "India"
+      ],
+      "soc": "Snapdragon 680 (SM6225)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/sg/product/redmi-10c/specs/",
+        "chipset_note": "Global/India marketing-name variant for same codename",
+        "launch_year": 2022,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "mondrian",
+      "marketing_names": [
+        "Redmi K60"
+      ],
+      "model_numbers": [
+        "23013RK75C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8+ Gen 1",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/redmi-k60/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2022,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "munch",
+      "marketing_names": [
+        "Redmi K40S"
+      ],
+      "model_numbers": [
+        "22021211RC"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 870",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2022,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "redwood",
+      "marketing_names": [
+        "Redmi Note 12 Pro Speed Edition"
+      ],
+      "model_numbers": [
+        "22101320C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 778G",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2022,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "socrates",
+      "marketing_names": [
+        "Redmi K60 Pro"
+      ],
+      "model_numbers": [
+        "22127RK46C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8 Gen 2",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/redmi-k60/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2022,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "spes",
+      "marketing_names": [
+        "Redmi Note 11"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / China variants"
+      ],
+      "soc": "SM6225 / Snapdragon 680",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/pk/product/redmi-note-11/specs/",
+        "chipset_note": "Snapdragon 680, 2022",
+        "launch_year": 2022,
+        "source_kind": "official_specs_and_community_model_index"
+      }
+    },
+    {
+      "codename": "spesn",
+      "marketing_names": [
+        "Redmi Note 11 NFC"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global NFC variant"
+      ],
+      "soc": "SM6225 / Snapdragon 680",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/pk/product/redmi-note-11/specs/",
+        "chipset_note": "Snapdragon 680, 2022",
+        "launch_year": 2022,
+        "source_kind": "official_specs_and_community_model_index"
+      }
+    },
+    {
+      "codename": "veux",
+      "marketing_names": [
+        "Redmi Note 11 Pro 5G / Note 11 Pro+ India"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "Global / India SKU differences"
+      ],
+      "soc": "Snapdragon 695",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-11-pro-5g/specs/",
+        "chipset_note": "Snapdragon 695, 2022",
+        "launch_year": 2022,
+        "source_kind": "official_specs_and_community_model_index"
+      }
+    },
+    {
+      "codename": "garnet",
+      "marketing_names": [
+        "Redmi Note 13 Pro 5G"
+      ],
+      "model_numbers": [
+        "2312DRA50G",
+        "2312DRA50I",
+        "2312DRA50C",
+        "XIG05"
+      ],
+      "regions": [
+        "Global / India / China"
+      ],
+      "soc": "Snapdragon 7s Gen 2",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/ae-en/product/redmi-note-13-pro-5g/specs/",
+        "chipset_note": "Snapdragon 7s Gen 2, 2023",
+        "launch_year": 2023,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "manet",
+      "marketing_names": [
+        "Redmi K70 Pro"
+      ],
+      "model_numbers": [
+        "23117RK66C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8 Gen 3",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "China-only K series device; region firmware matters",
+        "launch_year": 2023,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "marble",
+      "marketing_names": [
+        "Redmi Note 12 Turbo"
+      ],
+      "model_numbers": [],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 7+ Gen 2",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 7+ Gen 2, 2023",
+        "launch_year": 2023,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "sky",
+      "marketing_names": [
+        "Redmi Note 12R / Redmi 12R / Redmi 12 5G family"
+      ],
+      "model_numbers": [
+        "23076RA4BC",
+        "23076RN8DY",
+        "23077RABDC",
+        "23076RA4BR",
+        "XIG03",
+        "A401XM",
+        "23076RN4BI"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 4 Gen 2",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-12-5g/specs/",
+        "chipset_note": "Snapdragon 4 Gen 2 confirmed by Xiaomi for Redmi 12 5G; storage varies across marketing/regional aliases and is left unknown.",
+        "launch_year": 2023,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "sunstone",
+      "marketing_names": [
+        "Redmi Note 12 5G"
+      ],
+      "model_numbers": [
+        "22111317G",
+        "22111317I",
+        "22101317C"
+      ],
+      "regions": [
+        "Global / India / China model variants"
+      ],
+      "soc": "Snapdragon 4 Gen 1",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-note-12-5g/",
+        "chipset_note": "Snapdragon 4 Gen 1, 2023",
+        "launch_year": 2023,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "sweet_k6a",
+      "marketing_names": [
+        "Redmi Note 12 Pro 4G"
+      ],
+      "model_numbers": [
+        "2209116AG"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "soc": "Snapdragon 732G",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2023,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "tapas",
+      "marketing_names": [
+        "Redmi Note 12 4G"
+      ],
+      "model_numbers": [
+        "23021RAAEG",
+        "23027RAD4I",
+        "23028RA60L"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "Latin America"
+      ],
+      "soc": "Snapdragon 685",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-note-12/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2023,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "topaz",
+      "marketing_names": [
+        "Redmi Note 12 4G NFC"
+      ],
+      "model_numbers": [
+        "23021RAA2Y"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "soc": "Snapdragon 685",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-note-12/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2023,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "vermeer",
+      "marketing_names": [
+        "Redmi K70"
+      ],
+      "model_numbers": [
+        "23113RKC6C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8 Gen 2",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "China-only K series device; region firmware matters",
+        "launch_year": 2023,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "breeze",
+      "marketing_names": [
+        "Redmi 13 5G"
+      ],
+      "model_numbers": [
+        "2406ERN9CI"
+      ],
+      "regions": [
+        "India"
+      ],
+      "soc": "Snapdragon 4 Gen 2",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-13-5g/specs/",
+        "chipset_note": "Exclude similarly named Redmi 13C 5G MediaTek variant; exact SKU and codename required",
+        "launch_year": 2024,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "miro",
+      "marketing_names": [
+        "REDMI K80 Pro"
+      ],
+      "model_numbers": [
+        "24122RKC7C",
+        "24127RK2CC"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8 Elite",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "China and special-edition model identifiers",
+        "launch_year": 2024,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "peridot",
+      "marketing_names": [
+        "Redmi Turbo 3"
+      ],
+      "model_numbers": [
+        "24069RA21C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8s Gen 3",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Turbo series included when Redmi-branded and Qualcomm",
+        "launch_year": 2024,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "sapphire",
+      "marketing_names": [
+        "Redmi Note 13 4G"
+      ],
+      "model_numbers": [
+        "23129RAA4G",
+        "23129RA5FL"
+      ],
+      "regions": [
+        "Global",
+        "Latin America"
+      ],
+      "soc": "Snapdragon 685",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-13/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2024,
+        "source_kind": "official Xiaomi specifications plus community model index"
+      }
+    },
+    {
+      "codename": "sapphiren",
+      "marketing_names": [
+        "Redmi Note 13 4G NFC"
+      ],
+      "model_numbers": [
+        "23124RA7EO"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "soc": "Snapdragon 685",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-13/specs/",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2024,
+        "source_kind": "official Xiaomi specifications plus community model index"
+      }
+    },
+    {
+      "codename": "zorn",
+      "marketing_names": [
+        "REDMI K80"
+      ],
+      "model_numbers": [
+        "24117RK2CC"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8 Gen 3",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "China-only K series device; region firmware matters",
+        "launch_year": 2024,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "annibale",
+      "marketing_names": [
+        "Redmi K90"
+      ],
+      "model_numbers": [
+        "2510DRK44C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8 Elite Gen 5",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 8 Elite Gen 5, 2025",
+        "launch_year": 2025,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "flame",
+      "marketing_names": [
+        "Redmi 14C 5G / Redmi 14R 5G"
+      ],
+      "model_numbers": [
+        "2411DRN47G",
+        "2411DRN47R",
+        "2411DRN47C",
+        "2411DRN47I"
+      ],
+      "regions": [
+        "Global",
+        "Japan",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 4 Gen 2",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-14c-5g/specs/",
+        "chipset_note": "Regional Redmi 14C/14R naming variation",
+        "launch_year": 2025,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "flourite",
+      "marketing_names": [
+        "Redmi Note 15 Pro+ 5G"
+      ],
+      "model_numbers": [
+        "2510ERA8BG",
+        "2510ERA8BI",
+        "2510ERA8BC",
+        "2510ERA8BT"
+      ],
+      "regions": [
+        "Global / India / China / Saudi variants"
+      ],
+      "soc": "Snapdragon 7s Gen 4",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/support/faq/details/KA-651624/",
+        "chipset_note": "Snapdragon 7s Gen 4, 2025",
+        "launch_year": 2025,
+        "source_kind": "official Xiaomi specs/FAQ plus community regional model index"
+      }
+    },
+    {
+      "codename": "kunzite",
+      "marketing_names": [
+        "Redmi Note 15 5G"
+      ],
+      "model_numbers": [
+        "25098RA98G",
+        "25098RA98E",
+        "25098RA98I",
+        "25098RA98C",
+        "25098RA98T"
+      ],
+      "regions": [
+        "Global / Europe / India / China / Saudi"
+      ],
+      "soc": "Snapdragon 6 Gen 3",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/product/redmi-note-15-5g/specs/",
+        "chipset_note": "Snapdragon 6 Gen 3, 2025",
+        "launch_year": 2025,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    },
+    {
+      "codename": "myron",
+      "marketing_names": [
+        "Redmi K90 Pro Max"
+      ],
+      "model_numbers": [
+        "25102RKBEC",
+        "25102RK69C"
+      ],
+      "regions": [
+        "China / Lamborghini edition"
+      ],
+      "soc": "Snapdragon 8 Elite Gen 5",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Snapdragon 8 Elite Gen 5, 2025",
+        "launch_year": 2025,
+        "source_kind": "community_model_index; chipset cross-check pending"
+      }
+    },
+    {
+      "codename": "onyx",
+      "marketing_names": [
+        "Redmi Turbo 4 Pro"
+      ],
+      "model_numbers": [
+        "25053RT47C"
+      ],
+      "regions": [
+        "China"
+      ],
+      "soc": "Snapdragon 8s Gen 4",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
+        "launch_year": 2025,
+        "source_kind": "community model index; specification citation review pending"
+      }
+    },
+    {
+      "codename": "spring",
+      "marketing_names": [
+        "REDMI 15 5G"
+      ],
+      "model_numbers": [
+        "25057RN09G",
+        "25057RN09E",
+        "25057RN09I",
+        "25057RN09R",
+        "A501XM"
+      ],
+      "regions": [
+        "Global",
+        "Europe",
+        "India",
+        "Japan"
+      ],
+      "soc": "Snapdragon 6s Gen 3",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-15-5g/specs/",
+        "chipset_note": "Official Xiaomi specifications confirm Snapdragon 6s Gen 3 and UFS 2.2",
+        "launch_year": 2025,
+        "source_kind": "community model index; specification citation required before flashing claims"
+      }
+    },
+    {
+      "codename": "mist",
+      "marketing_names": [
+        "Redmi Note 17 5G"
+      ],
+      "model_numbers": [
+        "26081RA18G",
+        "26021RN18C",
+        "26021RN18I",
+        "26081RA18L"
+      ],
+      "regions": [
+        "Global / China / India / Latin America"
+      ],
+      "soc": "Snapdragon 4 Gen 4",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-note-17-5g/specs/",
+        "chipset_note": "Snapdragon 4 Gen 4, 2026",
+        "launch_year": 2026,
+        "source_kind": "official Xiaomi specs plus community regional model index"
+      }
+    }
+  ]
+}

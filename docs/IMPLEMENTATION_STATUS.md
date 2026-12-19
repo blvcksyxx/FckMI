@@ -24,7 +24,10 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 - USB discovery now polls every five seconds by default and can be disabled in Settings; native OS hotplug notifications and dedicated disconnect/reconnect events are not implemented yet.
 - Storage type, full partition map, per-device supported-operation reporting and a dedicated multi-device selection workflow are incomplete.
-- Broader Xiaomi compatibility is intentionally absent; only `mido` is profiled.
+- A bundled catalog now contains 77 curated Snapdragon Redmi profiles (2014–2026), codename-based Fastboot enrichment, regional/model identifiers where the source index provides them, and search by marketing name, SoC, codename, and region in the desktop app and website. The catalog explicitly labels its scope as non-exhaustive; historical/China-only and newly released regional variants still need source-by-source coverage review. MediaTek-only models are excluded.
+- `catalog/devices/index.json` is the source of truth; the JSON Schema defines supported fields. Unknown storage/partition scheme/dynamic partitions/Fastbootd/A-B/AVB/Anti-Rollback remain `unknown` unless a cited source resolves them. ROM and authorized EDL programmer arrays are empty until direct sources are verified. Profile metadata does not grant flash support.
+- User JSON profile extensions are read from the app configuration directory `device-profiles/`, matched from Fastboot product codename, and forced to `experimental` with no verified operations or EDL programmer entries. The write path remains hard-coded to the mido allowlist.
+- The catalog is software-checked, not a complete hardware database. Most historical chipset/storage rows currently cite the community maintained MobileModels identity index rather than primary specification pages; individual rows that lack an official specification citation still require source review before they should be treated as verified device facts.
 
 ### Fastboot and FlashPlan
 

@@ -1,11 +1,46 @@
 {
-  "manufacturer": "Xiaomi",
-  "model": "Redmi Note 4 / Redmi Note 4X (Snapdragon)",
   "codename": "mido",
-  "soc": "Qualcomm MSM8953 / Snapdragon 625",
+  "marketing_names": [
+    "Redmi Note 4 / Note 4X (Snapdragon)"
+  ],
+  "model_numbers": [
+    "2016100",
+    "2016102",
+    "2016101",
+    "2016130"
+  ],
+  "regions": [
+    "Global",
+    "China",
+    "India"
+  ],
+  "soc": "MSM8953 / Snapdragon 625",
   "storage": "eMMC",
-  "supported_operations": ["Fastboot enumeration", "Fastboot read-only information", "Recovery ROM installation assistant"],
-  "unsupported_or_unverified": ["EDL flashing", "Partition read/write", "Xiaomi Fastboot ROM flashing workflow"],
-  "identity_rule": "Never infer mido from USB VID/PID or SoC alone. Require Fastboot product codename mido.",
-  "hardware_validation": "Not tested on physical hardware"
+  "partition_scheme": "unknown",
+  "dynamic_partitions": "unknown",
+  "fastbootd": "unknown",
+  "ab_slots": "unknown",
+  "anti_rollback": "unknown",
+  "avb": "unknown",
+  "support_status": "hardware_tested",
+  "verified_operations": [
+    "Fastboot discovery",
+    "read-only product/unlock query",
+    "EDL USB enumeration"
+  ],
+  "firmware_catalog": {
+    "official_roms": [],
+    "custom_roms": [],
+    "edl_programmers": []
+  },
+  "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+  "source": {
+    "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+    "soc_and_storage": "https://www.mi.com/in/note4/specs/",
+    "chipset_note": "Official Xiaomi Redmi Note 4 spec confirms Snapdragon 625; Qualcomm mido model/SKU mapping is documented by MobileModels. eMMC is corroborated by the published mido schematic.",
+    "launch_year": 2016,
+    "source_kind": "official Xiaomi specification, published device schematic, model index, and owner read-only hardware observations"
+  },
+  "identity_rule": "Match only the Fastboot product codename; USB ID and SoC are insufficient.",
+  "hardware_validation_note": "Physical read-only Fastboot identity/unlock query and EDL USB enumeration were observed. GPT and partition writes were not tested."
 }

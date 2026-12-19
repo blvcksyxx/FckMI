@@ -26,3 +26,16 @@ Research checked on 2026-12-18. Rust stable 1.100.1 is installed; dependencies a
 | Scatter files | MTK-specific and not applicable; rawprogram/patch XML files can be imported for local inspection but are not executed. |
 
 Umbrage is AGPL-3.0. FckMI does not reuse its source or interface assets.
+
+## Redmi Snapdragon device registry (2026-12-19)
+
+`catalog/devices/index.json` is the source of truth for the current curated compatibility registry. It contains 77 device/codename records covering Redmi Snapdragon families and reported regional aliases from 2014 through 2026; it is explicitly **not exhaustive**. `model_numbers` are populated only where the model index provides them. Several codenames cover multiple sales names or regional SKUs; codename matching alone does not select a safe ROM variant.
+
+The registry uses two evidence levels:
+
+- Xiaomi's own specification pages confirm SoC and storage for examples including [Redmi Note 11](https://www.mi.com/pk/product/redmi-note-11/specs/), [Redmi Note 12 5G](https://www.mi.com/in/product/redmi-note-12-5g/), [Redmi 12 5G](https://www.mi.com/global/product/redmi-12-5g/specs/), [Redmi 13 5G](https://www.mi.com/in/product/redmi-13-5g/specs/), [Redmi 14C 5G](https://www.mi.com/in/product/redmi-14c-5g/specs/), [Redmi 15 5G](https://www.mi.com/global/product/redmi-15-5g/specs/), [Redmi Note 13 Pro 5G](https://www.mi.com/ae-en/product/redmi-note-13-pro-5g/specs/), [Redmi Note 15 Pro+](https://www.mi.com/global/support/faq/details/KA-651624/), and [Redmi Note 17 5G](https://www.mi.com/global/product/redmi-note-17-5g/specs/).
+- The community maintained [MobileModels Xiaomi index](https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md) is used as secondary evidence for codename, marketing-name, and model-number relationships. It also documents MediaTek/Snapdragon splits such as Note 4 `mido` versus `nikel`, so MediaTek-only siblings can be excluded. This index does not itself establish SoC or storage; entries without a direct specifications citation remain experimental and require source review.
+
+The app and static website search the same JSON catalog copy (kept equal by frontend tests). Each row exposes layout, A/B, dynamic partition, Fastbootd, AVB, and Anti-Rollback fields. Unknown values remain `unknown`. Official MIUI/HyperOS packages, custom ROM packages, and EDL programmers are not fabricated or guessed: per-device source arrays remain empty unless a direct source has been validated. This means ROM matching and programmer recommendation are still open work for the newly profiled devices.
+
+External metadata profiles can be placed in the app config directory under `device-profiles/*.json`; the loader enforces the bundled profile schema shape, forces the status to `experimental`, clears verified operations and EDL programmer entries, and never expands the hard-coded mido-only write allowlists. The JSON Schema is at `catalog/schemas/device.schema.json`.
