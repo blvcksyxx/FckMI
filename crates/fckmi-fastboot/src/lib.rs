@@ -125,6 +125,11 @@ pub struct Fastboot {
     executable: PathBuf,
 }
 
+struct ExecutionPolicy<'a> {
+    allowed_operations: &'a [String],
+    allowed_partitions: &'a [String],
+}
+
 impl Fastboot {
     pub fn discover() -> Result<Self, FastbootError> {
         let name = if cfg!(windows) {
@@ -393,13 +398,16 @@ impl Fastboot {
             plan,
             device,
             user_confirmed,
-            &profile.allowed_operations,
-            &profile.allowed_partitions,
+            &ExecutionPolicy {
+                allowed_operations: &profile.allowed_operations,
+                allowed_partitions: &profile.allowed_partitions,
+            },
             command,
             progress,
         )
     }
 
+    #[cfg(test)]
     fn execute_confirmed_with_policy(
         &self,
         plan: &FlashPlan,
@@ -407,14 +415,16 @@ impl Fastboot {
         user_confirmed: bool,
         allowed_operations: &[String],
         allowed_partitions: &[String],
-        mut command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
+        command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
     ) -> Result<Vec<String>, FastbootError> {
         self.execute_confirmed_with_policy_progress(
             plan,
             device,
             user_confirmed,
-            allowed_operations,
-            allowed_partitions,
+            &ExecutionPolicy {
+                allowed_operations,
+                allowed_partitions,
+            },
             command,
             |_, _, _, _, _| {},
         )
@@ -425,8 +435,7 @@ impl Fastboot {
         plan: &FlashPlan,
         device: &Device,
         user_confirmed: bool,
-        allowed_operations: &[String],
-        allowed_partitions: &[String],
+        policy: &ExecutionPolicy<'_>,
         mut command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
         mut progress: impl FnMut(usize, usize, &FlashAction, &str, Option<&str>),
     ) -> Result<Vec<String>, FastbootError> {
@@ -435,7 +444,8 @@ impl Fastboot {
                 "explicit owner confirmation is required".into(),
             ));
         }
-        if !allowed_operations
+        if !policy
+            .allowed_operations
             .iter()
             .any(|operation| operation == &plan.operation)
             || (plan.operation == "fastboot.fastbootd_flash"
@@ -449,7 +459,8 @@ impl Fastboot {
                     FlashActionKind::SetActiveSlot => "fastboot.set_active",
                     FlashActionKind::Reboot => "fastboot.reboot",
                 };
-                !allowed_operations
+                !policy
+                    .allowed_operations
                     .iter()
                     .any(|operation| operation == required_operation)
                     || (matches!(
@@ -457,7 +468,8 @@ impl Fastboot {
                         FlashActionKind::Flash
                             | FlashActionKind::Erase
                             | FlashActionKind::WipeUserdata
-                    ) && !allowed_partitions
+                    ) && !policy
+                        .allowed_partitions
                         .iter()
                         .any(|partition| partition.eq_ignore_ascii_case(&action.partition)))
             })
@@ -468,10 +480,10 @@ impl Fastboot {
         }
         match plan.operation.as_str() {
             "fastboot.fastbootd_flash" => plan
-                .confirm_fastbootd_and_validate(device, allowed_operations)
+                .confirm_fastbootd_and_validate(device, policy.allowed_operations)
                 .map_err(FastbootError::Failed)?,
             _ => plan
-                .confirm_and_validate(device, allowed_operations)
+                .confirm_and_validate(device, policy.allowed_operations)
                 .map_err(FastbootError::Failed)?,
         }
         // Validate every image before the first device write, so a corrupt
@@ -925,8 +937,10 @@ mod tests {
             &plan,
             &connected_device(),
             true,
-            &["fastboot.flash".into()],
-            &["boot".into(), "system".into()],
+            &ExecutionPolicy {
+                allowed_operations: &["fastboot.flash".into()],
+                allowed_partitions: &["boot".into(), "system".into()],
+            },
             |_, action| {
                 invoked.push(action.partition.clone());
                 Err(FastbootError::Failed("mock transport error".into()))
