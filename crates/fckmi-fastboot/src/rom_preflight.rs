@@ -228,7 +228,14 @@ fn parse_anti_rollback(root: &Path) -> Option<u32> {
             return None;
         }
         let value = std::fs::read_to_string(path).ok()?;
-        value.trim().parse::<u32>().ok()
+        let value = value.trim();
+        value
+            .strip_prefix("0x")
+            .or_else(|| value.strip_prefix("0X"))
+            .map_or_else(
+                || value.parse().ok(),
+                |hex| u32::from_str_radix(hex, 16).ok(),
+            )
     })
 }
 
@@ -330,5 +337,28 @@ mod tests {
             .blockers
             .iter()
             .any(|item| item.contains("region does not match")));
+    }
+
+    #[test]
+    fn matching_fully_known_legacy_device_facts_pass_preflight() {
+        let mut profile = fckmi_devices::profile("mido").unwrap();
+        profile.anti_rollback = "no".into();
+        profile.avb = "no".into();
+        profile.ab_slots = "no".into();
+        profile.partition_scheme = "legacy".into();
+        profile.dynamic_partitions = "no".into();
+        let result = check_rom_compatibility(
+            Path::new("/tmp/mido_global_V14.0.1.0.MGGMIXM"),
+            Some("(bootloader) region: global"),
+            &FlashTarget::Fastboot,
+            &[action()],
+            &layout(Some(0)),
+            &profile,
+        );
+        assert!(
+            result.can_flash(),
+            "unexpected blockers: {:?}",
+            result.blockers
+        );
     }
 }

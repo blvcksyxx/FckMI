@@ -290,7 +290,7 @@ impl Fastboot {
             slot_count: get("slot-count").and_then(|value| value.parse().ok()),
             secure: get("secure").and_then(parse_boolean),
             unlocked: get("unlocked").and_then(parse_boolean),
-            anti_rollback_index: get("anti").and_then(|value| value.parse().ok()),
+            anti_rollback_index: get("anti").and_then(|value| parse_index(&value)),
             partitions: partition_facts,
         })
     }
@@ -517,6 +517,17 @@ fn parse_size(value: String) -> Option<u64> {
         .filter(|size| *size > 0)
 }
 
+fn parse_index(raw: &str) -> Option<u32> {
+    let value = raw.trim();
+    value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .map_or_else(
+            || value.parse().ok(),
+            |hex| u32::from_str_radix(hex, 16).ok(),
+        )
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
@@ -608,6 +619,8 @@ mod tests {
             parse_getvar("(bootloader) is-logical:system: yes", "is-logical:system"),
             Some("yes".into())
         );
+        assert_eq!(parse_index("4"), Some(4));
+        assert_eq!(parse_index("0x10"), Some(16));
         assert_eq!(
             parse_getvar(
                 "(bootloader) partition-size:system: 0x1000",

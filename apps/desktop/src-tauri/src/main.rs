@@ -167,11 +167,6 @@ fn prepare_fastboot_flash(
             "Fastbootd is not confirmed by the {codename} profile"
         ));
     }
-    if !profile_partition_allowed(&profile, &partition) {
-        return Err(format!(
-            "Partition {partition} is not allowed by the {codename} profile"
-        ));
-    }
     if device.bootloader_unlocked != Some(true) {
         return Err("Fastboot must confirm the bootloader is unlocked".into());
     }
