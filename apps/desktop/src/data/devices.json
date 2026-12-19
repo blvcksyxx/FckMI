@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-19",
-  "scope": "Curated Redmi Snapdragon profile registry (88 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
+  "scope": "Curated Redmi Snapdragon profile registry (89 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
   "support_levels": {
     "experimental": "Profile metadata exists; device behavior is unverified. No write support implied.",
     "software_verified": "Profile/schema and software behavior were checked in tests; no physical device claim.",
@@ -1197,7 +1197,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 7 Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V12.5.1.0.QFGEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 7 Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V12.5.1.0.QFGRUXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -1755,7 +1772,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Mi 10T/Pro  Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.1.0.SJDEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Mi 10T/Pro Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.1.0.SJDMIXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -1806,7 +1840,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 9S Latest  EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.4.0.SJWEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 9S  Latest  Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.3.0.SJWMIXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -1901,7 +1952,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Mi 10T Lite Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V13.0.12.0.SJSEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Mi 10T Lite Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V13.0.8.0.SJSMIXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (gauguin)",
@@ -1956,7 +2024,16 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 9 Pro Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.1.0.SJZIDXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -2013,7 +2090,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi 9T Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.3.0.SJQEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi 9T Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.3.0.SJQTRXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -2062,7 +2156,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F2 Pro Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.1.0.SJKEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F2 Pro  Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.1.0.SJKTRXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (lmi)",
@@ -2168,7 +2279,56 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F3 Latest  EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.6.0.TKHEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F3 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.5.0.TKHMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F3 Latest IN Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.4.0.TKHINXM",
+            "region": "in"
+          },
+          {
+            "name": "POCO F3 Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.3.0.TKHRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "POCO F3 Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.2.0.TKHTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "POCO F3 Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.1.0.TKHTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (alioth)",
@@ -2227,7 +2387,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Mi 11i Latest EEA Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.19.0.UKKEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Mi 11i Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.19.0.UKKMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Mi 11X Pro Latest IN Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.16.0.UKKINXM",
+            "region": "in"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (haydn)",
@@ -2379,7 +2564,56 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 12 Pro Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.37.0.THGEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 12 Pro Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.34.0.THGMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi Note 10 Pro Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.2.0.TKFIDXM",
+            "region": "id"
+          },
+          {
+            "name": "Redmi Note 10 Pro Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.2.0.TKFRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "Redmi Note 10 Pro Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.2.0.TKFTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "Redmi Note 10 Pro Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.4.0.TKFTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (sweet)",
@@ -2440,7 +2674,40 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Xiaomi 12T Pro Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.6.0.VLFEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Xiaomi 12T Pro Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.7.0.VLFMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Xiaomi 12T Pro Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.6.0.VLFRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "Xiaomi 12T Pro Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.6.0.VLFTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (diting)",
@@ -2500,7 +2767,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi 10C Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.10.0.TGEEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi 10C Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.9.0.TGEMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi 10C Latest IN Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "V14.0.7.0.TGEINXM",
+            "region": "in"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -2548,7 +2840,48 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F5 Pro Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.2.0.VMNEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F5 Pro Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.5.0.VMNMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F5 Pro Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.2.0.VMNRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "POCO F5 Pro Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.2.0.VMNTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "POCO F5 Pro Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.2.0.VMNTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (mondrian)",
@@ -2607,7 +2940,64 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F4 Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.9.0.ULMEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F4 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.12.0.ULMMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F4 Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.9.0.ULMIDXM",
+            "region": "id"
+          },
+          {
+            "name": "POCO F4 Latest IN Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.7.0.ULMINXM",
+            "region": "in"
+          },
+          {
+            "name": "POCO F4 Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.8.0.ULMRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "POCO F4 Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.8.0.ULMTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "POCO F4 Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.9.0.ULMTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (munch)",
@@ -2666,7 +3056,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO X5 Pro 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.14.0.UMSEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO X5 Pro 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.17.0.UMSMIXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -2772,7 +3179,16 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 11 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.8.0.TGCMIXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -2819,7 +3235,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 11 NFC Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.11.0.TGKEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 11 NFC Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.11.0.TGKMIXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -2874,7 +3307,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO X4 Pro 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.12.0.TKCEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO X4 Pro 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.12.0.TKCMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi Note 11 Pro 5G Latest JP Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS1.0.8.0.TKCJPXM",
+            "region": "jp"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -2930,7 +3388,56 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 13 Pro 5G/POCO X6 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WNREUXM",
+            "region": "fr"
+          },
+          {
+            "name": "Redmi Note 13 Pro 5G/POCO X6 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WNRMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi Note 13 Pro 5G/POCO X6 5G Latest IN Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.302.0.WNRINXM",
+            "region": "in"
+          },
+          {
+            "name": "Redmi Note 13 Pro 5G/POCO X6 5G Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WNRRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "Redmi Note 13 Pro 5G/POCO X6 5G Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WNRTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "Redmi Note 13 Pro 5G/POCO X6 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WNRTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (garnet)",
@@ -3035,7 +3542,48 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F5 Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.4.0.VMREUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F5 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.4.0.VMRMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F5 Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.2.0.VMRRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "POCO F5 Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.2.0.VMRTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "POCO F5 Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.2.0.VMRTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (marble)",
@@ -3100,7 +3648,40 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi 12 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.218.0.VMWEUXM",
+            "region": "eaa"
+          },
+          {
+            "name": "Redmi 12 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.211.0.VMWMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi 12 5G Latest JP Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.206.0.VMWJPXM",
+            "region": "jp"
+          },
+          {
+            "name": "Redmi 12 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.210.0.VMWTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3151,7 +3732,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 12 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.6.0.UMQEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 12 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.5.0.UMQMIXM",
+            "region": "global"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (sunstone)",
@@ -3256,7 +3854,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 12 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.210.0.VMTMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi Note 12 Latest IN Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.206.0.VMTINXM",
+            "region": "in"
+          },
+          {
+            "name": "Redmi Note 12 Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.206.0.VMTTRXM",
+            "region": "tr"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3302,7 +3925,40 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 12 NFC Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.215.0.VMGEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 12 NFC Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.210.0.VMGMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi Note 12 NFC Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.206.0.VMGIDXM",
+            "region": "id"
+          },
+          {
+            "name": "Redmi Note 12 NFC Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.206.0.VMGRUXM",
+            "region": "ru"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3350,7 +4006,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F6 Pro Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WNKEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F6 Pro Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.306.0.WNKMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F6 Pro Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WNKTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (vermeer)",
@@ -3457,7 +4138,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F7 Ultra Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WOMEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F7 Ultra Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.3.0.XOMMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F7 Ultra Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.1.0.XOMTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3507,7 +4213,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F6 Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WNPEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F6 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WNPMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F6 Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.305.0.WNPTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (peridot)",
@@ -3564,7 +4295,16 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 13 DC Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.210.0.VNGMIDC",
+            "region": "global"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3610,7 +4350,40 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 13 NFC Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.216.0.VNHEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 13 NFC Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.211.0.VNHMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi Note 13 NFC Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.213.0.VNHRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "Redmi Note 13 NFC Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS2.0.211.0.VNHTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3658,7 +4431,40 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F7 Pro Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.2.0.XOKEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F7 Pro Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.2.0.XOKMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F7 Pro Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WOKRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "POCO F7 Pro Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WOKTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3706,7 +4512,40 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F8 Pro Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.2.0.XPKEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F8 Pro Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.6.0.XPKMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F8 Pro Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.2.0.XPKIDXM",
+            "region": "id"
+          },
+          {
+            "name": "POCO F8 Pro Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.2.0.XPKTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3823,7 +4662,64 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "REDMI Note 15 Pro+ 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.9.0.XPREUXM",
+            "region": "eea"
+          },
+          {
+            "name": "REDMI Note 15 Pro+ 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.308.0.WPRMIXM",
+            "region": "global"
+          },
+          {
+            "name": "REDMI Note 15 Pro+ 5G Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WPRIDXM",
+            "region": "id"
+          },
+          {
+            "name": "REDMI Note 15 Pro+ 5G Latest IN Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.306.0.WPRINXM",
+            "region": "in"
+          },
+          {
+            "name": "REDMI Note 15 Pro+ 5G Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WPRRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "REDMI Note 15 Pro+ 5G  Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WPRTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "REDMI Note 15 Pro+ 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WPRTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3881,7 +4777,56 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO M8 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WPQEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO M8 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.9.0.XPQMIXM",
+            "region": "global"
+          },
+          {
+            "name": "REDMI Note 15 5G Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WPQIDXM",
+            "region": "id"
+          },
+          {
+            "name": "REDMI Note 15 5G Latest IN Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.305.0.WPQINXM",
+            "region": "in"
+          },
+          {
+            "name": "REDMI Note 15 5G Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.302.0.WPQRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "POCO M8 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.302.0.WPQTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3931,7 +4876,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F8 Ultra Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.3.0.XPMEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F8 Ultra Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.2.0.XPMMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F8 Ultra Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.1.0.XPMTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -3981,7 +4951,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO F7 Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WOLEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO F7 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.2.0.XOLMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO F7 Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WOLTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -4039,7 +5034,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi 15 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WOUEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi 15 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WOUMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi 15 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.302.0.WOUTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -4090,7 +5110,56 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi 15 Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WBOEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi 15 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.306.0.WBOMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi 15 Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WBOIDXM",
+            "region": "id"
+          },
+          {
+            "name": "Redmi 15 Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WBORUXM",
+            "region": "ru"
+          },
+          {
+            "name": "Redmi 15 Latest TR Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WBOTRXM",
+            "region": "tr"
+          },
+          {
+            "name": "Redmi 15 Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WBOTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -4144,7 +5213,24 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "REDMI Note 17 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.8.0.XPUMIXM",
+            "region": "global"
+          },
+          {
+            "name": "REDMI Note 17 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WPUTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -4246,7 +5332,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "REDMI 17 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.1.0.XAVEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "REDMI 17 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.6.0.XAVMIXM",
+            "region": "global"
+          },
+          {
+            "name": "REDMI 17 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WAVTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -4303,7 +5414,40 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "POCO X8 Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.308.0.WDQEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "POCO X8 Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS4.0.7.0.XDQMIXM",
+            "region": "global"
+          },
+          {
+            "name": "POCO X8 Latest RU Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.304.0.WDQRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "POCO X8 Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.306.0.WDQTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -4611,7 +5755,48 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "Redmi Note 14 Pro+ 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.307.0.WOPEUXM",
+            "region": "eea"
+          },
+          {
+            "name": "Redmi Note 14 Pro+ 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.307.0.WOPMIXM",
+            "region": "global"
+          },
+          {
+            "name": "Redmi Note 14 Pro+ 5G Latest ID Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WOPIDXM",
+            "region": "id"
+          },
+          {
+            "name": "Redmi Note 14 Pro+ 5G Latest RUStable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WOPRUXM",
+            "region": "ru"
+          },
+          {
+            "name": "Redmi Note 14 Pro+ 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.303.0.WOPTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },
@@ -4710,7 +5895,32 @@
       "support_status": "experimental",
       "verified_operations": [],
       "firmware_catalog": {
-        "official_roms": [],
+        "official_roms": [
+          {
+            "name": "REDMI Note 17 Pro Max 5G Latest EEA Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.310.0.WDREUXM",
+            "region": "eea"
+          },
+          {
+            "name": "REDMI Note 17 Pro Max 5G Latest Global Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.313.0.WDRMIXM",
+            "region": "global"
+          },
+          {
+            "name": "REDMI Note 17 Pro Max 5G Latest TW Stable Version Fastboot File Download",
+            "url": "https://new.c.mi.com/global/miuidownload/index",
+            "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
+            "source_kind": "xiaomi_official_api",
+            "version": "OS3.0.307.0.WDRTWXM",
+            "region": "tw"
+          }
+        ],
         "custom_roms": [],
         "edl_programmers": []
       },

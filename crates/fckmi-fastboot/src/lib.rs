@@ -48,6 +48,8 @@ pub fn build_rom_flash_plan(
     let mut flash_actions = Vec::with_capacity(actions.len());
     let mut erases_user_data = false;
     for action in actions {
+        erases_user_data |= action.partition.eq_ignore_ascii_case("userdata")
+            || action.kind == FlashActionKind::WipeUserdata;
         if action.product_guard.as_deref() != Some(codename.as_str()) {
             return Err(format!(
                 "Script line {} does not guard the connected product {codename}",
@@ -75,8 +77,6 @@ pub fn build_rom_flash_plan(
                 })?)
             }
             FlashActionKind::Erase | FlashActionKind::WipeUserdata => {
-                erases_user_data |= action.kind == FlashActionKind::WipeUserdata
-                    || action.partition.eq_ignore_ascii_case("userdata");
                 Some(partition_size(&action.partition).map_err(|error| {
                     format!(
                         "Cannot safely prepare erase of {}: {error}",

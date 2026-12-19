@@ -94,6 +94,12 @@ def validate_catalog():
                     expected_source = f"https://download.lineageos.org/api/v2/devices/{code}/builds"
                     if rom.get("source_url") != expected_source or not checksum:
                         errors.append(f"{code}: official LineageOS entry lacks exact-codename source and SHA-256")
+                if rom.get("source_kind") == "xiaomi_official_api":
+                    if (rom.get("url") != "https://new.c.mi.com/global/miuidownload/index"
+                            or rom.get("source_url") != "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist"
+                            or not rom.get("region")
+                            or not re.fullmatch(r"[A-Za-z0-9._-]+", rom.get("version", ""))):
+                        errors.append(f"{code}: Xiaomi official reference has invalid source, version, or region")
     for copy in COPIES:
         if json.loads(copy.read_text()) != data:
             errors.append(f"catalog copy differs from source: {copy.relative_to(ROOT)}")

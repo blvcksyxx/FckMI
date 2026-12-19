@@ -1,4 +1,4 @@
-name: Refresh device identity metadata
+name: Refresh official Xiaomi ROM references
 
 on:
   workflow_dispatch:
@@ -17,19 +17,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Refresh additive model identifiers
-        run: python scripts/sync_device_identities.py
+      - name: Refresh official MIUI and HyperOS Fastboot references
+        run: python scripts/sync_xiaomi_official_catalog.py
       - name: Validate proposed catalog update
         run: |
           python scripts/check_device_catalog.py
-          python -m unittest scripts.test_device_catalog
+          python -m unittest scripts.test_xiaomi_official_catalog scripts.test_lineage_catalog
       - uses: peter-evans/create-pull-request@v7
         with:
-          branch: automation/device-identities
+          branch: automation/official-xiaomi-rom-catalog
           delete-branch: true
-          title: "Refresh sourced Redmi model identifiers"
-          commit-message: "Refresh sourced Redmi model identifiers"
+          title: "Refresh official Xiaomi Fastboot ROM references"
+          commit-message: "Refresh official Xiaomi Fastboot ROM references"
           body: |
-            Automated additive identity update from the upstream MobileModels Xiaomi index.
+            Refreshed references from Xiaomi's official ROM portal API. Catalog rows link to the official portal and its API; time-limited direct package URLs are never stored.
 
-            The updater only appends exact model identifiers for codename-matched profiles. Review the diff and the upstream source before merging. It does not add device profiles, infer chipsets, add firmware, or grant operations.
+            The update adds only exact codename/region metadata for products present in Xiaomi's response. It does not infer device model IDs, SoCs, partition layouts, flash compatibility, or write permissions.

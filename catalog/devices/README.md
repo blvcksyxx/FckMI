@@ -1,13 +1,19 @@
 # Device identity metadata
 
 `index.json` is a curated compatibility metadata snapshot. The scheduled
-`Refresh device identity metadata` workflow reads the Xiaomi English model index
-from [KHwang9883/MobileModels](https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md)
-and proposes additive model-number updates in a pull request. That upstream
-project is licensed CC BY-NC-SA 4.0; derived identity compilations need review
-for attribution and license compatibility before redistribution. The updater
-does not copy upstream prose, infer Qualcomm SoCs, add devices, select ROMs, or
-grant permissions. Human review is required to merge its proposal.
+`Refresh official Xiaomi ROM references` workflow reads the official Xiaomi ROM
+portal API and proposes exact codename/region references in a pull request.
+It stores only the official portal link and package version, never the signed,
+time-limited direct download URL. It does not infer sales model numbers, SoCs,
+partition layouts, flash compatibility, or permissions.
+
+Legacy `marketing_names`, `model_numbers`, and regional identity values in the
+current snapshot were previously collected from the MobileModels Xiaomi index,
+which is licensed CC BY-NC-SA 4.0. The scheduled updater no longer reads that
+source. Those legacy fields still need independent, source-by-source
+replacement before the entire historical identity database can be described as
+license-cleared. Do not treat those fields as verified hardware or sales-SKU
+facts.
 
 The weekly `Refresh official ROM references` workflow queries the official
 LineageOS builds API using each exact catalog codename. It proposes the most

@@ -35,9 +35,22 @@
         "allowed_operations": {"type": "array", "uniqueItems": true, "items": {"enum": ["fastboot.discover", "fastboot.read_identity", "fastboot.read_partition_sizes", "fastboot.read_unlock_state", "fastboot.flash", "fastboot.flash_rom", "fastboot.fastbootd_flash", "fastboot.erase", "fastboot.wipe_data", "fastboot.set_active", "fastboot.reboot", "edl.enumerate", "edl.read_gpt", "edl.backup", "edl.review_flash_plan", "edl.flash"]}},
         "allowed_partitions": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"}},
         "verified_operations": {"type": "array", "items": {"type": "string"}},
-        "firmware_catalog": {"type": "object", "required": ["official_roms", "custom_roms", "edl_programmers"]},
+        "firmware_catalog": {"type": "object", "required": ["official_roms", "custom_roms", "edl_programmers"], "properties": {"official_roms": {"type": "array", "items": {"$ref": "#/$defs/firmware_reference"}}, "custom_roms": {"type": "array", "items": {"$ref": "#/$defs/firmware_reference"}}, "edl_programmers": {"type": "array"}}},
         "rom_metadata_status": {"type": "string"},
         "source": {"type": "object", "required": ["model_identity", "soc_and_storage", "chipset_note", "launch_year", "source_kind"]}
+    },
+    "firmware_reference": {
+      "type": "object",
+      "required": ["name", "url", "source_kind"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "source_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "source_kind": {"type": "string", "minLength": 1},
+        "version": {"type": "string"},
+        "checksum": {"type": ["string", "null"], "pattern": "^[A-Fa-f0-9]{64}$"},
+        "region": {"type": "string"}
+      }
       }
     }
   }

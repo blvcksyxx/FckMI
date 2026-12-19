@@ -22,7 +22,7 @@ jobs:
       - name: Validate catalog and source policy
         run: |
           python scripts/check_device_catalog.py
-          python -m unittest scripts.test_device_catalog scripts.test_lineage_catalog
+          python -m unittest scripts.test_lineage_catalog scripts.test_xiaomi_official_catalog
       - uses: peter-evans/create-pull-request@v7
         with:
           branch: automation/official-rom-catalog
