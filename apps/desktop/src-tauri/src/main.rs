@@ -1511,6 +1511,15 @@ async fn download_firmware(
         .into_iter()
         .find(|item| item.codename == codename && item.version == version)
         .ok_or_else(|| "Firmware record is not in the bundled catalog".to_owned())?;
+    if record
+        .sha256
+        .as_deref()
+        .is_none_or(|hash| hash.len() != 64 || !hash.bytes().all(|byte| byte.is_ascii_hexdigit()))
+    {
+        return Err(
+            "This catalog entry has no trusted SHA-256; downloading it for installation is disabled until the signed catalog publishes one".into(),
+        );
+    }
     let download_key = firmware_download_key(&codename, &version);
     let cancelled = Arc::new(AtomicBool::new(false));
     if Path::new(&record.file_name)

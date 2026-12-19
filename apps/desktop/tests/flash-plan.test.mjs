@@ -30,6 +30,20 @@ test('write review requires both an operation grant and a partition grant', () =
   assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers: ['unknown AVB'] } }, [profile]), false);
 });
 
+test('ROM authenticity and AVB preflight blockers prevent the GUI from enabling writes', () => {
+  const profile = {
+    codename: 'mido',
+    allowed_operations: ['fastboot.flash_rom'],
+    allowed_partitions: ['boot']
+  };
+  const blockers = [
+    'ROM package authenticity is not verified against a trusted signed catalog digest',
+    'AVB support is unknown for this device profile'
+  ];
+  assert.equal(fastbootPlanAllowed(plan, [profile]), true);
+  assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers } }, [profile]), false);
+});
+
 test('plans fail closed for unknown profiles, empty actions and executable submissions', () => {
   const profile = { codename: 'mido', allowed_operations: ['fastboot.flash_rom'], allowed_partitions: ['boot'] };
   assert.equal(fastbootPlanAllowed(plan, []), false);
