@@ -447,6 +447,36 @@ mod tests {
     }
 
     #[test]
+    fn avb_images_are_blocked_until_chain_and_rollback_metadata_are_authenticated() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("fckmi-vbmeta-{nonce}_MIXM"));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("vbmeta.img"), b"synthetic vbmeta fixture").unwrap();
+        let mut profile = fckmi_devices::profile("mido").unwrap();
+        profile.anti_rollback = "no".into();
+        profile.avb = "yes".into();
+        profile.ab_slots = "no".into();
+        profile.partition_scheme = "legacy".into();
+        profile.dynamic_partitions = "no".into();
+        let result = check_rom_compatibility(
+            &root,
+            Some("global"),
+            &FlashTarget::Fastboot,
+            &[action()],
+            &layout(None),
+            &profile,
+        );
+        let _ = std::fs::remove_dir_all(root);
+        assert!(result.avb_image_present);
+        assert!(result.blockers.iter().any(|item| {
+            item.contains("chain, rollback indexes, and signing keys are not authenticated")
+        }));
+    }
+
+    #[test]
     fn current_slot_is_direct_ab_evidence_when_count_is_not_reported() {
         let mut profile = fckmi_devices::profile("mido").unwrap();
         profile.anti_rollback = "no".into();
