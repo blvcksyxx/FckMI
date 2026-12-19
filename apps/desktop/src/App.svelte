@@ -12,6 +12,8 @@
 
   type DeviceProfile = { codename: string; codename_aliases?: string[]; allowed_operations: string[]; allowed_partitions: string[]; marketing_names: string[]; model_numbers: string[]; regions: string[]; soc: string; storage: string; partition_scheme: string; dynamic_partitions: string; fastbootd: string; ab_slots: string; anti_rollback: string; avb: string; support_status: string; verified_operations: string[]; rom_metadata_status: string; firmware_catalog: { official_roms: Array<{ name: string; url: string; source_kind: string; source_url?: string | null; version?: string; checksum?: string | null }>; custom_roms: Array<{ name: string; url: string; source_kind: string; source_url?: string | null; version?: string; checksum?: string | null }> }; external?: boolean; source: { model_identity: string; soc_and_storage: string; chipset_note: string } };
   type Device = { serial: string; manufacturer?: string; model?: string; codename?: string; soc?: string; mode: string; bootloader_unlocked?: boolean };
+  type FastbootPartitionFacts = { name: string; sizeBytes?: number | null; hasSlot?: boolean | null; isLogical?: boolean | null; partitionType?: string | null };
+  type FastbootLayoutFacts = { product?: string | null; isUserspace?: boolean | null; currentSlot?: string | null; slotCount?: number | null; secure?: boolean | null; unlocked?: boolean | null; antiRollbackIndex?: number | null; partitions: FastbootPartitionFacts[] };
   type EdlDevice = { vendor_id: number; product_id: number; product?: string; serial?: string; qdl_serial?: string };
   type EdlPartition = { index: number; name: string; start_sector: number; size_bytes: number };
   type BackupEntry = { path: string; name: string; bytes: number };
@@ -28,6 +30,9 @@
   let lang: 'en' | 'ru' = 'en';
   let expert = false;
   let devices: Device[] = [];
+  let inspectedLayouts: Record<string, FastbootLayoutFacts> = {};
+  let inspectingLayoutSerial = '';
+  let layoutInspectionError = '';
   let deviceProfiles: DeviceProfile[] = bundledDevices.devices as DeviceProfile[];
   let deviceQuery = '';
   let fastbootSelectedSerial = '';
@@ -125,6 +130,18 @@
       }
     } catch (e) { error = String(e); if (!quiet) logs = [...logs, `[error] ${String(e)}`]; }
     finally { discoveryBusy = false; }
+  }
+  async function inspectFastbootLayout(serial: string) {
+    if (!isTauri() || inspectingLayoutSerial) return;
+    inspectingLayoutSerial = serial;
+    layoutInspectionError = '';
+    try {
+      const facts = await invoke<FastbootLayoutFacts>('inspect_fastboot_layout', { serial });
+      inspectedLayouts = { ...inspectedLayouts, [serial]: facts };
+      logs = [...logs, `[info] Read-only Fastboot layout inspection completed for ${serial}.`];
+    } catch (e) {
+      layoutInspectionError = String(e);
+    } finally { inspectingLayoutSerial = ''; }
   }
   async function loadDeviceProfiles() {
     if (!isTauri()) return;
@@ -474,7 +491,10 @@
       {:else if page === 'devices'}
         <div class="page-heading"><div><div class="eyebrow">USB · FASTBOOT · EDL</div><h1>{t.devices}</h1><p>{lang === 'ru' ? 'Обнаружение устройств и чтение доступной информации.' : 'Device discovery and available device information.'}</p></div><button class="button secondary" onclick={() => refreshDevices()}><Activity size={16}/>{t.refresh}</button></div>
         {#if devices.length === 0 && edlDevices.length === 0}<div class="empty-card large"><div class="empty-icon"><Usb size={24}/></div><h3>{t.noDevice}</h3><p>{t.connect}</p><button class="button secondary" onclick={() => refreshDevices()}>{t.retry}</button><div class="backend-msg">{backendMessage}</div><div class="backend-msg">{edlBackendMessage}</div></div>{/if}
-        {#each devices as d}<div class="device-row"><div class="device-row-icon"><Smartphone size={20}/></div><div class="device-data"><strong>{d.model ?? d.codename ?? 'Fastboot device'}</strong><span>{d.serial}</span></div><span class="device-mode">Fastboot</span><span class="device-mode">{d.codename ?? '—'}</span><span class="device-mode bootloader-state" class:unlocked={d.bootloader_unlocked === true} class:locked={d.bootloader_unlocked === false}>{lang === 'ru' ? (d.bootloader_unlocked === true ? 'Загрузчик разблокирован' : d.bootloader_unlocked === false ? 'Загрузчик заблокирован' : 'Статус загрузчика неизвестен') : (d.bootloader_unlocked === true ? 'Bootloader unlocked' : d.bootloader_unlocked === false ? 'Bootloader locked' : 'Bootloader unknown')}</span></div>{/each}
+        {#each devices as d}<div class="device-row"><div class="device-row-icon"><Smartphone size={20}/></div><div class="device-data"><strong>{d.model ?? d.codename ?? 'Fastboot device'}</strong><span>{d.serial}</span></div><span class="device-mode">{d.mode === 'fastbootd' ? 'Fastbootd' : 'Fastboot'}</span><span class="device-mode">{d.codename ?? '—'}</span><span class="device-mode bootloader-state" class:unlocked={d.bootloader_unlocked === true} class:locked={d.bootloader_unlocked === false}>{lang === 'ru' ? (d.bootloader_unlocked === true ? 'Загрузчик разблокирован' : d.bootloader_unlocked === false ? 'Загрузчик заблокирован' : 'Статус загрузчика неизвестен') : (d.bootloader_unlocked === true ? 'Bootloader unlocked' : d.bootloader_unlocked === false ? 'Bootloader locked' : 'Bootloader unknown')}</span><button class="button secondary" disabled={inspectingLayoutSerial === d.serial} onclick={() => inspectFastbootLayout(d.serial)}>{inspectingLayoutSerial === d.serial ? (lang === 'ru' ? 'Чтение…' : 'Reading…') : (lang === 'ru' ? 'Проверить разметку' : 'Inspect layout')}</button></div>
+          {#if inspectedLayouts[d.serial]}{@const facts = inspectedLayouts[d.serial]}<section class="partition-panel"><h3>{lang === 'ru' ? 'Данные Fastboot, только чтение' : 'Read-only Fastboot facts'} · {facts.product ?? 'product unknown'}</h3><p>{lang === 'ru' ? 'A/B слотов' : 'A/B slots'}: {facts.slotCount ?? 'unknown'} · {lang === 'ru' ? 'Текущий слот' : 'Current slot'}: {facts.currentSlot ?? 'unknown'} · Fastbootd: {facts.isUserspace === true ? 'yes' : facts.isUserspace === false ? 'no' : 'unknown'} · secure: {facts.secure === true ? 'yes' : facts.secure === false ? 'no' : 'unknown'} · {lang === 'ru' ? 'Разблокирован' : 'Unlocked'}: {facts.unlocked === true ? 'yes' : facts.unlocked === false ? 'no' : 'unknown'} · ARB: {facts.antiRollbackIndex ?? 'unknown'}</p><div class="backup-list">{#each facts.partitions as part}<article class="device-row"><code>{part.name}</code><span>{part.sizeBytes?.toLocaleString() ?? 'unknown'} bytes</span><span>{lang === 'ru' ? 'слоты' : 'slot'}: {part.hasSlot === true ? 'yes' : part.hasSlot === false ? 'no' : 'unknown'}</span><span>logical: {part.isLogical === true ? 'yes' : part.isLogical === false ? 'no' : 'unknown'}</span><span>{part.partitionType ?? 'type unknown'}</span></article>{/each}</div></section>{/if}
+        {/each}
+        {#if layoutInspectionError}<p class="download-status" role="status">{layoutInspectionError}</p>{/if}
         {#each edlDevices as d}<div class="device-row"><div class="device-row-icon"><Usb size={20}/></div><div class="device-data"><strong>{d.product ?? (d.product_id === 0x9008 ? 'Qualcomm EDL 9008' : 'Qualcomm Ramdump 900E')}</strong><span>{d.serial ?? (lang === 'ru' ? 'Серийный номер USB недоступен' : 'USB serial unavailable')}</span></div><span class="device-mode">{d.product_id === 0x9008 ? 'EDL 9008' : 'Ramdump'}</span><span class="device-mode">{lang === 'ru' ? 'Модель не определена' : 'Model unknown'}</span></div>{/each}
         <div class="section-head lower"><div><h3>{lang === 'ru' ? 'Совместимость устройств Redmi на Snapdragon' : 'Redmi Snapdragon compatibility'}</h3><p>{lang === 'ru' ? `${filteredDeviceProfiles.length} профилей · наличие профиля не означает поддержку прошивки` : `${filteredDeviceProfiles.length} profiles · a profile does not imply flash support`}</p></div></div>
         <div class="search-line"><Search size={17}/><input bind:value={deviceQuery} aria-label={lang === 'ru' ? 'Поиск устройств' : 'Search devices'} placeholder={lang === 'ru' ? 'Модель, номер, Snapdragon, кодовое имя, регион' : 'Model, number, Snapdragon, codename or region'} /></div>

@@ -4,6 +4,29 @@ use thiserror::Error;
 
 pub mod rom_script;
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FastbootLayoutFacts {
+    pub product: Option<String>,
+    pub is_userspace: Option<bool>,
+    pub current_slot: Option<String>,
+    pub slot_count: Option<u8>,
+    pub secure: Option<bool>,
+    pub unlocked: Option<bool>,
+    pub anti_rollback_index: Option<u32>,
+    pub partitions: Vec<FastbootPartitionFacts>,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FastbootPartitionFacts {
+    pub name: String,
+    pub size_bytes: Option<u64>,
+    pub has_slot: Option<bool>,
+    pub is_logical: Option<bool>,
+    pub partition_type: Option<String>,
+}
+
 /// Build a review-only Fastboot ROM plan from parsed literal script actions.
 /// `partition_size` must return a live value from the connected bootloader;
 /// callers must not substitute profile defaults when it fails.
@@ -198,6 +221,56 @@ impl Fastboot {
         Ok(size)
     }
 
+    /// Read live partitioning and bootloader facts using only Fastboot getvar.
+    /// Unsupported or empty variables remain `None`; this method never
+    /// promotes a device profile's unknown values or writes to the device.
+    pub fn inspect_layout(
+        &self,
+        serial: &str,
+        partitions: &[String],
+    ) -> Result<FastbootLayoutFacts, FastbootError> {
+        if serial.trim().is_empty() {
+            return Err(FastbootError::Failed("invalid device serial".into()));
+        }
+        // One `getvar all` request avoids dozens of subprocesses for the table.
+        // Individual variables absent from this response remain unknown.
+        let output = self.getvar(serial, "all")?;
+        let get = |key: &str| parse_getvar(&output, key);
+        let partition_facts = partitions
+            .iter()
+            .filter(|partition| {
+                !partition.is_empty()
+                    && partition
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+            })
+            .map(|name| {
+                let size_bytes = get(&format!("partition-size:{name}")).and_then(parse_size);
+                let has_slot = get(&format!("has-slot:{name}")).and_then(parse_boolean);
+                let is_logical = get(&format!("is-logical:{name}")).and_then(parse_boolean);
+                let partition_type = get(&format!("partition-type:{name}"));
+                FastbootPartitionFacts {
+                    name: name.clone(),
+                    size_bytes,
+                    has_slot,
+                    is_logical,
+                    partition_type,
+                }
+            })
+            .collect();
+        Ok(FastbootLayoutFacts {
+            product: get("product"),
+            is_userspace: get("is-userspace").and_then(parse_boolean),
+            current_slot: get("current-slot")
+                .filter(|value| matches!(value.as_str(), "a" | "b" | "_a" | "_b")),
+            slot_count: get("slot-count").and_then(|value| value.parse().ok()),
+            secure: get("secure").and_then(parse_boolean),
+            unlocked: get("unlocked").and_then(parse_boolean),
+            anti_rollback_index: get("anti").and_then(|value| value.parse().ok()),
+            partitions: partition_facts,
+        })
+    }
+
     pub fn execute_confirmed(
         &self,
         plan: &FlashPlan,
@@ -314,7 +387,7 @@ fn parse_unlocked(output: &str) -> Option<bool> {
             .strip_prefix("(bootloader)")
             .unwrap_or(line)
             .trim();
-        let (key, value) = line.split_once(':')?;
+        let (key, value) = line.split_once(": ")?;
         if !matches!(
             key.trim().to_ascii_lowercase().as_str(),
             "unlocked" | "device unlocked"
@@ -348,11 +421,46 @@ fn parse_is_userspace(output: &str) -> Option<bool> {
     })
 }
 
+fn parse_getvar(output: &str, expected_key: &str) -> Option<String> {
+    output.lines().find_map(|line| {
+        let line = line
+            .trim()
+            .strip_prefix("(bootloader)")
+            .unwrap_or(line)
+            .trim();
+        // Fastboot getvar keys themselves may contain colons, e.g.
+        // `partition-size:system: 0x...`.
+        let (key, value) = line.rsplit_once(": ")?;
+        if !key.trim().eq_ignore_ascii_case(expected_key) {
+            return None;
+        }
+        let value = value.trim();
+        (!value.is_empty() && !value.eq_ignore_ascii_case("unknown")).then(|| value.to_owned())
+    })
+}
+
+fn parse_boolean(value: String) -> Option<bool> {
+    match value.to_ascii_lowercase().as_str() {
+        "yes" | "true" | "1" => Some(true),
+        "no" | "false" | "0" => Some(false),
+        _ => None,
+    }
+}
+
+fn parse_size(value: String) -> Option<u64> {
+    value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .and_then(|hex| u64::from_str_radix(hex, 16).ok())
+        .or_else(|| value.parse::<u64>().ok())
+        .filter(|size| *size > 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
-        build_rom_flash_plan, parse_is_userspace, parse_unlocked, rom_script::ScriptFlashAction,
-        Fastboot, FastbootError,
+        build_rom_flash_plan, parse_getvar, parse_is_userspace, parse_unlocked,
+        rom_script::ScriptFlashAction, Fastboot, FastbootError,
     };
     use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
     use std::{path::PathBuf, time::SystemTime};
@@ -413,6 +521,34 @@ mod tests {
             Some(false)
         );
         assert_eq!(parse_is_userspace("product: mido"), None);
+    }
+
+    #[test]
+    fn parses_live_partition_and_rollback_variables_without_inference() {
+        assert_eq!(
+            parse_getvar("(bootloader) current-slot: b", "current-slot"),
+            Some("b".into())
+        );
+        assert_eq!(
+            parse_getvar("(bootloader) has-slot:boot: yes", "has-slot:boot"),
+            Some("yes".into())
+        );
+        assert_eq!(
+            parse_getvar("(bootloader) anti: 4", "anti"),
+            Some("4".into())
+        );
+        assert_eq!(parse_getvar("(bootloader) secure: ", "secure"), None);
+        assert_eq!(
+            parse_getvar("(bootloader) is-logical:system: yes", "is-logical:system"),
+            Some("yes".into())
+        );
+        assert_eq!(
+            parse_getvar(
+                "(bootloader) partition-size:system: 0x1000",
+                "partition-size:system"
+            ),
+            Some("0x1000".into())
+        );
     }
 
     #[test]

@@ -1295,6 +1295,28 @@ fn detect_fastboot_devices(app: tauri::AppHandle) -> DeviceResult {
 }
 
 #[tauri::command]
+fn inspect_fastboot_layout(serial: String) -> Result<fckmi_fastboot::FastbootLayoutFacts, String> {
+    let fastboot = fckmi_fastboot::Fastboot::discover().map_err(|error| error.to_string())?;
+    let connected = fastboot
+        .enumerate()
+        .map_err(|error| error.to_string())?
+        .into_iter()
+        .any(|device| device.serial == serial);
+    if !connected {
+        return Err("Selected Fastboot device is no longer connected".into());
+    }
+    let partitions = [
+        "boot", "recovery", "system", "vendor", "product", "super", "vbmeta", "userdata",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect::<Vec<_>>();
+    fastboot
+        .inspect_layout(&serial, &partitions)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 fn firmware_catalog(app: tauri::AppHandle) -> Vec<fckmi_firmware::FirmwareRecord> {
     let cache_path = app
         .path()
@@ -1479,6 +1501,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             detect_fastboot_devices,
+            inspect_fastboot_layout,
             device_compatibility_catalog,
             prepare_fastboot_flash,
             prepare_fastboot_rom_plan,
