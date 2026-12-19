@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConnectionMode {
     Fastboot,
@@ -33,14 +33,34 @@ pub enum FlashTarget {
     },
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FlashActionKind {
+    Flash,
+    Erase,
+    WipeUserdata,
+    SetActiveSlot,
+    Reboot,
+}
+
+impl Default for FlashActionKind {
+    fn default() -> Self {
+        Self::Flash
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FlashAction {
+    #[serde(default)]
+    pub kind: FlashActionKind,
     pub target: FlashTarget,
     pub partition: String,
     pub image_path: String,
     pub image_size: u64,
     pub expected_sha256: String,
     pub partition_size: Option<u64>,
+    #[serde(default)]
+    pub argument: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -110,6 +130,14 @@ impl FlashPlan {
         if self.actions.is_empty() {
             return Err(PlanError::Empty);
         }
+        let actual_data_loss = self.actions.iter().any(|action| {
+            matches!(action.kind, FlashActionKind::WipeUserdata)
+                || (matches!(action.kind, FlashActionKind::Erase | FlashActionKind::Flash)
+                    && action.partition.eq_ignore_ascii_case("userdata"))
+        });
+        if actual_data_loss != self.erases_user_data {
+            return Err(PlanError::OperationNotAllowed);
+        }
         let has_fastboot = self.actions.iter().any(|action| {
             matches!(
                 action.target,
@@ -150,6 +178,58 @@ impl FlashPlan {
             if !target_matches_operation {
                 return Err(PlanError::OperationNotAllowed);
             }
+            let partition_command = matches!(
+                action.kind,
+                FlashActionKind::Flash | FlashActionKind::Erase | FlashActionKind::WipeUserdata
+            );
+            let valid_partition = !action.partition.is_empty()
+                && action
+                    .partition
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+            if partition_command && !valid_partition {
+                return Err(PlanError::InvalidPartition(action.partition.clone()));
+            }
+            if matches!(
+                action.kind,
+                FlashActionKind::Erase | FlashActionKind::WipeUserdata
+            ) && matches!(action.target, FlashTarget::Edl { .. })
+            {
+                return Err(PlanError::OperationNotAllowed);
+            }
+            if matches!(action.kind, FlashActionKind::WipeUserdata)
+                && (!self.erases_user_data || !action.partition.eq_ignore_ascii_case("userdata"))
+            {
+                return Err(PlanError::OperationNotAllowed);
+            }
+            if matches!(action.kind, FlashActionKind::SetActiveSlot)
+                && (!matches!(
+                    action.target,
+                    FlashTarget::Fastboot | FlashTarget::Fastbootd
+                ) || action.partition != "slot"
+                    || !matches!(action.argument.as_deref(), Some("a" | "b")))
+            {
+                return Err(PlanError::OperationNotAllowed);
+            }
+            if matches!(action.kind, FlashActionKind::Reboot)
+                && (!matches!(
+                    action.target,
+                    FlashTarget::Fastboot | FlashTarget::Fastbootd
+                ) || action.partition != "reboot"
+                    || !matches!(
+                        action.argument.as_deref(),
+                        Some("system" | "bootloader" | "fastboot" | "recovery")
+                    ))
+            {
+                return Err(PlanError::OperationNotAllowed);
+            }
+            if !matches!(action.kind, FlashActionKind::Flash)
+                && (action.image_size != 0
+                    || !action.image_path.is_empty()
+                    || !action.expected_sha256.is_empty())
+            {
+                return Err(PlanError::OperationNotAllowed);
+            }
             if let FlashTarget::Edl {
                 loader_path,
                 storage,
@@ -162,13 +242,22 @@ impl FlashPlan {
                     return Err(PlanError::InvalidEdlTarget(action.partition.clone()));
                 }
             }
-            let valid = !action.partition.is_empty()
-                && action
-                    .partition
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
-            if !valid {
-                return Err(PlanError::InvalidPartition(action.partition.clone()));
+            if !matches!(action.kind, FlashActionKind::Flash) {
+                if matches!(
+                    action.kind,
+                    FlashActionKind::Erase | FlashActionKind::WipeUserdata
+                ) && action.partition_size.is_none_or(|size| size == 0)
+                {
+                    return Err(PlanError::MissingPartitionSize(action.partition.clone()));
+                }
+                if matches!(
+                    action.kind,
+                    FlashActionKind::SetActiveSlot | FlashActionKind::Reboot
+                ) && action.partition_size.is_some()
+                {
+                    return Err(PlanError::OperationNotAllowed);
+                }
+                continue;
             }
             if action.image_size == 0 {
                 return Err(PlanError::EmptyImage(action.partition.clone()));
@@ -313,12 +402,14 @@ mod tests {
             expected_codename: "mido".into(),
             operation: "fastboot.flash".into(),
             actions: vec![FlashAction {
+                kind: FlashActionKind::Flash,
                 target: FlashTarget::Fastboot,
                 partition: "boot".into(),
                 image_path: "/tmp/boot.img".into(),
                 image_size: 10,
                 expected_sha256: "a".repeat(64),
                 partition_size: Some(100),
+                argument: None,
             }],
             erases_user_data: false,
             dry_run: true,
@@ -404,5 +495,59 @@ mod tests {
             plan.confirm_edl_and_validate("other", "mido", &["edl.flash".into()]),
             Err(PlanError::SerialMismatch)
         );
+    }
+
+    #[test]
+    fn stock_fastboot_side_effects_are_typed_and_require_consistent_bounds() {
+        let mut wipe = plan();
+        wipe.operation = "fastboot.flash_rom".into();
+        wipe.actions[0] = FlashAction {
+            kind: FlashActionKind::WipeUserdata,
+            target: FlashTarget::Fastboot,
+            partition: "userdata".into(),
+            image_path: String::new(),
+            image_size: 0,
+            expected_sha256: String::new(),
+            partition_size: Some(1024),
+            argument: None,
+        };
+        wipe.erases_user_data = true;
+        assert!(wipe.validate().is_ok());
+        wipe.erases_user_data = false;
+        assert_eq!(wipe.validate(), Err(PlanError::OperationNotAllowed));
+
+        let mut slot = plan();
+        slot.operation = "fastboot.flash_rom".into();
+        slot.actions[0] = FlashAction {
+            kind: FlashActionKind::SetActiveSlot,
+            target: FlashTarget::Fastboot,
+            partition: "slot".into(),
+            image_path: String::new(),
+            image_size: 0,
+            expected_sha256: String::new(),
+            partition_size: None,
+            argument: Some("current".into()),
+        };
+        assert_eq!(slot.validate(), Err(PlanError::OperationNotAllowed));
+
+        let mut edl_erase = plan();
+        edl_erase.operation = "edl.flash".into();
+        edl_erase.actions[0] = FlashAction {
+            kind: FlashActionKind::Erase,
+            target: FlashTarget::Edl {
+                loader_path: "/authorized/test-loader.elf".into(),
+                storage: "emmc".into(),
+                lun: 0,
+                start_sector: 4096,
+            },
+            partition: "userdata".into(),
+            image_path: String::new(),
+            image_size: 0,
+            expected_sha256: String::new(),
+            partition_size: Some(1024),
+            argument: None,
+        };
+        edl_erase.erases_user_data = true;
+        assert_eq!(edl_erase.validate(), Err(PlanError::OperationNotAllowed));
     }
 }

@@ -184,14 +184,22 @@ pub fn operation_allowed(codename: &str, operation: &str) -> bool {
 
 pub fn partition_allowed(codename: &str, partition: &str) -> bool {
     profile(codename).is_some_and(|profile| {
-        profile
-            .allowed_operations
+        profile.allowed_operations.iter().any(|item| {
+            matches!(
+                item.as_str(),
+                "fastboot.flash"
+                    | "fastboot.flash_rom"
+                    | "fastboot.fastbootd_flash"
+                    | "fastboot.erase"
+                    | "fastboot.wipe_data"
+                    | "fastboot.set_active"
+                    | "edl.flash"
+                    | "edl.restore"
+            )
+        }) && profile
+            .allowed_partitions
             .iter()
-            .any(|item| matches!(item.as_str(), "fastboot.flash" | "edl.flash"))
-            && profile
-                .allowed_partitions
-                .iter()
-                .any(|item| item.eq_ignore_ascii_case(partition))
+            .any(|item| item.eq_ignore_ascii_case(partition))
     })
 }
 
@@ -215,7 +223,14 @@ mod tests {
                 && !row.allowed_operations.iter().any(|operation| {
                     matches!(
                         operation.as_str(),
-                        "fastboot.flash" | "fastboot.flash_rom" | "edl.flash" | "edl.restore"
+                        "fastboot.flash"
+                            | "fastboot.flash_rom"
+                            | "fastboot.fastbootd_flash"
+                            | "fastboot.erase"
+                            | "fastboot.wipe_data"
+                            | "fastboot.set_active"
+                            | "edl.flash"
+                            | "edl.restore"
                     )
                 })
         }));

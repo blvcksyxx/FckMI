@@ -1,4 +1,4 @@
-use fckmi_core::{FlashAction, FlashPlan, FlashTarget};
+use fckmi_core::{FlashAction, FlashActionKind, FlashPlan, FlashTarget};
 use nusb::MaybeFuture;
 use serde::Serialize;
 use std::{
@@ -118,6 +118,7 @@ pub fn rawprogram_to_flash_plan(
         let expected_sha256 =
             fckmi_security::sha256_file(&image).map_err(|error| error.to_string())?;
         actions.push(FlashAction {
+            kind: FlashActionKind::Flash,
             target: FlashTarget::Edl {
                 loader_path: options.loader_path.to_string_lossy().into_owned(),
                 storage: storage_name.into(),
@@ -129,6 +130,7 @@ pub fn rawprogram_to_flash_plan(
             image_size: metadata.len(),
             expected_sha256,
             partition_size: Some(partition.size_bytes),
+            argument: None,
         });
     }
     let plan = FlashPlan {

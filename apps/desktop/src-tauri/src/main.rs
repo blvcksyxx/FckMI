@@ -1,4 +1,4 @@
-use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
+use fckmi_core::{ConnectionMode, Device, FlashAction, FlashActionKind, FlashPlan, FlashTarget};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashMap,
@@ -156,7 +156,15 @@ fn prepare_fastboot_flash(
         ConnectionMode::Fastbootd => ("fastboot.fastbootd_flash", FlashTarget::Fastbootd),
         ConnectionMode::Edl9008 => return Err("Fastboot mode is required".into()),
     };
-    let profile = profile_operation(codename, operation)?;
+    // Preparing a dry-run review plan is read-only. The write operation is
+    // still rejected at execution unless this profile explicitly grants it.
+    let profile = fckmi_devices::profile(codename)
+        .ok_or_else(|| format!("No device profile is available for {codename}"))?;
+    if operation == "fastboot.fastbootd_flash" && profile.fastbootd != "yes" {
+        return Err(format!(
+            "Fastbootd is not confirmed by the {codename} profile"
+        ));
+    }
     if !profile_partition_allowed(&profile, &partition) {
         return Err(format!(
             "Partition {partition} is not allowed by the {codename} profile"
@@ -188,12 +196,14 @@ fn prepare_fastboot_flash(
         expected_codename: codename.to_owned(),
         operation: operation.into(),
         actions: vec![FlashAction {
+            kind: FlashActionKind::Flash,
             target,
             partition,
             image_path: image_path.clone(),
             image_size: metadata.len(),
             expected_sha256: image_sha256.clone(),
             partition_size: Some(partition_size),
+            argument: None,
         }],
         erases_user_data: false,
         dry_run: true,
@@ -243,7 +253,15 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
         ConnectionMode::Fastbootd => ("fastboot.fastbootd_flash", FlashTarget::Fastbootd),
         ConnectionMode::Edl9008 => return Err("Fastboot mode is required".into()),
     };
-    let profile = profile_operation(codename, operation)?;
+    // Review preparation is strictly read-only; the executor applies the
+    // profile's write grants and operation-specific permissions again.
+    let profile = fckmi_devices::profile(codename)
+        .ok_or_else(|| format!("No device profile is available for {codename}"))?;
+    if operation == "fastboot.fastbootd_flash" && profile.fastbootd != "yes" {
+        return Err(format!(
+            "Fastbootd is not confirmed by the {codename} profile"
+        ));
+    }
     if device.bootloader_unlocked != Some(true) {
         return Err("Fastboot must confirm that the bootloader is unlocked".into());
     }
@@ -261,7 +279,12 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
                 .map_err(|error| error.to_string())
         },
     )?;
-    let image_sha256 = plan.actions[0].expected_sha256.clone();
+    let image_sha256 = plan
+        .actions
+        .iter()
+        .find(|action| !action.expected_sha256.is_empty())
+        .map(|action| action.expected_sha256.clone())
+        .unwrap_or_default();
     tracing::info!(serial = %plan.device_serial, actions = plan.actions.len(), "Fastboot ROM dry-run plan prepared; no device commands executed");
     Ok(FlashReview {
         plan,
@@ -291,21 +314,29 @@ fn execute_fastboot_flash(
         if !matches!(
             action.target,
             FlashTarget::Fastboot | FlashTarget::Fastbootd
-        ) || !profile_partition_allowed(&profile, &action.partition)
+        ) || (matches!(
+            action.kind,
+            FlashActionKind::Flash | FlashActionKind::Erase | FlashActionKind::WipeUserdata
+        ) && !profile_partition_allowed(&profile, &action.partition))
         {
             return Err(format!(
                 "Partition {} is blocked by the {} Fastboot profile",
                 action.partition, profile.codename
             ));
         }
-        let current_size = fastboot
-            .partition_size(&reviewed_plan.device_serial, &action.partition)
-            .map_err(|error| error.to_string())?;
-        if Some(current_size) != action.partition_size {
-            return Err(format!(
-                "Partition size for {} changed after review; prepare a new plan",
-                action.partition
-            ));
+        if matches!(
+            action.kind,
+            FlashActionKind::Flash | FlashActionKind::Erase | FlashActionKind::WipeUserdata
+        ) {
+            let current_size = fastboot
+                .partition_size(&reviewed_plan.device_serial, &action.partition)
+                .map_err(|error| error.to_string())?;
+            if Some(current_size) != action.partition_size {
+                return Err(format!(
+                    "Partition size for {} changed after review; prepare a new plan",
+                    action.partition
+                ));
+            }
         }
     }
     let partition_name = reviewed_plan
@@ -362,10 +393,13 @@ struct FastbootScriptAnalysis {
 
 #[derive(Serialize)]
 struct FastbootScriptAction {
+    kind: FlashActionKind,
     partition: String,
     image_path: String,
     image_size: u64,
-    sha256: String,
+    sha256: Option<String>,
+    argument: Option<String>,
+    product_guard: Option<String>,
     line: usize,
 }
 
@@ -394,15 +428,27 @@ fn analyze_fastboot_script(script_path: String) -> Result<FastbootScriptAnalysis
     let actions = parsed
         .into_iter()
         .map(|action| {
-            let metadata =
-                std::fs::metadata(&action.image_path).map_err(|error| error.to_string())?;
-            let sha256 = fckmi_security::sha256_file(&action.image_path)
-                .map_err(|error| error.to_string())?;
+            let (image_path, image_size, sha256) = if action.kind == FlashActionKind::Flash {
+                let metadata =
+                    std::fs::metadata(&action.image_path).map_err(|error| error.to_string())?;
+                let sha256 = fckmi_security::sha256_file(&action.image_path)
+                    .map_err(|error| error.to_string())?;
+                (
+                    action.image_path.to_string_lossy().into_owned(),
+                    metadata.len(),
+                    Some(sha256),
+                )
+            } else {
+                (String::new(), 0, None)
+            };
             Ok(FastbootScriptAction {
+                kind: action.kind,
                 partition: action.partition,
-                image_path: action.image_path.to_string_lossy().into_owned(),
-                image_size: metadata.len(),
+                image_path,
+                image_size,
                 sha256,
+                argument: action.argument,
+                product_guard: action.product_guard,
                 line: action.line,
             })
         })
@@ -629,6 +675,7 @@ async fn prepare_edl_flash(
         expected_codename: codename.clone(),
         operation: "edl.flash".into(),
         actions: vec![FlashAction {
+            kind: FlashActionKind::Flash,
             target: FlashTarget::Edl {
                 loader_path,
                 storage,
@@ -640,6 +687,7 @@ async fn prepare_edl_flash(
             image_size: metadata.len(),
             expected_sha256: image_sha256.clone(),
             partition_size: Some(target.size_bytes),
+            argument: None,
         }],
         erases_user_data: false,
         dry_run: true,

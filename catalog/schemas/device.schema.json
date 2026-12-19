@@ -32,7 +32,7 @@
         "anti_rollback": {"enum": ["yes", "no", "unknown"]},
         "avb": {"enum": ["yes", "no", "unknown"]},
         "support_status": {"enum": ["experimental", "software_verified", "hardware_tested"]},
-        "allowed_operations": {"type": "array", "uniqueItems": true, "items": {"enum": ["fastboot.discover", "fastboot.read_identity", "fastboot.read_partition_sizes", "fastboot.read_unlock_state", "fastboot.flash", "fastboot.flash_rom", "fastboot.fastbootd_flash", "edl.enumerate", "edl.read_gpt", "edl.backup", "edl.review_flash_plan", "edl.flash"]}},
+        "allowed_operations": {"type": "array", "uniqueItems": true, "items": {"enum": ["fastboot.discover", "fastboot.read_identity", "fastboot.read_partition_sizes", "fastboot.read_unlock_state", "fastboot.flash", "fastboot.flash_rom", "fastboot.fastbootd_flash", "fastboot.erase", "fastboot.wipe_data", "fastboot.set_active", "fastboot.reboot", "edl.enumerate", "edl.read_gpt", "edl.backup", "edl.review_flash_plan", "edl.flash"]}},
         "allowed_partitions": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"}},
         "verified_operations": {"type": "array", "items": {"type": "string"}},
         "firmware_catalog": {"type": "object", "required": ["official_roms", "custom_roms", "edl_programmers"]},

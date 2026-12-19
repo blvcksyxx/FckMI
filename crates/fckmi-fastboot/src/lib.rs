@@ -1,4 +1,4 @@
-use fckmi_core::{ConnectionMode, Device, FlashPlan, FlashTarget};
+use fckmi_core::{ConnectionMode, Device, FlashAction, FlashActionKind, FlashPlan, FlashTarget};
 use std::{path::PathBuf, process::Command};
 use thiserror::Error;
 
@@ -36,7 +36,7 @@ pub fn build_rom_flash_plan(
     operation: String,
     target: FlashTarget,
     actions: &[rom_script::ScriptFlashAction],
-    allowed_partitions: &[String],
+    _allowed_partitions: &[String],
     mut partition_size: impl FnMut(&str) -> Result<u64, String>,
 ) -> Result<FlashPlan, String> {
     if serial.trim().is_empty() {
@@ -46,32 +46,55 @@ pub fn build_rom_flash_plan(
         return Err("ROM script contains no supported flash actions".into());
     }
     let mut flash_actions = Vec::with_capacity(actions.len());
+    let mut erases_user_data = false;
     for action in actions {
-        if !allowed_partitions
-            .iter()
-            .any(|partition| partition.eq_ignore_ascii_case(&action.partition))
-        {
+        if action.product_guard.as_deref() != Some(codename.as_str()) {
             return Err(format!(
-                "Partition {} on script line {} is not allowed by the device profile",
-                action.partition, action.line
+                "Script line {} does not guard the connected product {codename}",
+                action.line
             ));
         }
-        let metadata = std::fs::metadata(&action.image_path)
-            .map_err(|error| format!("{}: {error}", action.image_path.display()))?;
-        if !metadata.is_file() || metadata.len() == 0 {
-            return Err(format!("Image for {} is empty", action.partition));
-        }
-        let bound = partition_size(&action.partition)
-            .map_err(|error| format!("Cannot safely prepare {}: {error}", action.partition))?;
-        let digest = fckmi_security::sha256_file(&action.image_path)
-            .map_err(|error| format!("{}: {error}", action.image_path.display()))?;
+        // Review-plan construction is read-only. Live partition sizes are
+        // still mandatory; the executor rechecks profile grants before writes.
+        let mut image_path = String::new();
+        let mut image_size = 0;
+        let mut expected_sha256 = String::new();
+        let bound = match action.kind {
+            FlashActionKind::Flash => {
+                let metadata = std::fs::metadata(&action.image_path)
+                    .map_err(|error| format!("{}: {error}", action.image_path.display()))?;
+                if !metadata.is_file() || metadata.len() == 0 {
+                    return Err(format!("Image for {} is empty", action.partition));
+                }
+                image_path = action.image_path.to_string_lossy().into_owned();
+                image_size = metadata.len();
+                expected_sha256 = fckmi_security::sha256_file(&action.image_path)
+                    .map_err(|error| format!("{}: {error}", action.image_path.display()))?;
+                Some(partition_size(&action.partition).map_err(|error| {
+                    format!("Cannot safely prepare {}: {error}", action.partition)
+                })?)
+            }
+            FlashActionKind::Erase | FlashActionKind::WipeUserdata => {
+                erases_user_data |= action.kind == FlashActionKind::WipeUserdata
+                    || action.partition.eq_ignore_ascii_case("userdata");
+                Some(partition_size(&action.partition).map_err(|error| {
+                    format!(
+                        "Cannot safely prepare erase of {}: {error}",
+                        action.partition
+                    )
+                })?)
+            }
+            FlashActionKind::SetActiveSlot | FlashActionKind::Reboot => None,
+        };
         flash_actions.push(fckmi_core::FlashAction {
+            kind: action.kind,
             target: target.clone(),
             partition: action.partition.clone(),
-            image_path: action.image_path.to_string_lossy().into_owned(),
-            image_size: metadata.len(),
-            expected_sha256: digest,
-            partition_size: Some(bound),
+            image_path,
+            image_size,
+            expected_sha256,
+            partition_size: bound,
+            argument: action.argument.clone(),
         });
     }
     let plan = FlashPlan {
@@ -79,7 +102,7 @@ pub fn build_rom_flash_plan(
         expected_codename: codename,
         operation,
         actions: flash_actions,
-        erases_user_data: false,
+        erases_user_data,
         dry_run: true,
     };
     plan.validate().map_err(|error| error.to_string())?;
@@ -277,18 +300,38 @@ impl Fastboot {
         device: &Device,
         user_confirmed: bool,
     ) -> Result<Vec<String>, FastbootError> {
-        self.execute_confirmed_with(plan, device, user_confirmed, |serial, partition, path| {
-            let out = Command::new(&self.executable)
-                .args(["-s", serial, "flash", partition])
-                .arg(path)
-                .output()
-                .map_err(|_| FastbootError::Missing)?;
-            if !out.status.success() {
+        self.execute_confirmed_with(plan, device, user_confirmed, |serial, action| {
+            let mut command = Command::new(&self.executable);
+            command.args(["-s", serial]);
+            match action.kind {
+                FlashActionKind::Flash => {
+                    command.args(["flash", action.partition.as_str()]);
+                    command.arg(&action.image_path);
+                }
+                FlashActionKind::Erase => {
+                    command.args(["erase", action.partition.as_str()]);
+                }
+                FlashActionKind::WipeUserdata => {
+                    command.arg("-w");
+                }
+                FlashActionKind::SetActiveSlot => {
+                    command.args(["set_active", action.argument.as_deref().unwrap_or_default()]);
+                }
+                FlashActionKind::Reboot => {
+                    command.arg("reboot");
+                    if let Some(mode) = action.argument.as_deref().filter(|mode| *mode != "system")
+                    {
+                        command.arg(mode);
+                    }
+                }
+            }
+            let output = command.output().map_err(|_| FastbootError::Missing)?;
+            if !output.status.success() {
                 return Err(FastbootError::Failed(
-                    String::from_utf8_lossy(&out.stderr).trim().to_owned(),
+                    String::from_utf8_lossy(&output.stderr).trim().to_owned(),
                 ));
             }
-            Ok(String::from_utf8_lossy(&out.stdout).to_string())
+            Ok(String::from_utf8_lossy(&output.stdout).to_string())
         })
     }
 
@@ -300,7 +343,7 @@ impl Fastboot {
         plan: &FlashPlan,
         device: &Device,
         user_confirmed: bool,
-        flash: impl FnMut(&str, &str, &std::path::Path) -> Result<String, FastbootError>,
+        command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
     ) -> Result<Vec<String>, FastbootError> {
         let profile = fckmi_devices::profile(&plan.expected_codename)
             .ok_or_else(|| FastbootError::Failed("device profile is not available".into()))?;
@@ -310,7 +353,7 @@ impl Fastboot {
             user_confirmed,
             &profile.allowed_operations,
             &profile.allowed_partitions,
-            flash,
+            command,
         )
     }
 
@@ -321,7 +364,7 @@ impl Fastboot {
         user_confirmed: bool,
         allowed_operations: &[String],
         allowed_partitions: &[String],
-        mut flash: impl FnMut(&str, &str, &std::path::Path) -> Result<String, FastbootError>,
+        mut command: impl FnMut(&str, &FlashAction) -> Result<String, FastbootError>,
     ) -> Result<Vec<String>, FastbootError> {
         if !user_confirmed {
             return Err(FastbootError::Failed(
@@ -335,9 +378,24 @@ impl Fastboot {
                 && fckmi_devices::profile(&plan.expected_codename)
                     .is_none_or(|profile| profile.fastbootd != "yes"))
             || plan.actions.iter().any(|action| {
-                !allowed_partitions
+                let required_operation = match action.kind {
+                    FlashActionKind::Flash => plan.operation.as_str(),
+                    FlashActionKind::Erase => "fastboot.erase",
+                    FlashActionKind::WipeUserdata => "fastboot.wipe_data",
+                    FlashActionKind::SetActiveSlot => "fastboot.set_active",
+                    FlashActionKind::Reboot => "fastboot.reboot",
+                };
+                !allowed_operations
                     .iter()
-                    .any(|partition| partition.eq_ignore_ascii_case(&action.partition))
+                    .any(|operation| operation == required_operation)
+                    || (matches!(
+                        action.kind,
+                        FlashActionKind::Flash
+                            | FlashActionKind::Erase
+                            | FlashActionKind::WipeUserdata
+                    ) && !allowed_partitions
+                        .iter()
+                        .any(|partition| partition.eq_ignore_ascii_case(&action.partition)))
             })
         {
             return Err(FastbootError::Failed(
@@ -355,6 +413,9 @@ impl Fastboot {
         // Validate every image before the first device write, so a corrupt
         // later file cannot leave a multi-partition plan partially applied.
         for action in &plan.actions {
+            if !matches!(action.kind, FlashActionKind::Flash) {
+                continue;
+            }
             let path = std::path::Path::new(&action.image_path);
             let metadata = std::fs::metadata(path)
                 .map_err(|error| FastbootError::Failed(error.to_string()))?;
@@ -373,8 +434,7 @@ impl Fastboot {
         }
         let mut log = Vec::new();
         for action in &plan.actions {
-            let path = std::path::Path::new(&action.image_path);
-            log.push(flash(&plan.device_serial, &action.partition, path)?);
+            log.push(command(&plan.device_serial, action)?);
         }
         Ok(log)
     }
@@ -462,7 +522,9 @@ mod tests {
         build_rom_flash_plan, parse_getvar, parse_is_userspace, parse_unlocked,
         rom_script::ScriptFlashAction, Fastboot, FastbootError,
     };
-    use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
+    use fckmi_core::{
+        ConnectionMode, Device, FlashAction, FlashActionKind, FlashPlan, FlashTarget,
+    };
     use std::{path::PathBuf, time::SystemTime};
 
     struct ImageFixture(Vec<PathBuf>);
@@ -497,8 +559,11 @@ mod tests {
 
     fn action(path: &std::path::Path, partition: &str, line: usize) -> ScriptFlashAction {
         ScriptFlashAction {
+            kind: FlashActionKind::Flash,
             partition: partition.into(),
             image_path: path.into(),
+            argument: None,
+            product_guard: Some("mido".into()),
             line,
         }
     }
@@ -614,19 +679,20 @@ mod tests {
     }
 
     #[test]
-    fn rom_plan_rejects_unreviewed_partitions_and_oversized_images() {
+    fn rom_plan_can_review_blocked_partitions_but_rejects_oversized_images() {
         let image = ImageFixture::new(&[("boot.img", b"verified test image")]);
-        assert!(build_rom_flash_plan(
+        let blocked_write = build_rom_flash_plan(
             "mido-serial".into(),
             "mido".into(),
             "fastboot.flash_rom".into(),
             FlashTarget::Fastboot,
             &[action(&image.0[0], "userdata", 9)],
-            &["boot".into()],
-            |_| { Ok(1024) }
+            &[],
+            |_| Ok(1024),
         )
-        .unwrap_err()
-        .contains("not allowed by the device profile"));
+        .unwrap();
+        assert!(blocked_write.erases_user_data);
+        assert!(blocked_write.dry_run);
         assert!(build_rom_flash_plan(
             "mido-serial".into(),
             "mido".into(),
@@ -649,12 +715,14 @@ mod tests {
                 .iter()
                 .enumerate()
                 .map(|(index, path)| FlashAction {
+                    kind: FlashActionKind::Flash,
                     target: FlashTarget::Fastboot,
                     partition: if index == 0 { "boot" } else { "system" }.into(),
                     image_path: path.to_string_lossy().into_owned(),
                     image_size: std::fs::metadata(path).unwrap().len(),
                     expected_sha256: fckmi_security::sha256_file(path).unwrap(),
                     partition_size: Some(1024),
+                    argument: None,
                 })
                 .collect(),
             erases_user_data: false,
@@ -689,8 +757,8 @@ mod tests {
             true,
             &["fastboot.flash".into()],
             &["boot".into(), "system".into()],
-            |_, part, _| {
-                writes.push(part.to_owned());
+            |_, action| {
+                writes.push(action.partition.clone());
                 Ok("ok".into())
             },
         );
@@ -712,8 +780,8 @@ mod tests {
             false,
             &["fastboot.flash".into()],
             &["boot".into(), "system".into()],
-            |_, part, _| {
-                writes.push(part.to_owned());
+            |_, action| {
+                writes.push(action.partition.clone());
                 Ok("ok".into())
             },
         );
@@ -728,8 +796,8 @@ mod tests {
             true,
             &["fastboot.flash".into()],
             &["boot".into(), "system".into()],
-            |_, part, _| {
-                writes.push(part.to_owned());
+            |_, action| {
+                writes.push(action.partition.clone());
                 Ok("ok".into())
             },
         );
@@ -743,9 +811,9 @@ mod tests {
                 true,
                 &["fastboot.flash".into()],
                 &["boot".into(), "system".into()],
-                |serial, part, _| {
+                |serial, action| {
                     assert_eq!(serial, "mido-serial");
-                    writes.push(part.to_owned());
+                    writes.push(action.partition.clone());
                     Ok("simulated success".into())
                 },
             )
