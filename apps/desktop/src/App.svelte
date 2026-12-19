@@ -54,6 +54,10 @@
   let verifyingBackup = '';
   let preparingRestore = '';
   let firmware: Firmware[] = [localFirmware];
+  let recoveryGuide: Firmware | null = null;
+  let recoveryDeviceConfirmed = false;
+  let recoveryInstructionsConfirmed = false;
+  let recoveryArchiveConfirmed = false;
   let catalogBusy = false;
   let catalogStatus = '';
   let backendAvailable = false;
@@ -152,6 +156,12 @@
     } catch (e) {
       downloadStatus = String(e);
     }
+  }
+  function startRecoveryGuide(record: Firmware) {
+    recoveryGuide = record;
+    recoveryDeviceConfirmed = false;
+    recoveryInstructionsConfirmed = false;
+    recoveryArchiveConfirmed = false;
   }
   async function importLocalFirmware() {
     if (!isTauri()) { error = t.downloadNeedsDesktop; return; }
@@ -436,9 +446,18 @@
         {/if}
       {:else if page === 'recovery'}
         <div class="page-heading"><div><div class="eyebrow">MIDO · RECOVERY ZIP</div><h1>{t.recovery}</h1><p>{lang === 'ru' ? 'ZIP-прошивки устанавливаются только через совместимое recovery. FckMI не передаёт их в Fastboot или EDL.' : 'Recovery ZIPs are installed through a compatible recovery only. FckMI never sends them to Fastboot or EDL.'}</p></div><button class="button secondary" onclick={() => navigate('firmware')}>{t.firmware} →</button></div>
-        <section class="partition-panel"><h3>{lang === 'ru' ? 'Порядок установки' : 'Installation steps'}</h3><div class="steps"><div><span>01</span><div><strong>{lang === 'ru' ? 'Сверьте вариант устройства и инструкции проекта' : 'Match the device variant and project instructions'}</strong><p>{lang === 'ru' ? 'Подтвердите codename mido и прочитайте руководство сопровождающего для конкретной версии.' : 'Confirm codename mido and read the maintainer instructions for the exact release.'}</p></div><Check size={16}/></div><div><span>02</span><div><strong>{lang === 'ru' ? 'Подготовьте совместимое recovery' : 'Prepare a compatible recovery'}</strong><p>{lang === 'ru' ? 'Версия recovery и требуемая базовая прошивка зависят от ROM. Не продолжайте, если источник не подтверждает совместимость.' : 'Recovery version and required firmware base depend on the ROM. Stop if upstream does not confirm compatibility.'}</p></div><BookOpen size={16}/></div><div><span>03</span><div><strong>{lang === 'ru' ? 'Проверьте архив и установите его из recovery' : 'Verify the archive and install it from recovery'}</strong><p>{lang === 'ru' ? 'После загрузки сверьте SHA-256, если он опубликован. Запустите установку ZIP на самом телефоне в recovery.' : 'After download, compare SHA-256 when the source publishes one. Install the ZIP on the phone from recovery.'}</p></div><ShieldCheck size={16}/></div></div></section>
+        <section class="partition-panel"><h3>{lang === 'ru' ? 'Мастер установки Recovery ZIP' : 'Recovery ZIP installation guide'}</h3>
+          <p>{lang === 'ru' ? 'Выберите пакет ниже, чтобы открыть пошаговую проверку. Этот мастер только помогает сверить условия и открыть первоисточник; установку выполняют вручную в recovery.' : 'Choose a package below to start a guided preflight. This guide checks prerequisites and opens the upstream source; installation is performed manually in recovery.'}</p>
+          {#if recoveryGuide}<div class="flash-review" aria-live="polite"><h3>{recoveryGuide.rom_name} · {recoveryGuide.version}</h3><p>{recoveryGuide.codename} · Android {recoveryGuide.android_version}</p><p class="firmware-warning">{recoveryGuide.known_issues.join(' ')}</p>
+            <label class="confirm-serial"><input type="checkbox" bind:checked={recoveryDeviceConfirmed} disabled={!devices.some((device) => device.codename === 'mido')}/>{lang === 'ru' ? 'Fastboot обнаружил именно mido (подключённый профиль mido)' : 'Fastboot detected this device as mido (connected mido profile)'}</label>
+            <label class="confirm-serial"><input type="checkbox" bind:checked={recoveryInstructionsConfirmed}/>{lang === 'ru' ? 'Я прочитал инструкции проекта для этой версии и подтвердил требования к recovery и базовой прошивке' : 'I read the project instructions for this release and confirmed its recovery and firmware-base requirements'}</label>
+            <label class="confirm-serial"><input type="checkbox" bind:checked={recoveryArchiveConfirmed}/>{lang === 'ru' ? `Я проверил ZIP ${recoveryGuide.sha256 ? 'по опубликованному SHA-256' : '(источник не публикует SHA-256)'}` : `I verified the ZIP ${recoveryGuide.sha256 ? 'against its published SHA-256' : '(the source does not publish SHA-256)'}`}</label>
+            <div class="partition-controls"><button class="button secondary" onclick={() => recoveryGuide && downloadFirmware(recoveryGuide)} disabled={downloadBusy}><Download size={14}/>{downloadBusy ? t.downloading : t.download}</button><a class="button primary" href={recoveryGuide.source_url} target="_blank" rel="noreferrer" aria-disabled={!recoveryDeviceConfirmed || !recoveryInstructionsConfirmed || !recoveryArchiveConfirmed} onclick={(event) => { if (!recoveryDeviceConfirmed || !recoveryInstructionsConfirmed || !recoveryArchiveConfirmed) event.preventDefault(); }}>{lang === 'ru' ? 'Открыть источник и инструкции ↗' : 'Open upstream source and instructions ↗'}</a><button class="button secondary" onclick={() => recoveryGuide = null}>{lang === 'ru' ? 'Сбросить' : 'Reset'}</button></div>
+            <p class="muted">{lang === 'ru' ? 'Никакие команды записи не выполняются. Если источник не подтверждает совместимость, остановитесь.' : 'No write commands are run. Stop if upstream does not confirm compatibility.'}</p>
+          </div>{/if}
+        </section>
         <h3 class="section-title">{lang === 'ru' ? 'Recovery-пакеты для mido' : 'Recovery packages for mido'}</h3>
-        {#each firmware.filter((record) => record.codename === 'mido' && record.installation_method.toLowerCase().includes('recovery')) as fw}<article class="firmware-card"><div class="firmware-head"><div class="rom-mark">{fw.rom_name.startsWith('MIUI') ? 'MI' : fw.rom_name.includes('crDroid') ? 'cD' : 'EV'}</div><div class="rom-info"><div><h3>{fw.rom_name}</h3><span class="badge">{fw.official ? 'OFFICIAL' : 'UNOFFICIAL'}</span></div><p>{fw.codename} · Android {fw.android_version} · {fw.version}</p></div><span class="archive-tag"><span></span>{t.archived}</span></div><p class="firmware-warning">{fw.known_issues.join(' ')}</p><div class="firmware-foot"><span><Check size={15}/>{fw.sha256 ?? t.unknownHash}</span><button class="button secondary" disabled={downloadBusy} onclick={() => downloadFirmware(fw)}><Download size={14}/>{downloadBusy ? t.downloading : t.download}</button><a href={fw.source_url} target="_blank" rel="noreferrer">{lang === 'ru' ? 'Инструкции и источник' : 'Instructions and source'} ↗</a></div></article>{/each}
+        {#each firmware.filter((record) => record.codename === 'mido' && record.installation_method.toLowerCase().includes('recovery')) as fw}<article class="firmware-card"><div class="firmware-head"><div class="rom-mark">{fw.rom_name.startsWith('MIUI') ? 'MI' : fw.rom_name.includes('crDroid') ? 'cD' : 'EV'}</div><div class="rom-info"><div><h3>{fw.rom_name}</h3><span class="badge">{fw.official ? 'OFFICIAL' : 'UNOFFICIAL'}</span></div><p>{fw.codename} · Android {fw.android_version} · {fw.version}</p></div><span class="archive-tag"><span></span>{t.archived}</span></div><p class="firmware-warning">{fw.known_issues.join(' ')}</p><div class="firmware-foot"><span><Check size={15}/>{fw.sha256 ?? t.unknownHash}</span><button class="button secondary" onclick={() => startRecoveryGuide(fw)}>{lang === 'ru' ? 'Начать проверку' : 'Start preflight'}</button><a href={fw.source_url} target="_blank" rel="noreferrer">{lang === 'ru' ? 'Источник' : 'Source'} ↗</a></div></article>{/each}
       {:else if page === 'logs'}
         <div class="page-heading"><div><div class="eyebrow">{lang === 'ru' ? 'СИСТЕМНЫЕ СОБЫТИЯ' : 'SYSTEM EVENTS'}</div><h1>{t.logs}</h1><p>{lang === 'ru' ? 'Вывод реальных вызовов обнаружения устройства.' : 'Output from real device discovery calls.'}</p></div><button class="button secondary" onclick={() => refreshDevices()}><Activity size={16}/>{t.refresh}</button></div><div class="terminal"><div class="terminal-bar"><span></span><span></span><span></span><b>fckmi · backend</b><button onclick={() => logs = []}><X size={14}/></button></div><div class="terminal-body">{#if logs.length}{#each logs as line}<p><span class="prompt">›</span>{line}</p>{/each}{:else}<p class="muted">{t.emptyLogs}</p>{/if}</div></div>
       {:else if page === 'about'}
