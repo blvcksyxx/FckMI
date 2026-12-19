@@ -967,7 +967,7 @@ mod tests {
                     2,
                     "boot".into(),
                     "failed".into(),
-                    Some("mock transport error".into())
+                    Some("fastboot failed: mock transport error".into())
                 )
             ]
         );
