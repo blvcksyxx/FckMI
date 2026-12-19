@@ -53,6 +53,7 @@ pub fn parse_flash_script(
     let mut actions = Vec::new();
     let mut static_variables = HashMap::new();
     let mut product_guard: Option<String> = None;
+    let mut anti_rollback_failure_block = false;
 
     for (index, original) in script.lines().enumerate() {
         let line_no = index + 1;
@@ -70,6 +71,45 @@ pub fn parse_flash_script(
             continue;
         }
         let lower = trimmed.to_ascii_lowercase();
+        if anti_rollback_failure_block {
+            if lower == ")" {
+                anti_rollback_failure_block = false;
+                continue;
+            }
+            if lower.starts_with("echo ") || lower == "exit /b 1" {
+                continue;
+            }
+            return Err(ScriptError::UnsupportedCommand(line_no));
+        }
+        if lower.starts_with("set current_anti_ver=") {
+            let Some((name, value)) = parse_static_assignment(trimmed) else {
+                return Err(ScriptError::UnsupportedCommand(line_no));
+            };
+            if name != "current_anti_ver" || value.parse::<u32>().is_err() {
+                return Err(ScriptError::UnsupportedCommand(line_no));
+            }
+            static_variables.insert(name, value);
+            continue;
+        }
+        // Xiaomi batch ROMs often contain this read-only shell probe and
+        // numeric guard. The GUI does not execute it; its own independent
+        // preflight checks live and ROM anti-rollback metadata before writes.
+        if lower.starts_with("for /f")
+            && lower.contains("getvar anti")
+            && lower.contains("set version=")
+        {
+            continue;
+        }
+        if lower.starts_with("if [%version%]")
+            && lower.contains("equ []")
+            && lower.contains("set version=0")
+        {
+            continue;
+        }
+        if lower.starts_with("if %version% gtr %current_anti_ver% (") {
+            anti_rollback_failure_block = true;
+            continue;
+        }
         if lower == "echo off"
             || lower.starts_with("echo ")
             || lower == "pause"
@@ -279,7 +319,7 @@ fn parse_static_assignment(line: &str) -> Option<(String, String)> {
         || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
         || !value
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
     {
         return None;
     }
@@ -441,6 +481,18 @@ fastboot %* reboot
         assert_eq!(actions.len(), 1);
         assert_eq!(actions[0].product_guard.as_deref(), Some("mido"));
         assert_eq!(actions[0].kind, FlashActionKind::Flash);
+    }
+
+    #[test]
+    fn accepts_only_the_known_non_executed_xiaomi_anti_rollback_guard() {
+        let fixture = Fixture::new();
+        let script = "@echo off\nfastboot %* getvar product 2>&1 | findstr /r /x /c:\"product: *mido$\" || exit /B 1\nset CURRENT_ANTI_VER=3\nfor /f \"tokens=2 delims=: \" %%i in ('fastboot %* getvar anti 2^>^&1 ^| findstr /r /c:\"anti:\"') do (set version=%%i)\nif [%version%] EQU [] set version=0\nif %version% GTR %CURRENT_ANTI_VER% (\n@echo Anti rollback check failed\nexit /B 1\n)\nfastboot %* flash boot images/boot.img\n";
+        let actions = parse_flash_script(script, &fixture.0).unwrap();
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].partition, "boot");
+
+        let unexpected = script.replace("exit /B 1\n)", "fastboot %* erase boot\n)");
+        assert!(parse_flash_script(&unexpected, &fixture.0).is_err());
     }
     #[test]
     fn parses_shell_flash_and_fixed_root_expression() {
