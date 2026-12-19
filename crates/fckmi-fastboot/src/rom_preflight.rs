@@ -62,6 +62,13 @@ pub fn check_rom_compatibility(
     let slot_count = layout.slot_count;
     let mut blockers = Vec::new();
 
+    if layout.product.as_deref() != Some(profile.codename.as_str()) {
+        blockers.push("Live Fastboot product does not match the selected device profile".into());
+    }
+    if layout.unlocked == Some(false) {
+        blockers.push("Bootloader is locked according to the live Fastboot layout".into());
+    }
+
     match region_compatible {
         Some(true) => {}
         Some(false) => blockers.push("ROM region does not match the device region".into()),
@@ -120,6 +127,13 @@ pub fn check_rom_compatibility(
                     action.partition
                 ));
             }
+            Some(true) if profile.dynamic_partitions != "yes" => {
+                layout_compatible = false;
+                blockers.push(format!(
+                    "Dynamic-partition support is not confirmed for {}",
+                    action.partition
+                ));
+            }
             Some(false) => {}
             None => {
                 layout_compatible = false;
@@ -129,6 +143,22 @@ pub fn check_rom_compatibility(
                 ));
             }
             _ => {}
+        }
+        if action.partition.ends_with("_a") || action.partition.ends_with("_b") {
+            match fact.and_then(|item| item.has_slot) {
+                Some(true) => {}
+                Some(false) => {
+                    layout_compatible = false;
+                    blockers.push(format!(
+                        "{} is explicitly reported as an unslotted partition",
+                        action.partition
+                    ));
+                }
+                None => {
+                    layout_compatible = false;
+                    blockers.push(format!("Slot status is unknown for {}", action.partition));
+                }
+            }
         }
     }
     if profile.partition_scheme == "unknown" {
@@ -196,6 +226,7 @@ mod tests {
             kind: FlashActionKind::Flash,
             partition: "boot".into(),
             image_path: Path::new("boot.img").into(),
+            argument: None,
             line: 1,
             product_guard: Some("mido".into()),
         }
