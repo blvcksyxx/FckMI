@@ -924,12 +924,14 @@ async fn prepare_edl_xml_flash(
         &entries,
         &root,
         &live_gpt,
-        &serial,
-        &codename,
-        &gpt_partition_names,
-        loader,
-        storage_type,
-        lun,
+        fckmi_edl::RawProgramPlanOptions {
+            device_serial: &serial,
+            codename: &codename,
+            allowed_partitions: &gpt_partition_names,
+            loader_path: loader,
+            storage: storage_type,
+            lun,
+        },
     )?;
     let image_sha256 = plan.actions[0].expected_sha256.clone();
     Ok(FlashReview {

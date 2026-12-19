@@ -12,6 +12,15 @@ pub mod xml;
 
 pub use backup::{BackupManifest, BackupManifestError};
 
+pub struct RawProgramPlanOptions<'a> {
+    pub device_serial: &'a str,
+    pub codename: &'a str,
+    pub allowed_partitions: &'a [String],
+    pub loader_path: &'a Path,
+    pub storage: StorageType,
+    pub lun: u8,
+}
+
 /// Turn validated rawprogram records into a review-only EDL FlashPlan only
 /// when every entry maps exactly to one whole live GPT partition and image.
 /// Partial writes, other LUNs, implicit fill operations, and unreviewed
@@ -20,14 +29,12 @@ pub fn rawprogram_to_flash_plan(
     entries: &[xml::RawProgramEntry],
     image_root: &Path,
     live_gpt: &[EdlPartition],
-    device_serial: &str,
-    codename: &str,
-    allowed_partitions: &[String],
-    loader_path: &Path,
-    storage: StorageType,
-    lun: u8,
+    options: RawProgramPlanOptions<'_>,
 ) -> Result<FlashPlan, String> {
-    if device_serial.trim().is_empty() || entries.is_empty() || !loader_path.is_file() {
+    if options.device_serial.trim().is_empty()
+        || entries.is_empty()
+        || !options.loader_path.is_file()
+    {
         return Err(
             "serial, rawprogram entries, and a compatible authorized loader are required".into(),
         );
@@ -38,7 +45,7 @@ pub fn rawprogram_to_flash_plan(
     if !root.is_dir() {
         return Err("rawprogram image root is not a directory".into());
     }
-    let storage_name = match storage {
+    let storage_name = match options.storage {
         StorageType::Emmc => "emmc",
         StorageType::Ufs => "ufs",
         StorageType::Nvme => "nvme",
@@ -47,7 +54,8 @@ pub fn rawprogram_to_flash_plan(
     let mut seen = std::collections::HashSet::new();
     let mut actions = Vec::with_capacity(entries.len());
     for entry in entries {
-        if !allowed_partitions
+        if !options
+            .allowed_partitions
             .iter()
             .any(|partition| partition.eq_ignore_ascii_case(&entry.label))
         {
@@ -56,7 +64,7 @@ pub fn rawprogram_to_flash_plan(
                 entry.label
             ));
         }
-        if entry.physical_partition != lun {
+        if entry.physical_partition != options.lun {
             return Err(format!(
                 "partition {} targets a different physical LUN",
                 entry.label
@@ -111,9 +119,9 @@ pub fn rawprogram_to_flash_plan(
             fckmi_security::sha256_file(&image).map_err(|error| error.to_string())?;
         actions.push(FlashAction {
             target: FlashTarget::Edl {
-                loader_path: loader_path.to_string_lossy().into_owned(),
+                loader_path: options.loader_path.to_string_lossy().into_owned(),
                 storage: storage_name.into(),
-                lun,
+                lun: options.lun,
                 start_sector: partition.start_sector,
             },
             partition: entry.label.clone(),
@@ -124,8 +132,8 @@ pub fn rawprogram_to_flash_plan(
         });
     }
     let plan = FlashPlan {
-        device_serial: device_serial.into(),
-        expected_codename: codename.into(),
+        device_serial: options.device_serial.into(),
+        expected_codename: options.codename.into(),
         operation: "edl.flash".into(),
         actions,
         erases_user_data: false,
@@ -664,12 +672,14 @@ mod tests {
             &entries,
             &image_root,
             &live_gpt,
-            "mido-edl-serial",
-            "mido",
-            &allowed_partitions,
-            &fixture.loader,
-            StorageType::Emmc,
-            0,
+            RawProgramPlanOptions {
+                device_serial: "mido-edl-serial",
+                codename: "mido",
+                allowed_partitions: &allowed_partitions,
+                loader_path: &fixture.loader,
+                storage: StorageType::Emmc,
+                lun: 0,
+            },
         )
         .unwrap();
         assert_eq!(plan.actions.len(), 2);
@@ -683,12 +693,14 @@ mod tests {
             &entries,
             &image_root,
             &different_layout,
-            "mido-edl-serial",
-            "mido",
-            &allowed_partitions,
-            &fixture.loader,
-            StorageType::Emmc,
-            0,
+            RawProgramPlanOptions {
+                device_serial: "mido-edl-serial",
+                codename: "mido",
+                allowed_partitions: &allowed_partitions,
+                loader_path: &fixture.loader,
+                storage: StorageType::Emmc,
+                lun: 0,
+            },
         )
         .unwrap_err()
         .contains("does not match live GPT"));
@@ -699,12 +711,14 @@ mod tests {
             &[partial_entry],
             &image_root,
             &live_gpt,
-            "mido-edl-serial",
-            "mido",
-            &allowed_partitions,
-            &fixture.loader,
-            StorageType::Emmc,
-            0,
+            RawProgramPlanOptions {
+                device_serial: "mido-edl-serial",
+                codename: "mido",
+                allowed_partitions: &allowed_partitions,
+                loader_path: &fixture.loader,
+                storage: StorageType::Emmc,
+                lun: 0,
+            },
         )
         .unwrap_err()
         .contains("file offset"));
