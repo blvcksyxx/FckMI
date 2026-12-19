@@ -352,7 +352,7 @@ mod tests {
             Some("(bootloader) region: global"),
             &FlashTarget::Fastboot,
             &[action()],
-            &layout(Some(0)),
+            &layout(None),
             &profile,
         );
         assert!(
