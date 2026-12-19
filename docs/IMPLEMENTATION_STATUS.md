@@ -48,10 +48,10 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### GUI, website, and platform integration
 
-- Overview, devices, flash, firmware, partitions, backups, logs, settings and about have working paths. Recovery now gives guarded, source-linked ZIP instructions, but is not yet a fully project-specific installation wizard. Simple mode is not yet a complete guided wizard.
+- Overview, devices, flash, firmware, partitions, backups, recovery, logs, settings and about have working paths. Simple mode now hides GPT/backup/log pages and Expert mode reveals them; the mode is persisted locally. Recovery gives guarded, source-linked ZIP instructions but is not yet a fully project-specific installation wizard.
 - RU/EN coverage is incomplete for several operation details and error messages.
 - Website pages are static source only; deployment at `fckmi.blvcksyxx.xyz` is not configured or published.
-- Arch package releases `0.1.0-9`, `0.1.0-10`, and `0.1.0-11` were natively built as `.pkg.tar.zst`. The `-11` package is the current user-local installation at `~/.local/opt/fckmi/0.1.0-11`; it includes qdl-rs and both required licenses, and its desktop launcher and icon are installed in the user's profile. The app was launched in the active Wayland session. System package registration and udev rule installation require root, which the current `no new privileges` container blocks.
+- Arch package releases `0.1.0-9` through `0.1.0-12` were natively built as `.pkg.tar.zst`. The `-12` package is the current user-local installation at `~/.local/opt/fckmi/0.1.0-12`; it includes qdl-rs and both required licenses, and its desktop launcher and icon are installed in the user's profile. The app was launched in the active Wayland session. System package registration and udev rule installation require root, which the current `no new privileges` container blocks.
 - Windows USB-driver presence/installation guidance needs validation on a Windows host; no driver changes are made automatically.
 
 ### Regression and release
