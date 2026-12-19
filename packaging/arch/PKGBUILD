@@ -1,6 +1,6 @@
 pkgname=fckmi
 pkgver=0.1.0
-pkgrel=14
+pkgrel=15
 pkgdesc='Open-source Xiaomi and Redmi Qualcomm device service utility'
 arch=('x86_64')
 url='https://fckmi.blvcksyxx.xyz'
@@ -15,7 +15,9 @@ build() {
   cargo build --release --locked --manifest-path "${srcdir}/qdlrs/cli/Cargo.toml"
   cd "${srcdir}/FckMI/apps/desktop"
   npm ci
-  npm run tauri build -- --no-bundle
+  npm run build
+  cargo build --release --locked --features custom-protocol \
+    --manifest-path "${srcdir}/FckMI/apps/desktop/src-tauri/Cargo.toml"
 }
 package() {
   cd "${srcdir}/FckMI"
