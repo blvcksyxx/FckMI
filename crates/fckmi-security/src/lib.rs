@@ -27,6 +27,33 @@ pub fn sha256_file(path: &Path) -> io::Result<String> {
     Ok(encoded)
 }
 
+pub fn sha256_reader_limited(reader: &mut impl Read, max_bytes: u64) -> io::Result<(u64, String)> {
+    let mut hasher = Sha256::new();
+    let mut buffer = [0_u8; 64 * 1024];
+    let mut total = 0_u64;
+    loop {
+        let n = reader.read(&mut buffer)?;
+        if n == 0 {
+            break;
+        }
+        total = total
+            .checked_add(n as u64)
+            .filter(|size| *size <= max_bytes)
+            .ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "SHA-256 input exceeds limit")
+            })?;
+        hasher.update(&buffer[..n]);
+    }
+    let digest = hasher.finalize();
+    let mut encoded = String::with_capacity(digest.len() * 2);
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    for byte in digest {
+        encoded.push(HEX[(byte >> 4) as usize] as char);
+        encoded.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    Ok((total, encoded))
+}
+
 pub fn archive_path_is_safe(path: &Path) -> bool {
     let portable = path.as_os_str().to_string_lossy();
     !portable.is_empty()

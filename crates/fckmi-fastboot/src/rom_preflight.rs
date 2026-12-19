@@ -8,6 +8,7 @@ use std::path::Path;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RomPreflight {
+    pub rom_authenticity_verified: bool,
     pub rom_region: Option<String>,
     pub device_region: Option<String>,
     pub region_compatible: Option<bool>,
@@ -35,6 +36,7 @@ pub fn check_rom_compatibility(
     actions: &[ScriptFlashAction],
     layout: &FastbootLayoutFacts,
     profile: &fckmi_devices::DeviceProfile,
+    rom_authenticity_verified: bool,
 ) -> RomPreflight {
     let rom_region = parse_rom_region(rom_root);
     let device_region = device_region_raw.and_then(normalize_region);
@@ -69,6 +71,12 @@ pub fn check_rom_compatibility(
         .any(|partition| partition.has_slot == Some(true));
     let mut blockers = Vec::new();
 
+    if !rom_authenticity_verified {
+        blockers.push(
+            "ROM script and images are not proven to come from a trusted catalog archive".into(),
+        );
+    }
+
     if layout.product.as_deref() != Some(profile.codename.as_str()) {
         blockers.push("Live Fastboot product does not match the selected device profile".into());
     }
@@ -88,14 +96,16 @@ pub fn check_rom_compatibility(
         }
         None => blockers.push("Anti-Rollback compatibility could not be verified".into()),
     }
-    match (profile.avb.as_str(), device_secure) {
-        ("yes", Some(true)) if avb_image_present => blockers.push(
-            "AVB metadata is present, but its rollback indexes and signing key are not authenticated by FckMI".into(),
+    match (profile.avb.as_str(), avb_image_present) {
+        ("no", false) => {}
+        ("no", true) => blockers
+            .push("The profile says AVB is absent but the ROM contains vbmeta images".into()),
+        ("yes", true) => blockers.push(
+            "AVB chain signatures and rollback metadata have not been cryptographically verified"
+                .into(),
         ),
-        ("yes", Some(true)) => blockers.push("Secure device requires AVB metadata validation".into()),
-        ("no", Some(false)) if !avb_image_present => {}
-        ("yes", Some(false)) | ("no", Some(true)) => blockers.push("AVB/secure state conflicts with the device profile".into()),
-        _ => blockers.push("AVB and secure-boot compatibility is unknown".into()),
+        ("yes", false) => blockers.push("The AVB-capable profile requires vbmeta images".into()),
+        _ => blockers.push("AVB support is unknown for this device profile".into()),
     }
     match profile.ab_slots.as_str() {
         "unknown" => {
@@ -189,6 +199,7 @@ pub fn check_rom_compatibility(
         blockers.push("Partition scheme is not established by the profile".into());
     }
     RomPreflight {
+        rom_authenticity_verified,
         rom_region,
         device_region,
         region_compatible,
@@ -330,6 +341,7 @@ mod tests {
             &[action()],
             &layout(None),
             &profile,
+            false,
         );
         assert_eq!(result.region_compatible, Some(true));
         assert!(!result.can_flash());
@@ -354,6 +366,7 @@ mod tests {
             &[action()],
             &layout(None),
             &profile,
+            false,
         );
         assert_eq!(result.region_compatible, Some(false));
         assert!(result
@@ -377,6 +390,7 @@ mod tests {
             &[action()],
             &layout(None),
             &profile,
+            true,
         );
         assert!(
             result.can_flash(),
@@ -402,6 +416,7 @@ mod tests {
             &[action()],
             &live,
             &profile,
+            true,
         );
         assert!(
             result.can_flash(),
@@ -424,6 +439,7 @@ mod tests {
             &[super_action],
             &live,
             &profile,
+            false,
         );
         assert!(result
             .blockers
@@ -452,6 +468,7 @@ mod tests {
             &[action()],
             &layout(Some(3)),
             &profile,
+            false,
         );
         let _ = std::fs::remove_dir_all(root);
         assert_eq!(result.rom_anti_rollback, Some(2));

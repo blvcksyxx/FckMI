@@ -35,6 +35,15 @@ struct FlashReview {
     image_sha256: String,
     rom_preflight: Option<fckmi_fastboot::rom_preflight::RomPreflight>,
     rom_script_path: Option<String>,
+    rom_archive_provenance: Option<RomArchiveProvenance>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct RomArchiveProvenance {
+    archive_path: String,
+    archive_sha256: String,
+    catalog_codename: String,
+    catalog_version: String,
 }
 
 #[derive(Serialize)]
@@ -213,11 +222,16 @@ fn prepare_fastboot_flash(
         image_sha256,
         rom_preflight: None,
         rom_script_path: None,
+        rom_archive_provenance: None,
     })
 }
 
 #[tauri::command]
-fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<FlashReview, String> {
+fn prepare_fastboot_rom_plan(
+    app: tauri::AppHandle,
+    serial: String,
+    script_path: String,
+) -> Result<FlashReview, String> {
     let script = Path::new(&script_path);
     let extension = script
         .extension()
@@ -279,6 +293,8 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
         .inspect_layout(&serial, &partition_names)
         .map_err(|error| error.to_string())?;
     let device_region = fastboot.getvar(&serial, "region").ok();
+    let rom_archive_provenance =
+        verify_rom_archive_provenance(&app, script, root, &parsed, codename)?;
     let rom_preflight = fckmi_fastboot::rom_preflight::check_rom_compatibility(
         root,
         device_region.as_deref(),
@@ -286,6 +302,7 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
         &parsed,
         &live_layout,
         &profile,
+        rom_archive_provenance.is_some(),
     );
     let plan = fckmi_fastboot::build_rom_flash_plan(
         serial,
@@ -313,11 +330,13 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
         image_sha256,
         rom_preflight: Some(rom_preflight),
         rom_script_path: Some(script.to_string_lossy().into_owned()),
+        rom_archive_provenance,
     })
 }
 
 #[tauri::command]
 fn execute_fastboot_flash(
+    app: tauri::AppHandle,
     reviewed_review: FlashReview,
     confirmation_serial: String,
 ) -> Result<FlashExecutionResult, String> {
@@ -359,6 +378,19 @@ fn execute_fastboot_flash(
             ConnectionMode::Fastbootd => FlashTarget::Fastbootd,
             ConnectionMode::Edl9008 => return Err("Fastboot mode is required".into()),
         };
+        let verified_provenance = verify_rom_archive_provenance(
+            &app,
+            script,
+            root,
+            &parsed,
+            &reviewed_plan.expected_codename,
+        )?
+        .ok_or_else(|| {
+            "ROM archive is not authenticated by the signed firmware catalog".to_owned()
+        })?;
+        if reviewed_review.rom_archive_provenance.as_ref() != Some(&verified_provenance) {
+            return Err("ROM archive provenance changed after review; prepare a new plan".into());
+        }
         let names = parsed
             .iter()
             .filter(|action| {
@@ -380,6 +412,7 @@ fn execute_fastboot_flash(
             &parsed,
             &live_layout,
             &profile,
+            true,
         );
         if !preflight.can_flash() {
             return Err(format!(
@@ -607,12 +640,29 @@ async fn import_firmware(app: tauri::AppHandle, source: String) -> Result<Import
         .map_err(|error| error.to_string())?
         .as_nanos();
     let destination = destination_root.join(unique.to_string());
+    let origin_source = source.clone();
+    let origin_source_sha256 = source_sha256.clone();
     let report = tauri::async_runtime::spawn_blocking(move || {
         fckmi_firmware::import::import_local(&source, &destination, 100_000, 4 * 1024 * 1024 * 1024)
     })
     .await
     .map_err(|error| error.to_string())?
     .map_err(|error| error.to_string())?;
+    if matches!(
+        &report.kind,
+        fckmi_firmware::import::LocalFirmwareKind::FastbootArchive
+            | fckmi_firmware::import::LocalFirmwareKind::EdlArchive
+            | fckmi_firmware::import::LocalFirmwareKind::RecoveryZip
+    ) {
+        if let Err(error) = fckmi_firmware::import::write_archive_origin(
+            &report.destination,
+            &origin_source,
+            &origin_source_sha256,
+        ) {
+            let _ = std::fs::remove_dir_all(&report.destination);
+            return Err(error.to_string());
+        }
+    }
     let kind = match report.kind {
         fckmi_firmware::import::LocalFirmwareKind::FastbootArchive => "Fastboot archive",
         fckmi_firmware::import::LocalFirmwareKind::EdlArchive => "EDL archive",
@@ -800,6 +850,7 @@ async fn prepare_edl_flash(
         image_sha256,
         rom_preflight: None,
         rom_script_path: None,
+        rom_archive_provenance: None,
     })
 }
 
@@ -1091,6 +1142,7 @@ async fn prepare_edl_xml_flash(
         image_sha256,
         rom_preflight: None,
         rom_script_path: None,
+        rom_archive_provenance: None,
     })
 }
 
@@ -1483,6 +1535,139 @@ fn firmware_catalog(app: tauri::AppHandle) -> Vec<fckmi_firmware::FirmwareRecord
         .unwrap_or_else(fckmi_firmware::bundled_catalog)
 }
 
+fn verify_rom_archive_provenance(
+    app: &tauri::AppHandle,
+    script: &Path,
+    package_root: &Path,
+    actions: &[fckmi_fastboot::rom_script::ScriptFlashAction],
+    codename: &str,
+) -> Result<Option<RomArchiveProvenance>, String> {
+    let imports_path = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?
+        .join("imports");
+    let imports_root = match imports_path.canonicalize() {
+        Ok(path) => path,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error.to_string()),
+    };
+    let package_root = package_root
+        .canonicalize()
+        .map_err(|error| error.to_string())?;
+    if !package_root.starts_with(&imports_root) {
+        return Ok(None);
+    }
+    let script = script.canonicalize().map_err(|error| error.to_string())?;
+    if !script.starts_with(&package_root) {
+        return Err("ROM script resolves outside its managed import directory".into());
+    }
+    let mut origin_root = Some(package_root.as_path());
+    let mut origin = None;
+    while let Some(candidate) = origin_root {
+        if candidate == imports_root.as_path() {
+            break;
+        }
+        if let Some(found) = fckmi_firmware::import::read_archive_origin(candidate)
+            .map_err(|error| error.to_string())?
+        {
+            origin = Some((candidate.to_path_buf(), found));
+            break;
+        }
+        origin_root = candidate.parent();
+    }
+    let Some((origin_root, origin)) = origin else {
+        return Ok(None);
+    };
+    let archive = Path::new(&origin.source_path)
+        .canonicalize()
+        .map_err(|_| "Original ROM archive is no longer available".to_owned())?;
+    let metadata = std::fs::metadata(&archive).map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() > 4 * 1024 * 1024 * 1024 {
+        return Err(
+            "Original ROM archive is not a regular file under the import size limit".into(),
+        );
+    }
+    let archive_sha256 =
+        fckmi_security::sha256_file(&archive).map_err(|error| error.to_string())?;
+    if !archive_sha256.eq_ignore_ascii_case(&origin.source_sha256) {
+        return Err("Original ROM archive changed after import".into());
+    }
+    let record = firmware_catalog(app.clone()).into_iter().find(|record| {
+        record.codename == codename
+            && record
+                .installation_method
+                .to_ascii_lowercase()
+                .contains("fastboot")
+            && record
+                .trusted_sha256()
+                .is_some_and(|digest| digest.eq_ignore_ascii_case(&archive_sha256))
+    });
+    let Some(record) = record else {
+        return Ok(None);
+    };
+    let mut expected: Vec<(PathBuf, u64, String)> = Vec::with_capacity(actions.len() + 1);
+    let script_relative = script
+        .strip_prefix(&origin_root)
+        .map_err(|_| "ROM script is outside its archive extraction root".to_owned())?;
+    expected.push((
+        script_relative.to_path_buf(),
+        std::fs::metadata(&script)
+            .map_err(|error| error.to_string())?
+            .len(),
+        fckmi_security::sha256_file(&script).map_err(|error| error.to_string())?,
+    ));
+    for action in actions.iter().filter(|action| {
+        matches!(action.kind, FlashActionKind::Flash) && !action.image_path.as_os_str().is_empty()
+    }) {
+        let image = action
+            .image_path
+            .canonicalize()
+            .map_err(|error| format!("ROM image is unavailable: {error}"))?;
+        if !image.starts_with(&origin_root) {
+            return Err(format!(
+                "ROM image {} escapes its import root",
+                action.partition
+            ));
+        }
+        let metadata = std::fs::metadata(&image).map_err(|error| error.to_string())?;
+        if !metadata.is_file() || metadata.len() == 0 {
+            return Err(format!(
+                "ROM image {} is not a regular non-empty file",
+                action.partition
+            ));
+        }
+        let entry = (
+            image
+                .strip_prefix(&origin_root)
+                .map_err(|_| "ROM image is outside its archive extraction root".to_owned())?
+                .to_path_buf(),
+            metadata.len(),
+            fckmi_security::sha256_file(&image).map_err(|error| error.to_string())?,
+        );
+        if let Some(existing) = expected.iter().find(|item| item.0 == entry.0) {
+            if existing != &entry {
+                return Err("One ROM archive member resolves to conflicting image bytes".into());
+            }
+        } else {
+            expected.push(entry);
+        }
+    }
+    let archive_matches = fckmi_firmware::import::archive_entries_match(&archive, &expected)
+        .map_err(|error| error.to_string())?;
+    if !archive_matches {
+        return Err(
+            "An extracted ROM script or image differs from the authenticated archive".into(),
+        );
+    }
+    Ok(Some(RomArchiveProvenance {
+        archive_path: archive.to_string_lossy().into_owned(),
+        archive_sha256,
+        catalog_codename: record.codename,
+        catalog_version: record.version,
+    }))
+}
+
 #[tauri::command]
 async fn update_firmware_catalog(app: tauri::AppHandle) -> Result<u64, String> {
     let path = app
@@ -1511,6 +1696,10 @@ async fn download_firmware(
         .into_iter()
         .find(|item| item.codename == codename && item.version == version)
         .ok_or_else(|| "Firmware record is not in the bundled catalog".to_owned())?;
+    let trusted_sha256 = record
+        .trusted_sha256()
+        .ok_or_else(|| "This catalog item has no trusted SHA-256; download is disabled".to_owned())?
+        .to_owned();
     let download_key = firmware_download_key(&codename, &version);
     let cancelled = Arc::new(AtomicBool::new(false));
     if Path::new(&record.file_name)
@@ -1542,7 +1731,7 @@ async fn download_firmware(
     let result = fckmi_firmware::download::download_resumable_with_progress_and_cancel(
         &record.download_url,
         &destination,
-        record.sha256.as_deref(),
+        Some(&trusted_sha256),
         record.file_size_bytes,
         4 * 1024 * 1024 * 1024,
         move |downloaded_bytes, total_bytes| {
