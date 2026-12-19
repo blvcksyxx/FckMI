@@ -620,7 +620,7 @@ fn parse_index(raw: &str) -> Option<u32> {
 mod tests {
     use super::{
         build_rom_flash_plan, parse_getvar, parse_index, parse_is_userspace, parse_unlocked,
-        rom_script::ScriptFlashAction, Fastboot, FastbootError,
+        rom_script::ScriptFlashAction, ExecutionPolicy, Fastboot, FastbootError,
     };
     use fckmi_core::{
         ConnectionMode, Device, FlashAction, FlashActionKind, FlashPlan, FlashTarget,
