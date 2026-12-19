@@ -153,7 +153,12 @@ pub fn parse_flash_script(
         if !fckmi_security::archive_path_is_safe(relative) {
             return Err(ScriptError::UnsafePath(line_no));
         }
-        let image_path = root.join(relative);
+        // Join each already-validated portable segment separately. This avoids
+        // mixed slash handling differences between Unix and Windows paths.
+        let image_path = portable_path
+            .split('/')
+            .filter(|segment| !segment.is_empty())
+            .fold(root.clone(), |path, segment| path.join(segment));
         let resolved = image_path
             .canonicalize()
             .map_err(|_| ScriptError::MissingImage(line_no))?;
