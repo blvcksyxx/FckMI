@@ -8,6 +8,10 @@ on:
     paths:
       - "catalog/devices/**"
       - "scripts/check_device_catalog.py"
+      - "scripts/sync_device_identities.py"
+      - "scripts/sync_lineage_catalog.py"
+      - "scripts/test_device_catalog.py"
+      - "scripts/test_lineage_catalog.py"
       - ".github/workflows/device-catalog.yml"
 
 permissions:
@@ -22,7 +26,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate schema fields, source links, operation policy and mirrors
-        run: python scripts/check_device_catalog.py
+        run: |
+          python scripts/check_device_catalog.py
+          python -m unittest scripts.test_device_catalog scripts.test_lineage_catalog
       - name: Check cited source availability
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python scripts/check_device_catalog.py --check-urls

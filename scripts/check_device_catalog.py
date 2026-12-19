@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -74,6 +75,18 @@ def validate_catalog():
             url = source.get(field, "")
             if not url.startswith("https://"):
                 errors.append(f"{code}: {field} must use HTTPS")
+        firmware_catalog = row.get("firmware_catalog", {})
+        for category in ("official_roms", "custom_roms"):
+            for rom in firmware_catalog.get(category, []):
+                if not rom.get("name") or not rom.get("url", "").startswith("https://"):
+                    errors.append(f"{code}: incomplete or non-HTTPS {category} record")
+                checksum = rom.get("checksum")
+                if checksum and not re.fullmatch(r"[a-fA-F0-9]{64}", checksum):
+                    errors.append(f"{code}: invalid ROM SHA-256")
+                if rom.get("source_kind") == "official LineageOS OTA API":
+                    expected_source = f"https://download.lineageos.org/api/v2/devices/{code}/builds"
+                    if rom.get("source_url") != expected_source or not checksum:
+                        errors.append(f"{code}: official LineageOS entry lacks exact-codename source and SHA-256")
     for copy in COPIES:
         if json.loads(copy.read_text()) != data:
             errors.append(f"catalog copy differs from source: {copy.relative_to(ROOT)}")
@@ -82,9 +95,19 @@ def validate_catalog():
 
 def verify_urls(data):
     urls = sorted({
-        row["source"][field]
+        url
         for row in data["devices"]
-        for field in ("model_identity", "soc_and_storage")
+        for url in [
+            row["source"]["model_identity"],
+            row["source"]["soc_and_storage"],
+            *[
+                item.get(key, "")
+                for category in ("official_roms", "custom_roms")
+                for item in row.get("firmware_catalog", {}).get(category, [])
+                for key in ("url", "source_url")
+            ],
+        ]
+        if url.startswith("https://")
     })
     failures = []
     for url in urls:

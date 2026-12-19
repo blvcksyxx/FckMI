@@ -49,6 +49,8 @@ pub struct FirmwareCatalog {
 pub struct FirmwareSource {
     pub name: String,
     pub url: String,
+    #[serde(default)]
+    pub source_url: Option<String>,
     pub source_kind: String,
     #[serde(default)]
     pub version: Option<String>,

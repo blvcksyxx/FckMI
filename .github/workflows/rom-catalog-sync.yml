@@ -1,0 +1,35 @@
+name: Refresh official ROM references
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 7 * * 4"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-lineage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh exact-codename official builds
+        run: python scripts/sync_lineage_catalog.py
+      - name: Validate catalog and source policy
+        run: |
+          python scripts/check_device_catalog.py
+          python -m unittest scripts.test_device_catalog scripts.test_lineage_catalog
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/official-rom-catalog
+          delete-branch: true
+          title: "Refresh official LineageOS ROM references"
+          commit-message: "Refresh official LineageOS ROM references"
+          body: |
+            Automated metadata refresh from the official LineageOS device builds API.
+
+            Each entry is matched by exact device codename and includes the source API's direct signed ZIP URL and SHA-256. Review the source response and diff. The job does not download or install firmware, claim regional compatibility, or enable device writes.

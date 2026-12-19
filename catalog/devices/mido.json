@@ -12,7 +12,8 @@
   "regions": [
     "Global",
     "China",
-    "India"
+    "India",
+    "China Mobile"
   ],
   "soc": "MSM8953 / Snapdragon 625",
   "storage": "eMMC",
@@ -29,11 +30,45 @@
     "EDL USB enumeration"
   ],
   "firmware_catalog": {
-    "official_roms": [],
-    "custom_roms": [],
+    "official_roms": [
+      {
+        "name": "MIUI 11 Global Stable (Fastboot)",
+        "url": "https://cdnorg.d.miui.com/V11.0.2.0.NCFMIXM/mido_global_images_V11.0.2.0.NCFMIXM_20191107.0000.00_7.0_global_91ed4d2a3f.tgz",
+        "source_url": "https://xmfirmwareupdater.com/miui/mido/stable/V11.0.2.0.NCFMIXM/",
+        "source_kind": "official Xiaomi ROM; SHA-256 not published",
+        "version": "V11.0.2.0.NCFMIXM",
+        "checksum": null
+      },
+      {
+        "name": "MIUI 11 Global Stable (Recovery)",
+        "url": "https://cdnorg.d.miui.com/V11.0.2.0.NCFMIXM/miui_HMNote4XGlobal_V11.0.2.0.NCFMIXM_83170d3e3a_7.0.zip",
+        "source_url": "https://xmfirmwareupdater.com/miui/mido/stable/V11.0.2.0.NCFMIXM/",
+        "source_kind": "official Xiaomi ROM; SHA-256 not published",
+        "version": "V11.0.2.0.NCFMIXM",
+        "checksum": null
+      }
+    ],
+    "custom_roms": [
+      {
+        "name": "crDroid Android",
+        "url": "https://sourceforge.net/projects/crdroid/files/mido/7.x/crDroidAndroid-11.0-20220220-mido-v7.15.zip/download",
+        "source_url": "https://sourceforge.net/projects/crdroid/files/mido/7.x/",
+        "source_kind": "crDroid project listing",
+        "version": "7.15",
+        "checksum": null
+      },
+      {
+        "name": "Evolution X",
+        "url": "https://cdn.evolution-x.org/mido/16_vanilla/EvolutionX-16.0-20261119-mido-11.12-Vanilla-Official.zip/download",
+        "source_url": "https://evolution-x.org/device/mido",
+        "source_kind": "Nalinish Ranjan",
+        "version": "11.12",
+        "checksum": "c35f0226ccd553c66f0112c77952f372e632453465498ded821bdeb077201bb6"
+      }
+    ],
     "edl_programmers": []
   },
-  "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+  "rom_metadata_status": "MIUI 11, crDroid 7.15, and Evolution X 11.12 references are curated; verify region and upstream installation notes",
   "source": {
     "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
     "soc_and_storage": "https://www.mi.com/in/note4/specs/",
@@ -41,8 +76,6 @@
     "launch_year": 2016,
     "source_kind": "official Xiaomi specification, published device schematic, model index, and owner read-only hardware observations"
   },
-  "identity_rule": "Match only the Fastboot product codename; USB ID and SoC are insufficient.",
-  "hardware_validation_note": "Physical read-only Fastboot identity/unlock query and EDL USB enumeration were observed. GPT and partition writes were not tested.",
   "allowed_operations": [
     "fastboot.discover",
     "fastboot.read_identity",
