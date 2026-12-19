@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-19",
-  "scope": "Curated Redmi Snapdragon profile registry (87 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
+  "scope": "Curated Redmi Snapdragon profile registry (88 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
   "support_levels": {
     "experimental": "Profile metadata exists; device behavior is unverified. No write support implied.",
     "software_verified": "Profile/schema and software behavior were checked in tests; no physical device claim.",
@@ -4618,6 +4618,58 @@
         "chipset_note": "Xiaomi lists Snapdragon 732G for the Indian Redmi Note 10 Pro Max; the India Pro and Pro Max SKUs share the sweetin firmware family. Storage type remains unknown.",
         "launch_year": 2021,
         "source_kind": "MobileModels SKU index and Xiaomi India product specification"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "brussels",
+      "marketing_names": [
+        "REDMI Note 17 Pro Max 5G"
+      ],
+      "model_numbers": [
+        "2609FRA74G",
+        "2609FRA74I",
+        "2609FRA56I",
+        "2609FRA74T",
+        "2609FPC74I"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "Saudi Arabia"
+      ],
+      "soc": "Snapdragon 6 Gen 5 (regional chipset review pending)",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source has been curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/uk/product/redmi-note-17-pro-max-5g/specs/",
+        "chipset_note": "Xiaomi UK specifications confirm Snapdragon 6 Gen 5 and UFS storage for the listed global device; India and Saudi model identifiers are from the identity index and their chipset/storage equivalence still needs region-specific primary spec review. Storage type UFS is common across listed SKU configurations, while capacity-specific generations vary.",
+        "launch_year": 2026,
+        "source_kind": "MobileModels exact regional SKU index and Xiaomi UK primary specification"
       },
       "allowed_operations": [
         "fastboot.discover",
