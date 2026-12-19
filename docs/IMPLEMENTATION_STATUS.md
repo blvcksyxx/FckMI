@@ -52,6 +52,7 @@ This is the current implementation and remaining-work register. Passing CI valid
 
 ### GUI, website, and platform integration
 
+- Firmware catalog now requires a selected or uniquely detected device codename and filters records by exact equality; there is no fuzzy fallback to a different model. It reports when no verified sources exist. This still does not resolve region-specific firmware compatibility automatically.
 - Overview, devices, flash, firmware, partitions, backups, recovery, logs, settings and about have working paths. Simple mode now hides GPT/backup/log pages and Expert mode reveals them; the mode is persisted locally. Recovery gives guarded, source-linked ZIP instructions but is not yet a fully project-specific installation wizard.
 - RU/EN coverage is incomplete for several operation details and error messages.
 - Website pages are static source only; deployment at `fckmi.blvcksyxx.xyz` is not configured or published.

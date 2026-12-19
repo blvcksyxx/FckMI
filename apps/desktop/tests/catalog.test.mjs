@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterFirmwareRecords } from '../src/lib/catalog.js';
+import { filterFirmwareForDevice, filterFirmwareRecords } from '../src/lib/catalog.js';
 
 const records = [
   { codename: 'mido', rom_name: 'MIUI 11 Global Stable', version: 'V11.0.2.0.NCFMIXM' },
@@ -21,4 +21,11 @@ test('search matches codename, ROM name, and version without case sensitivity', 
 
 test('no-match search returns an empty list', () => {
   assert.deepEqual(filterFirmwareRecords(records, 'hyperos'), []);
+});
+
+test('device matching requires an exact codename and never falls back to another ROM', () => {
+  assert.deepEqual(filterFirmwareForDevice(records, 'mido'), records.slice(0, 2));
+  assert.deepEqual(filterFirmwareForDevice(records, 'nikel'), [records[2]]);
+  assert.deepEqual(filterFirmwareForDevice(records, 'unknown'), []);
+  assert.deepEqual(filterFirmwareForDevice(records, ''), []);
 });
