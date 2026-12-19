@@ -5,6 +5,7 @@ use thiserror::Error;
 #[serde(rename_all = "snake_case")]
 pub enum ConnectionMode {
     Fastboot,
+    Fastbootd,
     Edl9008,
 }
 
@@ -23,6 +24,7 @@ pub struct Device {
 #[serde(tag = "transport", rename_all = "snake_case")]
 pub enum FlashTarget {
     Fastboot,
+    Fastbootd,
     Edl {
         loader_path: String,
         storage: String,
@@ -45,6 +47,7 @@ pub struct FlashAction {
 pub struct FlashPlan {
     pub device_serial: String,
     pub expected_codename: String,
+    pub operation: String,
     pub actions: Vec<FlashAction>,
     pub erases_user_data: bool,
     pub dry_run: bool,
@@ -72,10 +75,14 @@ pub enum PlanError {
     MissingImagePath(String),
     #[error("Flash plan mixes Fastboot and EDL actions")]
     MixedTransports,
+    #[error("Flash plan mixes bootloader Fastboot and Fastbootd actions")]
+    MixedFastbootModes,
     #[error("EDL action for partition {0} is missing its programmer or storage type")]
     InvalidEdlTarget(String),
-    #[error("EDL execution requires explicit owner confirmation of the mido identity")]
+    #[error("EDL execution requires explicit owner confirmation of the planned device identity")]
     EdlIdentityNotConfirmed,
+    #[error("The device profile does not allow this write operation")]
+    OperationNotAllowed,
     #[error("Dry-run plans cannot be executed")]
     DryRunExecution,
     #[error("Connected device serial does not match the reviewed plan")]
@@ -90,13 +97,33 @@ impl FlashPlan {
         if self.expected_codename.trim().is_empty() {
             return Err(PlanError::MissingCodename);
         }
+        if !matches!(
+            self.operation.as_str(),
+            "fastboot.flash"
+                | "fastboot.flash_rom"
+                | "fastboot.fastbootd_flash"
+                | "edl.flash"
+                | "edl.restore"
+        ) {
+            return Err(PlanError::OperationNotAllowed);
+        }
         if self.actions.is_empty() {
             return Err(PlanError::Empty);
         }
-        let has_fastboot = self
+        let has_fastboot = self.actions.iter().any(|action| {
+            matches!(
+                action.target,
+                FlashTarget::Fastboot | FlashTarget::Fastbootd
+            )
+        });
+        let has_bootloader_fastboot = self
             .actions
             .iter()
             .any(|action| matches!(action.target, FlashTarget::Fastboot));
+        let has_fastbootd = self
+            .actions
+            .iter()
+            .any(|action| matches!(action.target, FlashTarget::Fastbootd));
         let has_edl = self
             .actions
             .iter()
@@ -104,7 +131,25 @@ impl FlashPlan {
         if has_fastboot && has_edl {
             return Err(PlanError::MixedTransports);
         }
+        if has_bootloader_fastboot && has_fastbootd {
+            return Err(PlanError::MixedFastbootModes);
+        }
         for action in &self.actions {
+            let target_matches_operation = match &action.target {
+                FlashTarget::Fastboot => {
+                    matches!(
+                        self.operation.as_str(),
+                        "fastboot.flash" | "fastboot.flash_rom"
+                    )
+                }
+                FlashTarget::Fastbootd => self.operation == "fastboot.fastbootd_flash",
+                FlashTarget::Edl { .. } => {
+                    matches!(self.operation.as_str(), "edl.flash" | "edl.restore")
+                }
+            };
+            if !target_matches_operation {
+                return Err(PlanError::OperationNotAllowed);
+            }
             if let FlashTarget::Edl {
                 loader_path,
                 storage,
@@ -151,8 +196,22 @@ impl FlashPlan {
         Ok(())
     }
 
-    pub fn confirm_and_validate(&self, device: &Device) -> Result<(), String> {
+    pub fn confirm_and_validate(
+        &self,
+        device: &Device,
+        allowed_operations: &[String],
+    ) -> Result<(), String> {
         self.validate().map_err(|e| e.to_string())?;
+        if !allowed_operations
+            .iter()
+            .any(|operation| operation == &self.operation)
+            || !matches!(
+                self.operation.as_str(),
+                "fastboot.flash" | "fastboot.flash_rom"
+            )
+        {
+            return Err(PlanError::OperationNotAllowed.to_string());
+        }
         if self
             .actions
             .iter()
@@ -178,10 +237,43 @@ impl FlashPlan {
         Ok(())
     }
 
+    pub fn confirm_fastbootd_and_validate(
+        &self,
+        device: &Device,
+        allowed_operations: &[String],
+    ) -> Result<(), String> {
+        self.validate().map_err(|error| error.to_string())?;
+        if self.operation != "fastboot.fastbootd_flash"
+            || !allowed_operations
+                .iter()
+                .any(|operation| operation == &self.operation)
+            || self
+                .actions
+                .iter()
+                .any(|action| !matches!(action.target, FlashTarget::Fastbootd))
+        {
+            return Err(PlanError::OperationNotAllowed.to_string());
+        }
+        if self.dry_run || device.mode != ConnectionMode::Fastbootd {
+            return Err("This plan requires an active Fastbootd session".into());
+        }
+        if device.serial != self.device_serial {
+            return Err("Connected device serial does not match the reviewed plan".into());
+        }
+        if device.codename.as_deref() != Some(self.expected_codename.as_str()) {
+            return Err("Device codename does not match the reviewed plan".into());
+        }
+        if device.bootloader_unlocked != Some(true) {
+            return Err("Bootloader must be confirmed unlocked before flashing".into());
+        }
+        Ok(())
+    }
+
     pub fn confirm_edl_and_validate(
         &self,
         connected_serial: &str,
-        owner_confirmed_mido: bool,
+        confirmed_codename: &str,
+        allowed_operations: &[String],
     ) -> Result<(), PlanError> {
         self.validate()?;
         if self.dry_run {
@@ -190,8 +282,15 @@ impl FlashPlan {
         if connected_serial != self.device_serial {
             return Err(PlanError::SerialMismatch);
         }
-        if self.expected_codename != "mido" || !owner_confirmed_mido {
+        if self.expected_codename != confirmed_codename {
             return Err(PlanError::EdlIdentityNotConfirmed);
+        }
+        if !allowed_operations
+            .iter()
+            .any(|operation| operation == &self.operation)
+            || !matches!(self.operation.as_str(), "edl.flash" | "edl.restore")
+        {
+            return Err(PlanError::OperationNotAllowed);
         }
         if self
             .actions
@@ -212,6 +311,7 @@ mod tests {
         FlashPlan {
             device_serial: "abc".into(),
             expected_codename: "mido".into(),
+            operation: "fastboot.flash".into(),
             actions: vec![FlashAction {
                 target: FlashTarget::Fastboot,
                 partition: "boot".into(),
@@ -233,6 +333,7 @@ mod tests {
             lun: 0,
             start_sector: 4096,
         };
+        plan.operation = "edl.flash".into();
         plan
     }
 
@@ -288,17 +389,19 @@ mod tests {
     fn edl_execution_uses_shared_plan_and_requires_model_confirmation() {
         let mut plan = edl_plan();
         assert_eq!(
-            plan.confirm_edl_and_validate("abc", true),
+            plan.confirm_edl_and_validate("abc", "mido", &["edl.flash".into()]),
             Err(PlanError::DryRunExecution)
         );
         plan.dry_run = false;
         assert_eq!(
-            plan.confirm_edl_and_validate("abc", false),
+            plan.confirm_edl_and_validate("abc", "other", &["edl.flash".into()]),
             Err(PlanError::EdlIdentityNotConfirmed)
         );
-        assert!(plan.confirm_edl_and_validate("abc", true).is_ok());
+        assert!(plan
+            .confirm_edl_and_validate("abc", "mido", &["edl.flash".into()])
+            .is_ok());
         assert_eq!(
-            plan.confirm_edl_and_validate("other", true),
+            plan.confirm_edl_and_validate("other", "mido", &["edl.flash".into()]),
             Err(PlanError::SerialMismatch)
         );
     }

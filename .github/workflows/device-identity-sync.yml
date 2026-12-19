@@ -1,0 +1,35 @@
+name: Refresh device identity metadata
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 8 * * 3"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh additive model identifiers
+        run: python scripts/sync_device_identities.py
+      - name: Validate proposed catalog update
+        run: |
+          python scripts/check_device_catalog.py
+          python -m unittest scripts.test_device_catalog
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/device-identities
+          delete-branch: true
+          title: "Refresh sourced Redmi model identifiers"
+          commit-message: "Refresh sourced Redmi model identifiers"
+          body: |
+            Automated additive identity update from the upstream MobileModels Xiaomi index.
+
+            The updater only appends exact model identifiers for codename-matched profiles. Review the diff and the upstream source before merging. It does not add device profiles, infer chipsets, add firmware, or grant operations.

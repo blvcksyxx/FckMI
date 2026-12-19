@@ -1,4 +1,4 @@
-use fckmi_core::{ConnectionMode, Device, FlashPlan};
+use fckmi_core::{ConnectionMode, Device, FlashPlan, FlashTarget};
 use std::{path::PathBuf, process::Command};
 use thiserror::Error;
 
@@ -9,7 +9,11 @@ pub mod rom_script;
 /// callers must not substitute profile defaults when it fails.
 pub fn build_rom_flash_plan(
     serial: String,
+    codename: String,
+    operation: String,
+    target: FlashTarget,
     actions: &[rom_script::ScriptFlashAction],
+    allowed_partitions: &[String],
     mut partition_size: impl FnMut(&str) -> Result<u64, String>,
 ) -> Result<FlashPlan, String> {
     if serial.trim().is_empty() {
@@ -20,12 +24,12 @@ pub fn build_rom_flash_plan(
     }
     let mut flash_actions = Vec::with_capacity(actions.len());
     for action in actions {
-        if !matches!(
-            action.partition.as_str(),
-            "boot" | "recovery" | "system" | "vendor"
-        ) {
+        if !allowed_partitions
+            .iter()
+            .any(|partition| partition.eq_ignore_ascii_case(&action.partition))
+        {
             return Err(format!(
-                "Partition {} on script line {} is outside the reviewed mido Fastboot policy",
+                "Partition {} on script line {} is not allowed by the device profile",
                 action.partition, action.line
             ));
         }
@@ -39,7 +43,7 @@ pub fn build_rom_flash_plan(
         let digest = fckmi_security::sha256_file(&action.image_path)
             .map_err(|error| format!("{}: {error}", action.image_path.display()))?;
         flash_actions.push(fckmi_core::FlashAction {
-            target: fckmi_core::FlashTarget::Fastboot,
+            target: target.clone(),
             partition: action.partition.clone(),
             image_path: action.image_path.to_string_lossy().into_owned(),
             image_size: metadata.len(),
@@ -49,7 +53,8 @@ pub fn build_rom_flash_plan(
     }
     let plan = FlashPlan {
         device_serial: serial,
-        expected_codename: "mido".into(),
+        expected_codename: codename,
+        operation,
         actions: flash_actions,
         erases_user_data: false,
         dry_run: true,
@@ -160,6 +165,11 @@ impl Fastboot {
         Ok(parse_unlocked(&output))
     }
 
+    pub fn is_fastbootd(&self, serial: &str) -> Result<bool, FastbootError> {
+        let output = self.getvar(serial, "is-userspace")?;
+        Ok(parse_is_userspace(&output).unwrap_or(false))
+    }
+
     pub fn partition_size(&self, serial: &str, partition: &str) -> Result<u64, FastbootError> {
         if partition.is_empty()
             || !partition
@@ -217,6 +227,27 @@ impl Fastboot {
         plan: &FlashPlan,
         device: &Device,
         user_confirmed: bool,
+        flash: impl FnMut(&str, &str, &std::path::Path) -> Result<String, FastbootError>,
+    ) -> Result<Vec<String>, FastbootError> {
+        let profile = fckmi_devices::profile(&plan.expected_codename)
+            .ok_or_else(|| FastbootError::Failed("device profile is not available".into()))?;
+        self.execute_confirmed_with_policy(
+            plan,
+            device,
+            user_confirmed,
+            &profile.allowed_operations,
+            &profile.allowed_partitions,
+            flash,
+        )
+    }
+
+    fn execute_confirmed_with_policy(
+        &self,
+        plan: &FlashPlan,
+        device: &Device,
+        user_confirmed: bool,
+        allowed_operations: &[String],
+        allowed_partitions: &[String],
         mut flash: impl FnMut(&str, &str, &std::path::Path) -> Result<String, FastbootError>,
     ) -> Result<Vec<String>, FastbootError> {
         if !user_confirmed {
@@ -224,8 +255,30 @@ impl Fastboot {
                 "explicit owner confirmation is required".into(),
             ));
         }
-        plan.confirm_and_validate(device)
-            .map_err(FastbootError::Failed)?;
+        if !allowed_operations
+            .iter()
+            .any(|operation| operation == &plan.operation)
+            || (plan.operation == "fastboot.fastbootd_flash"
+                && fckmi_devices::profile(&plan.expected_codename)
+                    .is_none_or(|profile| profile.fastbootd != "yes"))
+            || plan.actions.iter().any(|action| {
+                !allowed_partitions
+                    .iter()
+                    .any(|partition| partition.eq_ignore_ascii_case(&action.partition))
+            })
+        {
+            return Err(FastbootError::Failed(
+                "write is not allowed by the device profile".into(),
+            ));
+        }
+        match plan.operation.as_str() {
+            "fastboot.fastbootd_flash" => plan
+                .confirm_fastbootd_and_validate(device, allowed_operations)
+                .map_err(FastbootError::Failed)?,
+            _ => plan
+                .confirm_and_validate(device, allowed_operations)
+                .map_err(FastbootError::Failed)?,
+        }
         // Validate every image before the first device write, so a corrupt
         // later file cannot leave a multi-partition plan partially applied.
         for action in &plan.actions {
@@ -276,11 +329,30 @@ fn parse_unlocked(output: &str) -> Option<bool> {
     })
 }
 
+fn parse_is_userspace(output: &str) -> Option<bool> {
+    output.lines().find_map(|line| {
+        let line = line
+            .trim()
+            .strip_prefix("(bootloader)")
+            .unwrap_or(line)
+            .trim();
+        let (key, value) = line.split_once(':')?;
+        if !key.trim().eq_ignore_ascii_case("is-userspace") {
+            return None;
+        }
+        match value.trim().to_ascii_lowercase().as_str() {
+            "yes" | "true" | "1" => Some(true),
+            "no" | "false" | "0" => Some(false),
+            _ => None,
+        }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
-        build_rom_flash_plan, parse_unlocked, rom_script::ScriptFlashAction, Fastboot,
-        FastbootError,
+        build_rom_flash_plan, parse_is_userspace, parse_unlocked, rom_script::ScriptFlashAction,
+        Fastboot, FastbootError,
     };
     use fckmi_core::{ConnectionMode, Device, FlashAction, FlashPlan, FlashTarget};
     use std::{path::PathBuf, time::SystemTime};
@@ -331,6 +403,19 @@ mod tests {
     }
 
     #[test]
+    fn identifies_fastbootd_only_from_explicit_userspace_value() {
+        assert_eq!(
+            parse_is_userspace("(bootloader) is-userspace: yes"),
+            Some(true)
+        );
+        assert_eq!(
+            parse_is_userspace("(bootloader) is-userspace: no"),
+            Some(false)
+        );
+        assert_eq!(parse_is_userspace("product: mido"), None);
+    }
+
+    #[test]
     fn parses_xiaomi_oem_device_info_without_matching_critical_state() {
         let output = "(bootloader) Device critical unlocked: false\n(bootloader) Device unlocked: true\nOKAY";
         assert_eq!(parse_unlocked(output), Some(true));
@@ -348,9 +433,15 @@ mod tests {
             action(image_path, "boot", 12),
             action(image_path, "system", 20),
         ];
-        let plan = build_rom_flash_plan("mido-serial".into(), &actions, |partition| {
-            Ok(if partition == "boot" { 64 } else { 1024 })
-        })
+        let plan = build_rom_flash_plan(
+            "mido-serial".into(),
+            "mido".into(),
+            "fastboot.flash_rom".into(),
+            FlashTarget::Fastboot,
+            &actions,
+            &["boot".into(), "system".into()],
+            |partition| Ok(if partition == "boot" { 64 } else { 1024 }),
+        )
         .unwrap();
 
         assert_eq!(plan.expected_codename, "mido");
@@ -373,9 +464,15 @@ mod tests {
         let image = ImageFixture::new(&[("boot.img", b"verified test image")]);
         let actions = vec![action(&image.0[0], "boot", 3)];
         assert_eq!(
-            build_rom_flash_plan("mido-serial".into(), &actions, |_| {
-                Err("bootloader returned an empty partition-size".into())
-            }),
+            build_rom_flash_plan(
+                "mido-serial".into(),
+                "mido".into(),
+                "fastboot.flash_rom".into(),
+                FlashTarget::Fastboot,
+                &actions,
+                &["boot".into()],
+                |_| { Err("bootloader returned an empty partition-size".into()) }
+            ),
             Err("Cannot safely prepare boot: bootloader returned an empty partition-size".into())
         );
     }
@@ -385,14 +482,22 @@ mod tests {
         let image = ImageFixture::new(&[("boot.img", b"verified test image")]);
         assert!(build_rom_flash_plan(
             "mido-serial".into(),
+            "mido".into(),
+            "fastboot.flash_rom".into(),
+            FlashTarget::Fastboot,
             &[action(&image.0[0], "userdata", 9)],
+            &["boot".into()],
             |_| { Ok(1024) }
         )
         .unwrap_err()
-        .contains("outside the reviewed mido Fastboot policy"));
+        .contains("not allowed by the device profile"));
         assert!(build_rom_flash_plan(
             "mido-serial".into(),
+            "mido".into(),
+            "fastboot.flash_rom".into(),
+            FlashTarget::Fastboot,
             &[action(&image.0[0], "boot", 9)],
+            &["boot".into()],
             |_| { Ok(1) }
         )
         .unwrap_err()
@@ -403,6 +508,7 @@ mod tests {
         FlashPlan {
             device_serial: "mido-serial".into(),
             expected_codename: "mido".into(),
+            operation: "fastboot.flash".into(),
             actions: images
                 .iter()
                 .enumerate()
@@ -441,11 +547,17 @@ mod tests {
             executable: PathBuf::new(),
         };
         let mut writes = Vec::new();
-        let result =
-            backend.execute_confirmed_with(&plan, &connected_device(), true, |_, part, _| {
+        let result = backend.execute_confirmed_with_policy(
+            &plan,
+            &connected_device(),
+            true,
+            &["fastboot.flash".into()],
+            &["boot".into(), "system".into()],
+            |_, part, _| {
                 writes.push(part.to_owned());
                 Ok("ok".into())
-            });
+            },
+        );
         assert!(matches!(result, Err(FastbootError::Failed(_))));
         assert!(writes.is_empty());
     }
@@ -458,29 +570,49 @@ mod tests {
             executable: PathBuf::new(),
         };
         let mut writes = Vec::new();
-        let denied =
-            backend.execute_confirmed_with(&plan, &connected_device(), false, |_, part, _| {
+        let denied = backend.execute_confirmed_with_policy(
+            &plan,
+            &connected_device(),
+            false,
+            &["fastboot.flash".into()],
+            &["boot".into(), "system".into()],
+            |_, part, _| {
                 writes.push(part.to_owned());
                 Ok("ok".into())
-            });
+            },
+        );
         assert!(matches!(denied, Err(FastbootError::Failed(_))));
         assert!(writes.is_empty());
 
         let mut locked = connected_device();
         locked.bootloader_unlocked = Some(false);
-        let denied = backend.execute_confirmed_with(&plan, &locked, true, |_, part, _| {
-            writes.push(part.to_owned());
-            Ok("ok".into())
-        });
+        let denied = backend.execute_confirmed_with_policy(
+            &plan,
+            &locked,
+            true,
+            &["fastboot.flash".into()],
+            &["boot".into(), "system".into()],
+            |_, part, _| {
+                writes.push(part.to_owned());
+                Ok("ok".into())
+            },
+        );
         assert!(matches!(denied, Err(FastbootError::Failed(_))));
         assert!(writes.is_empty());
 
         let log = backend
-            .execute_confirmed_with(&plan, &connected_device(), true, |serial, part, _| {
-                assert_eq!(serial, "mido-serial");
-                writes.push(part.to_owned());
-                Ok("simulated success".into())
-            })
+            .execute_confirmed_with_policy(
+                &plan,
+                &connected_device(),
+                true,
+                &["fastboot.flash".into()],
+                &["boot".into(), "system".into()],
+                |serial, part, _| {
+                    assert_eq!(serial, "mido-serial");
+                    writes.push(part.to_owned());
+                    Ok("simulated success".into())
+                },
+            )
             .unwrap();
         assert_eq!(writes, ["boot"]);
         assert_eq!(log, ["simulated success"]);

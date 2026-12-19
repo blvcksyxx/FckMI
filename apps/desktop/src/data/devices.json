@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-19",
-  "scope": "Curated Redmi Snapdragon profile registry (80 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
+  "scope": "Curated Redmi Snapdragon profile registry (86 device/codename records, 2014–2026). Not exhaustive: historic, China-only, and regional variants still need source-by-source review. MediaTek-only variants are omitted.",
   "support_levels": {
     "experimental": "Profile metadata exists; device behavior is unverified. No write support implied.",
     "software_verified": "Profile/schema and software behavior were checked in tests; no physical device claim.",
     "hardware_tested": "Only operations listed in verified_operations were observed on physical hardware; current mido checks were read-only. This does not imply flash support."
   },
-  "compatibility_notice": "A profile is identification metadata, not firmware compatibility. Only Fastboot product codename selects a profile; shared codenames do not establish regional ROM compatibility. Flash writes remain mido-only and independently gated. Unknown facts are not guessed.",
+  "compatibility_notice": "A profile is identification metadata, not firmware compatibility. Only Fastboot product codename selects a profile; shared codenames do not establish regional ROM compatibility. Flash operations and writable partitions must be explicitly authorized by the profile; no current profile grants write permission. Unknown facts are not guessed.",
   "sources": [
     "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
     "https://github.com/MiCode/Xiaomi_Kernel_OpenSource"
@@ -27,7 +27,9 @@
       "regions": [
         "Global",
         "India",
-        "China"
+        "China",
+        "China Mobile",
+        "China Unicom"
       ],
       "soc": "Snapdragon 400 (MSM8928)",
       "storage": "unknown",
@@ -51,7 +53,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2014,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "gucci",
@@ -67,7 +80,10 @@
       ],
       "regions": [
         "China",
-        "India"
+        "India",
+        "China Unicom",
+        "China Mobile",
+        "China Telecom"
       ],
       "soc": "Snapdragon 410 (MSM8916)",
       "storage": "unknown",
@@ -91,7 +107,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2015,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "wt88047",
@@ -110,7 +137,9 @@
         "Global",
         "India",
         "Brazil",
-        "China"
+        "China",
+        "China Unicom",
+        "China Telecom"
       ],
       "soc": "Snapdragon 410 (MSM8916)",
       "storage": "unknown",
@@ -134,7 +163,18 @@
         "chipset_note": "Regional Redmi 2 Snapdragon 410 variants",
         "launch_year": 2015,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "ido",
@@ -152,7 +192,11 @@
         "2015818"
       ],
       "regions": [
-        "China / Global"
+        "China / Global",
+        "Global",
+        "China",
+        "China Mobile",
+        "China Unicom"
       ],
       "soc": "MSM8939v2 / Snapdragon 616",
       "storage": "unknown",
@@ -176,16 +220,30 @@
         "chipset_note": "Snapdragon 616, 2016",
         "launch_year": 2016,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "kate",
       "marketing_names": [
         "Redmi Note 3 Special Edition"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "2015161"
+      ],
       "regions": [
-        "Global"
+        "Global",
+        "Taiwan"
       ],
       "soc": "MSM8956 / Snapdragon 650",
       "storage": "unknown",
@@ -209,16 +267,33 @@
         "chipset_note": "Snapdragon 650, 2016",
         "launch_year": 2016,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "kenzo",
       "marketing_names": [
         "Redmi Note 3 (Snapdragon)"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "2015116",
+        "2015112",
+        "2015115"
+      ],
       "regions": [
-        "Global / China"
+        "Global / China",
+        "Global",
+        "China"
       ],
       "soc": "MSM8956 / Snapdragon 650",
       "storage": "unknown",
@@ -242,7 +317,18 @@
         "chipset_note": "Snapdragon 650, 2016",
         "launch_year": 2016,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "land",
@@ -259,7 +345,12 @@
         "2016033"
       ],
       "regions": [
-        "China / Global"
+        "China / Global",
+        "Global",
+        "India",
+        "China",
+        "China Mobile",
+        "China Unicom"
       ],
       "soc": "MSM8937 / Snapdragon 430",
       "storage": "unknown",
@@ -283,16 +374,30 @@
         "chipset_note": "Snapdragon 430, 2016",
         "launch_year": 2016,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "markw",
       "marketing_names": [
         "Redmi 4 Prime"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "2016060"
+      ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "MSM8953 / Snapdragon 625",
       "storage": "unknown",
@@ -316,7 +421,18 @@
         "chipset_note": "Snapdragon 625, 2016",
         "launch_year": 2016,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "mido",
@@ -332,7 +448,8 @@
       "regions": [
         "Global",
         "China",
-        "India"
+        "India",
+        "China Mobile"
       ],
       "soc": "MSM8953 / Snapdragon 625",
       "storage": "eMMC",
@@ -360,7 +477,18 @@
         "chipset_note": "Official Xiaomi Redmi Note 4 spec confirms Snapdragon 625; Qualcomm mido model/SKU mapping is documented by MobileModels. eMMC is corroborated by the published mido schematic.",
         "launch_year": 2016,
         "source_kind": "official Xiaomi specification, published device schematic, model index, and owner read-only hardware observations"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "rolex",
@@ -370,12 +498,14 @@
       "model_numbers": [
         "2016111",
         "2016112",
-        "2016116"
+        "2016116",
+        "2016117"
       ],
       "regions": [
         "Global",
         "India",
-        "China"
+        "China",
+        "China Mobile"
       ],
       "soc": "Snapdragon 425 (MSM8917)",
       "storage": "unknown",
@@ -399,16 +529,36 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2016,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "riva",
       "marketing_names": [
         "Redmi 5A"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "MCG3B",
+        "MCI3B",
+        "MCE3B",
+        "MCT3B"
+      ],
       "regions": [
-        "Global / China"
+        "Global / China",
+        "Global",
+        "India",
+        "China",
+        "China Mobile"
       ],
       "soc": "MSM8917 / Snapdragon 425",
       "storage": "unknown",
@@ -432,16 +582,36 @@
         "chipset_note": "Snapdragon 425, 2017",
         "launch_year": 2017,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "santoni",
       "marketing_names": [
         "Redmi 4X / Redmi 4 (India)"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "MAG138",
+        "MAI132",
+        "MAE136",
+        "MAT136"
+      ],
       "regions": [
-        "China / Global"
+        "China / Global",
+        "Global",
+        "India",
+        "China",
+        "China Mobile"
       ],
       "soc": "MSM8940 / Snapdragon 435",
       "storage": "unknown",
@@ -465,7 +635,18 @@
         "chipset_note": "Snapdragon 435, 2017",
         "launch_year": 2017,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "ugg",
@@ -481,7 +662,8 @@
       "regions": [
         "Global",
         "India",
-        "China"
+        "China",
+        "China Mobile"
       ],
       "soc": "Snapdragon 435 (MSM8940)",
       "storage": "unknown",
@@ -505,7 +687,18 @@
         "chipset_note": "Qualcomm family inferred from device variant; primary spec link pending",
         "launch_year": 2017,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "ugglite",
@@ -521,7 +714,8 @@
       "regions": [
         "Global",
         "India",
-        "China"
+        "China",
+        "China Mobile"
       ],
       "soc": "Snapdragon 425 (MSM8917)",
       "storage": "unknown",
@@ -545,7 +739,18 @@
         "chipset_note": "Model IDs and codename from MobileModels; device chipset requires official/independent specs review",
         "launch_year": 2017,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "vince",
@@ -561,7 +766,8 @@
       "regions": [
         "Global",
         "China",
-        "India"
+        "India",
+        "China Mobile"
       ],
       "soc": "Snapdragon 625 (MSM8953)",
       "storage": "unknown",
@@ -585,7 +791,18 @@
         "chipset_note": "Same Snapdragon hardware sold under different regional marketing names",
         "launch_year": 2017,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sakura",
@@ -600,7 +817,10 @@
       ],
       "regions": [
         "India",
-        "China"
+        "China",
+        "China Mobile",
+        "China Unicom",
+        "China Telecom"
       ],
       "soc": "Snapdragon 625 (MSM8953)",
       "storage": "unknown",
@@ -624,16 +844,33 @@
         "chipset_note": "Redmi 6 Pro; avoid assuming Mi A2 Lite firmware interchangeability",
         "launch_year": 2018,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "tulip",
       "marketing_names": [
         "Redmi Note 6 Pro"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "M1806E7TG",
+        "M1806E7TH",
+        "M1806E7TI"
+      ],
       "regions": [
-        "Global / India"
+        "Global / India",
+        "Global",
+        "India"
       ],
       "soc": "SDM636 / Snapdragon 636",
       "storage": "unknown",
@@ -657,7 +894,18 @@
         "chipset_note": "Snapdragon 636, 2018",
         "launch_year": 2018,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "whyred",
@@ -673,7 +921,13 @@
         "MEC7S"
       ],
       "regions": [
-        "Global / India / China"
+        "Global / India / China",
+        "Global",
+        "India",
+        "China",
+        "China Mobile",
+        "China Unicom",
+        "China Telecom"
       ],
       "soc": "Snapdragon 636",
       "storage": "unknown",
@@ -697,7 +951,18 @@
         "chipset_note": "Snapdragon 636, 2018",
         "launch_year": 2018,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "davinci",
@@ -706,10 +971,12 @@
       ],
       "model_numbers": [
         "M1903F10A",
-        "M1903F10C"
+        "M1903F10C",
+        "M1903F10G"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 730",
       "storage": "unknown",
@@ -733,7 +1000,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "davinciin",
@@ -768,16 +1046,36 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "ginkgo",
       "marketing_names": [
         "Redmi Note 8 (Snapdragon)"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "M1908C3JG",
+        "M1908C3JH",
+        "M1908C3JI",
+        "M1908C3JE",
+        "M1908C3JC"
+      ],
       "regions": [
-        "Global / China"
+        "Global / China",
+        "Global",
+        "India",
+        "China"
       ],
       "soc": "Snapdragon 665",
       "storage": "unknown",
@@ -801,16 +1099,40 @@
         "chipset_note": "Snapdragon 665, 2019",
         "launch_year": 2019,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "lavender",
       "marketing_names": [
         "Redmi Note 7"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "M1901F7G",
+        "M1901F7H",
+        "M1901F7I",
+        "M1901F7E",
+        "M1901F7T",
+        "M1901F7C"
+      ],
       "regions": [
-        "Global / China model variants"
+        "Global / China model variants",
+        "Global",
+        "India",
+        "China",
+        "China Mobile",
+        "China Unicom",
+        "China Telecom"
       ],
       "soc": "Snapdragon 660",
       "storage": "unknown",
@@ -834,7 +1156,18 @@
         "chipset_note": "Snapdragon 660, 2019",
         "launch_year": 2019,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "olive",
@@ -849,7 +1182,10 @@
         "M1908C3IC"
       ],
       "regions": [
-        "Global / China"
+        "Global / China",
+        "Global",
+        "India",
+        "China"
       ],
       "soc": "Snapdragon 439",
       "storage": "unknown",
@@ -873,7 +1209,18 @@
         "chipset_note": "Snapdragon 439, 2019",
         "launch_year": 2019,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "olivelite",
@@ -887,7 +1234,9 @@
         "M1908C3KE"
       ],
       "regions": [
-        "Global"
+        "Global",
+        "India",
+        "China"
       ],
       "soc": "Snapdragon 439",
       "storage": "unknown",
@@ -911,7 +1260,18 @@
         "chipset_note": "Snapdragon 439, 2019",
         "launch_year": 2019,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "onclite",
@@ -952,7 +1312,18 @@
         "chipset_note": "Qualcomm variant; region-specific identifiers from MobileModels",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "phoenix",
@@ -988,7 +1359,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "picasso",
@@ -1024,7 +1406,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "pine",
@@ -1040,7 +1433,13 @@
         "M1903C3EC"
       ],
       "regions": [
-        "Global / China"
+        "Global / China",
+        "Global",
+        "India",
+        "China",
+        "China Mobile",
+        "China Unicom",
+        "China Telecom"
       ],
       "soc": "Snapdragon 439",
       "storage": "unknown",
@@ -1064,7 +1463,18 @@
         "chipset_note": "Snapdragon 439, 2019",
         "launch_year": 2019,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "raphael",
@@ -1073,10 +1483,12 @@
       ],
       "model_numbers": [
         "M1903F11A",
-        "M1903F11C"
+        "M1903F11C",
+        "M1903F11G"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 855 / 855+",
       "storage": "unknown",
@@ -1100,7 +1512,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "raphaelin",
@@ -1135,7 +1558,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "tiare",
@@ -1173,14 +1607,27 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2019,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "willow",
       "marketing_names": [
         "Redmi Note 8T"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "M1908C3XG"
+      ],
       "regions": [
         "Global"
       ],
@@ -1206,7 +1653,18 @@
         "chipset_note": "Snapdragon 665, 2019",
         "launch_year": 2019,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "apollo",
@@ -1214,10 +1672,16 @@
         "Redmi K30S Ultra"
       ],
       "model_numbers": [
-        "M2007J3SC"
+        "M2007J3SC",
+        "M2007J3SY",
+        "M2007J3SP",
+        "M2007J3SG",
+        "M2007J3SI"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 865",
       "storage": "unknown",
@@ -1241,7 +1705,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2020,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "curtana",
@@ -1251,10 +1726,13 @@
       "model_numbers": [
         "M2003J6A1G",
         "M2003J6A1R",
-        "M2003J6A1I"
+        "M2003J6A1I",
+        "2109106A1I"
       ],
       "regions": [
-        "Global"
+        "Global",
+        "Japan",
+        "India"
       ],
       "soc": "SM 아",
       "storage": "unknown",
@@ -1278,7 +1756,18 @@
         "chipset_note": "Snapdragon 720G, 2020",
         "launch_year": 2020,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "excalibur",
@@ -1313,7 +1802,18 @@
         "chipset_note": "Snapdragon 720G, 2020",
         "launch_year": 2020,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "gauguin",
@@ -1321,10 +1821,13 @@
         "Redmi Note 9 Pro 5G / Mi 10i (family)"
       ],
       "model_numbers": [
-        "M2007J17C"
+        "M2007J17C",
+        "M2007J17G"
       ],
       "regions": [
-        "China Redmi / India Mi 10i / Global Mi 10T Lite"
+        "China Redmi / India Mi 10i / Global Mi 10T Lite",
+        "Global",
+        "China"
       ],
       "soc": "SM7125 / Snapdragon 750G",
       "storage": "unknown",
@@ -1348,7 +1851,18 @@
         "chipset_note": "Snapdragon 750G, 2020",
         "launch_year": 2020,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "joyeuse",
@@ -1383,7 +1897,18 @@
         "chipset_note": "Snapdragon 720G, 2020",
         "launch_year": 2020,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "lime",
@@ -1396,10 +1921,16 @@
         "M2010J19SR",
         "M2010J19ST",
         "M2010J19SY",
-        "M2010J19SL"
+        "M2010J19SL",
+        "M2010J19SC"
       ],
       "regions": [
-        "Global / India branding variants"
+        "Global / India branding variants",
+        "Global",
+        "India",
+        "Japan",
+        "Latin America",
+        "China"
       ],
       "soc": "SM6115 / Snapdragon 662",
       "storage": "unknown",
@@ -1423,7 +1954,18 @@
         "chipset_note": "Snapdragon 662, 2021",
         "launch_year": 2020,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "lmi",
@@ -1432,10 +1974,12 @@
       ],
       "model_numbers": [
         "M2001J11C",
-        "M2001J11E"
+        "M2001J11E",
+        "M2004J11G"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 865",
       "storage": "unknown",
@@ -1459,7 +2003,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2020,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "olivewood",
@@ -1495,7 +2050,18 @@
         "chipset_note": "Marketing names share profile; verify Fastboot product before selecting firmware",
         "launch_year": 2020,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "alioth",
@@ -1503,10 +2069,14 @@
         "Redmi K40 / POCO F3 family"
       ],
       "model_numbers": [
-        "M2012K11AC"
+        "M2012K11AC",
+        "M2012K11AI",
+        "M2012K11AG"
       ],
       "regions": [
-        "China"
+        "China",
+        "India",
+        "Global"
       ],
       "soc": "Snapdragon 870",
       "storage": "unknown",
@@ -1530,7 +2100,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2021,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "haydn",
@@ -1538,10 +2119,14 @@
         "Redmi K40 Pro / Pro+"
       ],
       "model_numbers": [
-        "M2012K11C"
+        "M2012K11C",
+        "M2012K11G",
+        "M2012K11I"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 888",
       "storage": "unknown",
@@ -1565,7 +2150,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2021,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "mojito",
@@ -1577,7 +2173,8 @@
         "M2101K7AI"
       ],
       "regions": [
-        "Global"
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 678",
       "storage": "UFS",
@@ -1601,7 +2198,18 @@
         "chipset_note": "Snapdragon 678, 2021",
         "launch_year": 2021,
         "source_kind": "official_specs_and_community_model_index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sunny",
@@ -1634,16 +2242,34 @@
         "chipset_note": "Snapdragon 678, 2021",
         "launch_year": 2021,
         "source_kind": "official_specs_and_community_model_index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sweet",
       "marketing_names": [
         "Redmi Note 10 Pro"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "M2101K6G",
+        "M2101K6T",
+        "M2101K6R",
+        "2209116AG"
+      ],
       "regions": [
-        "Global / India variants"
+        "Global / India variants",
+        "Global",
+        "Japan"
       ],
       "soc": "Snapdragon 732G",
       "storage": "UFS",
@@ -1667,7 +2293,18 @@
         "chipset_note": "Snapdragon 732G, 2021",
         "launch_year": 2021,
         "source_kind": "official_specs_and_community_model_index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "diting",
@@ -1675,10 +2312,16 @@
         "Redmi K50 Ultra"
       ],
       "model_numbers": [
-        "22081212C"
+        "22081212C",
+        "22081212UG",
+        "22081212R",
+        "22200414R",
+        "A201XM"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "Japan"
       ],
       "soc": "Snapdragon 8+ Gen 1",
       "storage": "unknown",
@@ -1702,7 +2345,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2022,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "fog",
@@ -1711,11 +2365,14 @@
       ],
       "model_numbers": [
         "220333QAG",
-        "220333QBI"
+        "220333QBI",
+        "220333QNY",
+        "220333QL"
       ],
       "regions": [
         "Global",
-        "India"
+        "India",
+        "Latin America"
       ],
       "soc": "Snapdragon 680 (SM6225)",
       "storage": "unknown",
@@ -1739,7 +2396,18 @@
         "chipset_note": "Global/India marketing-name variant for same codename",
         "launch_year": 2022,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "mondrian",
@@ -1747,10 +2415,12 @@
         "Redmi K60"
       ],
       "model_numbers": [
-        "23013RK75C"
+        "23013RK75C",
+        "23013PC75G"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 8+ Gen 1",
       "storage": "UFS",
@@ -1774,7 +2444,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2022,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "munch",
@@ -1782,10 +2463,14 @@
         "Redmi K40S"
       ],
       "model_numbers": [
-        "22021211RC"
+        "22021211RC",
+        "22021211RG",
+        "22021211RI"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 870",
       "storage": "unknown",
@@ -1809,7 +2494,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2022,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "redwood",
@@ -1817,10 +2513,14 @@
         "Redmi Note 12 Pro Speed Edition"
       ],
       "model_numbers": [
-        "22101320C"
+        "22101320C",
+        "22101320G",
+        "22101320I"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 778G",
       "storage": "unknown",
@@ -1844,7 +2544,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2022,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "socrates",
@@ -1879,16 +2590,34 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2022,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "spes",
       "marketing_names": [
         "Redmi Note 11"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "2201117TG",
+        "2201117TI",
+        "2201117TL"
+      ],
       "regions": [
-        "Global / China variants"
+        "Global / China variants",
+        "Global",
+        "India",
+        "Latin America"
       ],
       "soc": "SM6225 / Snapdragon 680",
       "storage": "UFS",
@@ -1912,16 +2641,30 @@
         "chipset_note": "Snapdragon 680, 2022",
         "launch_year": 2022,
         "source_kind": "official_specs_and_community_model_index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "spesn",
       "marketing_names": [
         "Redmi Note 11 NFC"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "2201117TY"
+      ],
       "regions": [
-        "Global NFC variant"
+        "Global NFC variant",
+        "Global"
       ],
       "soc": "SM6225 / Snapdragon 680",
       "storage": "UFS",
@@ -1945,16 +2688,38 @@
         "chipset_note": "Snapdragon 680, 2022",
         "launch_year": 2022,
         "source_kind": "official_specs_and_community_model_index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "veux",
       "marketing_names": [
         "Redmi Note 11 Pro 5G / Note 11 Pro+ India"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "2201116SG",
+        "2201116SR",
+        "2201116SC",
+        "2201116SI",
+        "2201116PG",
+        "2201116PI"
+      ],
       "regions": [
-        "Global / India SKU differences"
+        "Global / India SKU differences",
+        "Global",
+        "Japan",
+        "China",
+        "India"
       ],
       "soc": "Snapdragon 695",
       "storage": "UFS",
@@ -1978,7 +2743,18 @@
         "chipset_note": "Snapdragon 695, 2022",
         "launch_year": 2022,
         "source_kind": "official_specs_and_community_model_index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "garnet",
@@ -1989,10 +2765,17 @@
         "2312DRA50G",
         "2312DRA50I",
         "2312DRA50C",
-        "XIG05"
+        "XIG05",
+        "2312CRAD3C",
+        "23122PCD1G",
+        "23122PCD1I"
       ],
       "regions": [
-        "Global / India / China"
+        "Global / India / China",
+        "Global",
+        "India",
+        "China",
+        "Japan"
       ],
       "soc": "Snapdragon 7s Gen 2",
       "storage": "UFS",
@@ -2016,7 +2799,18 @@
         "chipset_note": "Snapdragon 7s Gen 2, 2023",
         "launch_year": 2023,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "manet",
@@ -2051,16 +2845,33 @@
         "chipset_note": "China-only K series device; region firmware matters",
         "launch_year": 2023,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "marble",
       "marketing_names": [
         "Redmi Note 12 Turbo"
       ],
-      "model_numbers": [],
+      "model_numbers": [
+        "23049RAD8C",
+        "23049PCD8G",
+        "23049PCD8I"
+      ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 7+ Gen 2",
       "storage": "UFS",
@@ -2084,7 +2895,18 @@
         "chipset_note": "Snapdragon 7+ Gen 2, 2023",
         "launch_year": 2023,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sky",
@@ -2098,10 +2920,14 @@
         "23076RA4BR",
         "XIG03",
         "A401XM",
-        "23076RN4BI"
+        "23076RN4BI",
+        "23076PC4BI"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "Japan",
+        "India"
       ],
       "soc": "Snapdragon 4 Gen 2",
       "storage": "unknown",
@@ -2125,7 +2951,18 @@
         "chipset_note": "Snapdragon 4 Gen 2 confirmed by Xiaomi for Redmi 12 5G; storage varies across marketing/regional aliases and is left unknown.",
         "launch_year": 2023,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sunstone",
@@ -2138,7 +2975,10 @@
         "22101317C"
       ],
       "regions": [
-        "Global / India / China model variants"
+        "Global / India / China model variants",
+        "Global",
+        "India",
+        "China"
       ],
       "soc": "Snapdragon 4 Gen 1",
       "storage": "UFS",
@@ -2162,7 +3002,18 @@
         "chipset_note": "Snapdragon 4 Gen 1, 2023",
         "launch_year": 2023,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sweet_k6a",
@@ -2197,7 +3048,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2023,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "tapas",
@@ -2236,7 +3098,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2023,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "topaz",
@@ -2271,7 +3144,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2023,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "vermeer",
@@ -2279,10 +3163,12 @@
         "Redmi K70"
       ],
       "model_numbers": [
-        "23113RKC6C"
+        "23113RKC6C",
+        "23113RKC6G"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 8 Gen 2",
       "storage": "unknown",
@@ -2306,7 +3192,18 @@
         "chipset_note": "China-only K series device; region firmware matters",
         "launch_year": 2023,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "breeze",
@@ -2314,10 +3211,13 @@
         "Redmi 13 5G"
       ],
       "model_numbers": [
-        "2406ERN9CI"
+        "2406ERN9CI",
+        "2406ERN9CC",
+        "24066PC95I"
       ],
       "regions": [
-        "India"
+        "India",
+        "China"
       ],
       "soc": "Snapdragon 4 Gen 2",
       "storage": "UFS",
@@ -2341,7 +3241,18 @@
         "chipset_note": "Exclude similarly named Redmi 13C 5G MediaTek variant; exact SKU and codename required",
         "launch_year": 2024,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "miro",
@@ -2350,10 +3261,12 @@
       ],
       "model_numbers": [
         "24122RKC7C",
-        "24127RK2CC"
+        "24127RK2CC",
+        "24122RKC7G"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 8 Elite",
       "storage": "unknown",
@@ -2377,7 +3290,18 @@
         "chipset_note": "China and special-edition model identifiers",
         "launch_year": 2024,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "peridot",
@@ -2385,10 +3309,14 @@
         "Redmi Turbo 3"
       ],
       "model_numbers": [
-        "24069RA21C"
+        "24069RA21C",
+        "24069PC21G",
+        "24069PC21I"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 8s Gen 3",
       "storage": "unknown",
@@ -2412,7 +3340,18 @@
         "chipset_note": "Turbo series included when Redmi-branded and Qualcomm",
         "launch_year": 2024,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sapphire",
@@ -2449,7 +3388,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2024,
         "source_kind": "official Xiaomi specifications plus community model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "sapphiren",
@@ -2484,7 +3434,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2024,
         "source_kind": "official Xiaomi specifications plus community model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "zorn",
@@ -2492,10 +3453,12 @@
         "REDMI K80"
       ],
       "model_numbers": [
-        "24117RK2CC"
+        "24117RK2CC",
+        "24117RK2CG"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 8 Gen 3",
       "storage": "unknown",
@@ -2519,7 +3482,18 @@
         "chipset_note": "China-only K series device; region firmware matters",
         "launch_year": 2024,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "annibale",
@@ -2527,10 +3501,12 @@
         "Redmi K90"
       ],
       "model_numbers": [
-        "2510DRK44C"
+        "2510DRK44C",
+        "2510DPC44G"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 8 Elite Gen 5",
       "storage": "UFS",
@@ -2554,7 +3530,18 @@
         "chipset_note": "Snapdragon 8 Elite Gen 5, 2025",
         "launch_year": 2025,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "flame",
@@ -2565,7 +3552,8 @@
         "2411DRN47G",
         "2411DRN47R",
         "2411DRN47C",
-        "2411DRN47I"
+        "2411DRN47I",
+        "24108PCE2I"
       ],
       "regions": [
         "Global",
@@ -2595,7 +3583,18 @@
         "chipset_note": "Regional Redmi 14C/14R naming variation",
         "launch_year": 2025,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "flourite",
@@ -2606,10 +3605,16 @@
         "2510ERA8BG",
         "2510ERA8BI",
         "2510ERA8BC",
-        "2510ERA8BT"
+        "2510ERA8BT",
+        "25104RADAC",
+        "2510EPC8BG"
       ],
       "regions": [
-        "Global / India / China / Saudi variants"
+        "Global / India / China / Saudi variants",
+        "Global",
+        "India",
+        "China",
+        "Saudi Arabia"
       ],
       "soc": "Snapdragon 7s Gen 4",
       "storage": "UFS",
@@ -2633,7 +3638,18 @@
         "chipset_note": "Snapdragon 7s Gen 4, 2025",
         "launch_year": 2025,
         "source_kind": "official Xiaomi specs/FAQ plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "kunzite",
@@ -2645,10 +3661,18 @@
         "25098RA98E",
         "25098RA98I",
         "25098RA98C",
-        "25098RA98T"
+        "25098RA98T",
+        "26022PCACI",
+        "25118PC98G",
+        "25118PC98I"
       ],
       "regions": [
-        "Global / Europe / India / China / Saudi"
+        "Global / Europe / India / China / Saudi",
+        "Global",
+        "Europe",
+        "India",
+        "China",
+        "Saudi Arabia"
       ],
       "soc": "Snapdragon 6 Gen 3",
       "storage": "UFS",
@@ -2672,7 +3696,18 @@
         "chipset_note": "Snapdragon 6 Gen 3, 2025",
         "launch_year": 2025,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "myron",
@@ -2681,10 +3716,13 @@
       ],
       "model_numbers": [
         "25102RKBEC",
-        "25102RK69C"
+        "25102RK69C",
+        "25102PCBEG"
       ],
       "regions": [
-        "China / Lamborghini edition"
+        "China / Lamborghini edition",
+        "China",
+        "Global"
       ],
       "soc": "Snapdragon 8 Elite Gen 5",
       "storage": "UFS",
@@ -2708,7 +3746,18 @@
         "chipset_note": "Snapdragon 8 Elite Gen 5, 2025",
         "launch_year": 2025,
         "source_kind": "community_model_index; chipset cross-check pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "onyx",
@@ -2716,10 +3765,14 @@
         "Redmi Turbo 4 Pro"
       ],
       "model_numbers": [
-        "25053RT47C"
+        "25053RT47C",
+        "25053PC47G",
+        "25053PC47I"
       ],
       "regions": [
-        "China"
+        "China",
+        "Global",
+        "India"
       ],
       "soc": "Snapdragon 8s Gen 4",
       "storage": "unknown",
@@ -2743,7 +3796,18 @@
         "chipset_note": "Model identity from MobileModels; chipset is documented by the cited Xiaomi spec only where a Xiaomi link is supplied.",
         "launch_year": 2025,
         "source_kind": "community model index; specification citation review pending"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "spring",
@@ -2755,13 +3819,18 @@
         "25057RN09E",
         "25057RN09I",
         "25057RN09R",
-        "A501XM"
+        "A501XM",
+        "25057RA09C",
+        "25057PC09I",
+        "26067PC09G",
+        "26067PC09E"
       ],
       "regions": [
         "Global",
         "Europe",
         "India",
-        "Japan"
+        "Japan",
+        "China"
       ],
       "soc": "Snapdragon 6s Gen 3",
       "storage": "UFS",
@@ -2785,7 +3854,18 @@
         "chipset_note": "Official Xiaomi specifications confirm Snapdragon 6s Gen 3 and UFS 2.2",
         "launch_year": 2025,
         "source_kind": "community model index; specification citation required before flashing claims"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "mist",
@@ -2796,10 +3876,15 @@
         "26081RA18G",
         "26021RN18C",
         "26021RN18I",
-        "26081RA18L"
+        "26081RA18L",
+        "26021PC18I"
       ],
       "regions": [
-        "Global / China / India / Latin America"
+        "Global / China / India / Latin America",
+        "Global",
+        "China",
+        "India",
+        "Latin America"
       ],
       "soc": "Snapdragon 4 Gen 4",
       "storage": "UFS",
@@ -2823,7 +3908,18 @@
         "chipset_note": "Snapdragon 4 Gen 4, 2026",
         "launch_year": 2026,
         "source_kind": "official Xiaomi specs plus community regional model index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "warm",
@@ -2832,7 +3928,8 @@
         "Redmi A4 5G"
       ],
       "model_numbers": [
-        "24116RNC1I"
+        "24116RNC1I",
+        "24116PCC1I"
       ],
       "regions": [
         "India"
@@ -2859,7 +3956,18 @@
         "chipset_note": "Xiaomi India lists Snapdragon 4s Gen 2 and UFS 2.2; codename/model ID are from MobileModels.",
         "launch_year": 2024,
         "source_kind": "manufacturer specification + community identity index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "steppe",
@@ -2872,7 +3980,8 @@
       "model_numbers": [
         "26062RN92G",
         "26062RN92I",
-        "26062RN92C"
+        "26062RN92C",
+        "26062PC92I"
       ],
       "regions": [
         "Global",
@@ -2901,7 +4010,18 @@
         "chipset_note": "Xiaomi India confirms Snapdragon 4 Gen 5 and UFS 2.2. MobileModels maps the regional model identifiers to steppe/leeds; China marketing alias is listed there.",
         "launch_year": 2026,
         "source_kind": "manufacturer specification + community identity index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     },
     {
       "codename": "iolite",
@@ -2914,12 +4034,16 @@
       "model_numbers": [
         "2607DRA18C",
         "2607DRA18G",
-        "2607DRA18I"
+        "2607DRA18I",
+        "2607DRA18T",
+        "2607DPC18G",
+        "2607DPC18I"
       ],
       "regions": [
         "China",
         "Global",
-        "India"
+        "India",
+        "Saudi Arabia"
       ],
       "soc": "Snapdragon 6s Gen 4",
       "storage": "UFS",
@@ -2943,7 +4067,317 @@
         "chipset_note": "Xiaomi confirms Snapdragon 6s Gen 4; storage options vary by capacity (UFS 2.2 and UFS 3.1). Codename aliases and model identifiers are from MobileModels.",
         "launch_year": 2026,
         "source_kind": "manufacturer specification + community identity index"
-      }
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "armani",
+      "marketing_names": [
+        "Redmi 1S (Qualcomm variants)"
+      ],
+      "model_numbers": [
+        "2013029",
+        "2013028"
+      ],
+      "regions": [
+        "China",
+        "Global"
+      ],
+      "soc": "Snapdragon 400 (MSM8228 / MSM8628)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source has been curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/hongmi1s",
+        "chipset_note": "Xiaomi lists Snapdragon 400 variants separately from the MediaTek Redmi 1S model.",
+        "launch_year": 2014,
+        "source_kind": "community identity index plus Xiaomi primary specification page"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "wt86047",
+      "marketing_names": [
+        "Redmi 2 (China Mobile) / Redmi 2A Prime"
+      ],
+      "model_numbers": [
+        "2014813",
+        "2014112",
+        "2014816"
+      ],
+      "regions": [
+        "China",
+        "China Mobile"
+      ],
+      "soc": "Snapdragon 410 (MSM8916)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source has been curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/redmi2/specs/",
+        "chipset_note": "Xiaomi Redmi 2 specification identifies Qualcomm Snapdragon 410; Redmi 2A Prime is cross-listed by the identity source under this codename.",
+        "launch_year": 2015,
+        "source_kind": "community identity index plus Xiaomi primary specification page"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "ysl",
+      "marketing_names": [
+        "Redmi S2 / Redmi Y2"
+      ],
+      "model_numbers": [
+        "M1803E6G",
+        "M1803E6H",
+        "M1803E6I",
+        "M1803E6E",
+        "M1803E6T",
+        "M1803E6C"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China",
+        "China Mobile",
+        "China Unicom",
+        "China Telecom"
+      ],
+      "soc": "Snapdragon 625 (MSM8953)",
+      "storage": "unknown",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source has been curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/np/redmi-s2/specs",
+        "chipset_note": "Xiaomi specifications identify Qualcomm Snapdragon 625. Storage media type and flash-relevant compatibility remain unknown.",
+        "launch_year": 2018,
+        "source_kind": "community identity index plus Xiaomi primary specification page"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "onc",
+      "marketing_names": [
+        "Redmi Y3"
+      ],
+      "model_numbers": [
+        "M1810F6G",
+        "M1810F6I"
+      ],
+      "regions": [
+        "Global",
+        "India"
+      ],
+      "soc": "Snapdragon 632 (SDM632)",
+      "storage": "eMMC",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source has been curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/redmi-y3/specs/",
+        "chipset_note": "Xiaomi specifications identify Snapdragon 632 and eMMC 5.1.",
+        "launch_year": 2019,
+        "source_kind": "community identity index plus Xiaomi primary specification page"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "violet",
+      "marketing_names": [
+        "Redmi Note 7 Pro"
+      ],
+      "model_numbers": [
+        "M1901F7S",
+        "M1901F7BE"
+      ],
+      "regions": [
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 675 (SM6150)",
+      "storage": "eMMC",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source has been curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/in/redmi-note-7-pro/specs/",
+        "chipset_note": "Xiaomi specifications identify Snapdragon 675 and eMMC 5.1. India and China model identifiers are distinct.",
+        "launch_year": 2019,
+        "source_kind": "community identity index plus Xiaomi primary specification page"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
+      "codename": "amethyst",
+      "marketing_names": [
+        "Redmi Note 14 Pro+ 5G"
+      ],
+      "model_numbers": [
+        "24115RA8EG",
+        "24115RA8EI",
+        "24115RA8EC"
+      ],
+      "regions": [
+        "Global",
+        "India",
+        "China"
+      ],
+      "soc": "Snapdragon 7s Gen 3 (SM7635)",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source has been curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/uk/product/redmi-note-14-pro-plus-5g/specs/",
+        "chipset_note": "Xiaomi specifications identify Snapdragon 7s Gen 3 and UFS 2.2 for the listed product family.",
+        "launch_year": 2024,
+        "source_kind": "community identity index plus Xiaomi primary specification page"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
     }
   ]
 }

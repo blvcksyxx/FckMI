@@ -42,8 +42,60 @@ struct FlashExecutionResult {
     partition: String,
 }
 
-fn safe_fastboot_partition(partition: &str) -> bool {
-    matches!(partition, "boot" | "recovery" | "system" | "vendor")
+fn profile_operation(
+    codename: &str,
+    operation: &str,
+) -> Result<fckmi_devices::DeviceProfile, String> {
+    let profile = fckmi_devices::profile(codename)
+        .ok_or_else(|| format!("No device profile is available for {codename}"))?;
+    if !profile
+        .allowed_operations
+        .iter()
+        .any(|allowed| allowed == operation)
+    {
+        return Err(format!(
+            "Operation {operation} is not permitted by the {codename} profile"
+        ));
+    }
+    if operation == "fastboot.fastbootd_flash" && profile.fastbootd != "yes" {
+        return Err(format!(
+            "Fastbootd is not confirmed by the {codename} profile"
+        ));
+    }
+    if operation.starts_with("edl.") && !matches!(profile.storage.as_str(), "eMMC" | "UFS") {
+        return Err(format!("EDL storage type is unknown for {codename}"));
+    }
+    Ok(profile)
+}
+
+fn validate_profile_storage(
+    profile: &fckmi_devices::DeviceProfile,
+    storage: fckmi_edl::StorageType,
+) -> Result<(), String> {
+    let expected = match profile.storage.as_str() {
+        "eMMC" => fckmi_edl::StorageType::Emmc,
+        "UFS" => fckmi_edl::StorageType::Ufs,
+        _ => {
+            return Err(format!(
+                "EDL storage type is unknown for {}",
+                profile.codename
+            ))
+        }
+    };
+    if storage != expected {
+        return Err(format!(
+            "Selected EDL storage type does not match the {} profile",
+            profile.codename
+        ));
+    }
+    Ok(())
+}
+
+fn profile_partition_allowed(profile: &fckmi_devices::DeviceProfile, partition: &str) -> bool {
+    profile
+        .allowed_partitions
+        .iter()
+        .any(|allowed| allowed.eq_ignore_ascii_case(partition))
 }
 
 fn current_fastboot_device(
@@ -69,7 +121,7 @@ fn current_fastboot_device(
         .ok_or_else(|| "Fastboot did not return a product codename".to_owned())?;
     let profile = fckmi_devices::profile(&codename)
         .ok_or_else(|| format!("Unsupported device profile: {codename}"))?;
-    let unlocked = if codename == "mido" {
+    let unlocked = if fckmi_devices::operation_allowed(&codename, "fastboot.read_unlock_state") {
         fastboot.device_unlocked(serial).ok().flatten()
     } else {
         None
@@ -78,7 +130,11 @@ fn current_fastboot_device(
     device.model = profile.marketing_names.first().cloned();
     device.codename = Some(codename);
     device.soc = (profile.soc != "unknown").then(|| profile.soc.clone());
-    device.mode = ConnectionMode::Fastboot;
+    device.mode = if fastboot.is_fastbootd(serial).unwrap_or(false) {
+        ConnectionMode::Fastbootd
+    } else {
+        ConnectionMode::Fastboot
+    };
     device.bootloader_unlocked = unlocked;
     Ok(device)
 }
@@ -89,15 +145,22 @@ fn prepare_fastboot_flash(
     partition: String,
     image_path: String,
 ) -> Result<FlashReview, String> {
-    if !safe_fastboot_partition(&partition) {
-        return Err(
-            "Only boot, recovery, system and vendor are available in the reviewed mido flow".into(),
-        );
-    }
     let fastboot = fckmi_fastboot::Fastboot::discover().map_err(|error| error.to_string())?;
     let device = current_fastboot_device(&fastboot, &serial)?;
-    if device.codename.as_deref() != Some("mido") {
-        return Err("This reviewed flow currently supports mido only".into());
+    let codename = device
+        .codename
+        .as_deref()
+        .ok_or_else(|| "Device codename is unavailable".to_owned())?;
+    let (operation, target) = match device.mode {
+        ConnectionMode::Fastboot => ("fastboot.flash", FlashTarget::Fastboot),
+        ConnectionMode::Fastbootd => ("fastboot.fastbootd_flash", FlashTarget::Fastbootd),
+        ConnectionMode::Edl9008 => return Err("Fastboot mode is required".into()),
+    };
+    let profile = profile_operation(codename, operation)?;
+    if !profile_partition_allowed(&profile, &partition) {
+        return Err(format!(
+            "Partition {partition} is not allowed by the {codename} profile"
+        ));
     }
     if device.bootloader_unlocked != Some(true) {
         return Err("Fastboot must confirm the bootloader is unlocked".into());
@@ -122,9 +185,10 @@ fn prepare_fastboot_flash(
     let image_sha256 = fckmi_security::sha256_file(image).map_err(|error| error.to_string())?;
     let plan = FlashPlan {
         device_serial: serial,
-        expected_codename: "mido".into(),
+        expected_codename: codename.to_owned(),
+        operation: operation.into(),
         actions: vec![FlashAction {
-            target: FlashTarget::Fastboot,
+            target,
             partition,
             image_path: image_path.clone(),
             image_size: metadata.len(),
@@ -138,7 +202,7 @@ fn prepare_fastboot_flash(
     tracing::info!(serial = %plan.device_serial, partition = %plan.actions[0].partition, bytes = metadata.len(), sha256 = %image_sha256, "Fastboot dry-run plan prepared");
     Ok(FlashReview {
         plan,
-        device_model: device.model.unwrap_or_else(|| "mido".into()),
+        device_model: device.model.unwrap_or_else(|| codename.to_owned()),
         image_sha256,
     })
 }
@@ -170,23 +234,38 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
 
     let fastboot = fckmi_fastboot::Fastboot::discover().map_err(|error| error.to_string())?;
     let device = current_fastboot_device(&fastboot, &serial)?;
-    if device.codename.as_deref() != Some("mido") {
-        return Err("This reviewed ROM flow currently supports mido only".into());
-    }
+    let codename = device
+        .codename
+        .as_deref()
+        .ok_or_else(|| "Device codename is unavailable".to_owned())?;
+    let (operation, target) = match device.mode {
+        ConnectionMode::Fastboot => ("fastboot.flash_rom", FlashTarget::Fastboot),
+        ConnectionMode::Fastbootd => ("fastboot.fastbootd_flash", FlashTarget::Fastbootd),
+        ConnectionMode::Edl9008 => return Err("Fastboot mode is required".into()),
+    };
+    let profile = profile_operation(codename, operation)?;
     if device.bootloader_unlocked != Some(true) {
         return Err("Fastboot must confirm that the bootloader is unlocked".into());
     }
 
-    let plan = fckmi_fastboot::build_rom_flash_plan(serial, &parsed, |partition| {
-        fastboot
-            .partition_size(&device.serial, partition)
-            .map_err(|error| error.to_string())
-    })?;
+    let plan = fckmi_fastboot::build_rom_flash_plan(
+        serial,
+        codename.to_owned(),
+        operation.to_owned(),
+        target,
+        &parsed,
+        &profile.allowed_partitions,
+        |partition| {
+            fastboot
+                .partition_size(&device.serial, partition)
+                .map_err(|error| error.to_string())
+        },
+    )?;
     let image_sha256 = plan.actions[0].expected_sha256.clone();
     tracing::info!(serial = %plan.device_serial, actions = plan.actions.len(), "Fastboot ROM dry-run plan prepared; no device commands executed");
     Ok(FlashReview {
         plan,
-        device_model: device.model.unwrap_or_else(|| "mido".into()),
+        device_model: device.model.unwrap_or_else(|| codename.to_owned()),
         image_sha256,
     })
 }
@@ -207,13 +286,16 @@ fn execute_fastboot_flash(
     if device.codename.as_deref() != Some(reviewed_plan.expected_codename.as_str()) {
         return Err("Device codename changed after review".into());
     }
+    let profile = profile_operation(&reviewed_plan.expected_codename, &reviewed_plan.operation)?;
     for action in &reviewed_plan.actions {
-        if !matches!(action.target, FlashTarget::Fastboot)
-            || !safe_fastboot_partition(&action.partition)
+        if !matches!(
+            action.target,
+            FlashTarget::Fastboot | FlashTarget::Fastbootd
+        ) || !profile_partition_allowed(&profile, &action.partition)
         {
             return Err(format!(
-                "Partition {} is blocked by the mido Fastboot safety policy",
-                action.partition
+                "Partition {} is blocked by the {} Fastboot profile",
+                action.partition, profile.codename
             ));
         }
         let current_size = fastboot
@@ -473,10 +555,6 @@ fn validate_edl_serial(serial: &str) -> Result<(), String> {
     }
 }
 
-fn safe_edl_partition(partition: &str) -> bool {
-    matches!(partition, "boot" | "recovery" | "system" | "vendor")
-}
-
 fn storage_name(storage: fckmi_edl::StorageType) -> &'static str {
     match storage {
         fckmi_edl::StorageType::Emmc => "emmc",
@@ -496,6 +574,7 @@ fn backup_manifest_path(image: &Path) -> PathBuf {
 
 #[tauri::command]
 async fn prepare_edl_flash(
+    codename: String,
     loader_path: String,
     storage: String,
     lun: u8,
@@ -503,13 +582,10 @@ async fn prepare_edl_flash(
     partition: String,
     image_path: String,
 ) -> Result<FlashReview, String> {
+    let profile = profile_operation(&codename, "edl.review_flash_plan")?;
     let storage_type = parse_storage(&storage)?;
+    validate_profile_storage(&profile, storage_type)?;
     validate_edl_serial(&serial)?;
-    if !safe_edl_partition(&partition) {
-        return Err(
-            "Only boot, recovery, system and vendor are permitted by the EDL write policy".into(),
-        );
-    }
     let loader = Path::new(&loader_path);
     if !loader.is_file() {
         return Err("Select a compatible programmer you are authorized to use".into());
@@ -550,7 +626,8 @@ async fn prepare_edl_flash(
     tracing::warn!(serial = %serial, partition = %partition, bytes = metadata.len(), "EDL write dry-run plan prepared; no device write issued");
     let plan = FlashPlan {
         device_serial: serial,
-        expected_codename: "mido".into(),
+        expected_codename: codename.clone(),
+        operation: "edl.flash".into(),
         actions: vec![FlashAction {
             target: FlashTarget::Edl {
                 loader_path,
@@ -570,7 +647,10 @@ async fn prepare_edl_flash(
     plan.validate().map_err(|error| error.to_string())?;
     Ok(FlashReview {
         plan,
-        device_model: "mido (owner confirmed; EDL does not identify model)".into(),
+        device_model: format!(
+            "{} (owner-selected; EDL does not identify model)",
+            profile.marketing_names.join(" / ")
+        ),
         image_sha256,
     })
 }
@@ -579,14 +659,15 @@ async fn prepare_edl_flash(
 async fn execute_edl_flash(
     reviewed_plan: FlashReview,
     confirmation_serial: String,
-    confirmed_mido: bool,
+    confirmed_codename: String,
 ) -> Result<EdlFlashResult, String> {
     let reviewed_plan = reviewed_plan.plan;
-    if !reviewed_plan.dry_run
-        || confirmation_serial != reviewed_plan.device_serial
-        || !confirmed_mido
-    {
-        return Err("A dry-run plan, exact serial confirmation, and owner confirmation of the mido model are required".into());
+    if !reviewed_plan.dry_run || confirmation_serial != reviewed_plan.device_serial {
+        return Err("A dry-run plan and exact serial confirmation are required".into());
+    }
+    let profile = profile_operation(&reviewed_plan.expected_codename, "edl.flash")?;
+    if confirmed_codename != reviewed_plan.expected_codename {
+        return Err("Owner confirmation must match the exact planned device codename".into());
     }
     reviewed_plan
         .validate()
@@ -614,10 +695,10 @@ async fn execute_edl_flash(
                 action.partition
             ));
         }
-        if !safe_edl_partition(&action.partition) {
+        if !profile_partition_allowed(&profile, &action.partition) {
             return Err(format!(
-                "Partition {} is blocked by the EDL safety policy",
-                action.partition
+                "Partition {} is blocked by the {} EDL profile",
+                action.partition, profile.codename
             ));
         }
         let FlashTarget::Edl {
@@ -695,10 +776,15 @@ async fn execute_edl_flash(
     let mut executable_plan = reviewed_plan.clone();
     executable_plan.dry_run = false;
     executable_plan
-        .confirm_edl_and_validate(&reviewed_plan.device_serial, confirmed_mido)
+        .confirm_edl_and_validate(
+            &reviewed_plan.device_serial,
+            &confirmed_codename,
+            &profile.allowed_operations,
+        )
         .map_err(|error| error.to_string())?;
     let loader_path = loader_path.clone();
     let serial = reviewed_plan.device_serial.clone();
+    let codename = reviewed_plan.expected_codename.clone();
     let actions = reviewed_plan.actions.clone();
     let log = tauri::async_runtime::spawn_blocking(move || {
         let mut outputs = Vec::with_capacity(actions.len());
@@ -707,6 +793,7 @@ async fn execute_edl_flash(
                 .partition_size
                 .ok_or_else(|| "missing GPT partition size".to_owned())?;
             let request = fckmi_edl::EdlWriteRequest {
+                codename: &codename,
                 loader: Path::new(&loader_path),
                 storage: storage_type,
                 lun,
@@ -750,12 +837,15 @@ async fn execute_edl_flash(
 
 #[tauri::command]
 async fn read_edl_gpt(
+    codename: String,
     loader_path: String,
     storage: String,
     lun: u8,
     serial: String,
 ) -> Result<Vec<fckmi_edl::EdlPartition>, String> {
+    let profile = profile_operation(&codename, "edl.read_gpt")?;
     let storage = parse_storage(&storage)?;
+    validate_profile_storage(&profile, storage)?;
     validate_edl_serial(&serial)?;
     let output = tauri::async_runtime::spawn_blocking(move || {
         fckmi_edl::read_gpt(Path::new(&loader_path), storage, lun, Some(&serial))
@@ -773,13 +863,16 @@ async fn read_edl_gpt(
 
 #[tauri::command]
 async fn prepare_edl_xml_flash(
+    codename: String,
     loader_path: String,
     storage: String,
     lun: u8,
     serial: String,
     xml_path: String,
 ) -> Result<FlashReview, String> {
+    let profile = profile_operation(&codename, "edl.review_flash_plan")?;
     let storage_type = parse_storage(&storage)?;
+    validate_profile_storage(&profile, storage_type)?;
     validate_edl_serial(&serial)?;
     let loader = Path::new(&loader_path);
     if !loader.is_file() {
@@ -823,18 +916,27 @@ async fn prepare_edl_xml_flash(
     })
     .await
     .map_err(|error| error.to_string())??;
+    let gpt_partition_names = live_gpt
+        .iter()
+        .map(|partition| partition.name.clone())
+        .collect::<Vec<_>>();
     let plan = fckmi_edl::rawprogram_to_flash_plan(
         &entries,
         &root,
         &live_gpt,
         &serial,
+        &codename,
+        &gpt_partition_names,
         loader,
         storage_type,
         lun,
     )?;
     let image_sha256 = plan.actions[0].expected_sha256.clone();
     Ok(FlashReview {
-        device_model: "mido (owner confirmed; EDL does not identify model)".into(),
+        device_model: format!(
+            "{} (owner-selected; EDL does not identify model)",
+            profile.marketing_names.join(" / ")
+        ),
         plan,
         image_sha256,
     })
@@ -843,13 +945,16 @@ async fn prepare_edl_xml_flash(
 #[tauri::command]
 async fn backup_edl_partition(
     app: tauri::AppHandle,
+    codename: String,
     loader_path: String,
     storage: String,
     lun: u8,
     serial: String,
     partition: String,
 ) -> Result<EdlBackupResult, String> {
+    let profile = profile_operation(&codename, "edl.backup")?;
     let storage = parse_storage(&storage)?;
+    validate_profile_storage(&profile, storage)?;
     validate_edl_serial(&serial)?;
     if !partition
         .bytes()
@@ -951,6 +1056,7 @@ async fn backup_edl_partition(
 #[tauri::command]
 async fn prepare_backup_restore(
     app: tauri::AppHandle,
+    codename: String,
     path: String,
     loader_path: String,
     storage: String,
@@ -986,6 +1092,7 @@ async fn prepare_backup_restore(
     let expected_partition_size = manifest.partition_size;
     let partition = manifest.partition.clone();
     let review = prepare_edl_flash(
+        codename,
         loader_path,
         storage,
         lun,
@@ -1149,7 +1256,12 @@ fn detect_fastboot_devices(app: tauri::AppHandle) -> DeviceResult {
                             }
                         }
                     }
-                    if device.codename.as_deref() == Some("mido") {
+                    if fastboot.is_fastbootd(&device.serial).unwrap_or(false) {
+                        device.mode = ConnectionMode::Fastbootd;
+                    }
+                    if device.codename.as_deref().is_some_and(|codename| {
+                        fckmi_devices::operation_allowed(codename, "fastboot.read_unlock_state")
+                    }) {
                         device.bootloader_unlocked =
                             fastboot.device_unlocked(&device.serial).ok().flatten();
                     }

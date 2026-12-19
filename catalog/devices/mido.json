@@ -42,5 +42,16 @@
     "source_kind": "official Xiaomi specification, published device schematic, model index, and owner read-only hardware observations"
   },
   "identity_rule": "Match only the Fastboot product codename; USB ID and SoC are insufficient.",
-  "hardware_validation_note": "Physical read-only Fastboot identity/unlock query and EDL USB enumeration were observed. GPT and partition writes were not tested."
+  "hardware_validation_note": "Physical read-only Fastboot identity/unlock query and EDL USB enumeration were observed. GPT and partition writes were not tested.",
+  "allowed_operations": [
+    "fastboot.discover",
+    "fastboot.read_identity",
+    "fastboot.read_partition_sizes",
+    "fastboot.read_unlock_state",
+    "edl.enumerate",
+    "edl.read_gpt",
+    "edl.backup",
+    "edl.review_flash_plan"
+  ],
+  "allowed_partitions": []
 }

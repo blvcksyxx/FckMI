@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 fckmi-core = { path = "../fckmi-core" }
+fckmi-devices = { path = "../fckmi-devices" }
 fckmi-security = { path = "../fckmi-security" }
 serde.workspace = true
 thiserror.workspace = true

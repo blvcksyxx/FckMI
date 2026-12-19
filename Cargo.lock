@@ -880,6 +880,7 @@ name = "fckmi-edl"
 version = "0.1.0"
 dependencies = [
  "fckmi-core",
+ "fckmi-devices",
  "fckmi-security",
  "nusb",
  "quick-xml",
@@ -892,6 +893,7 @@ name = "fckmi-fastboot"
 version = "0.1.0"
 dependencies = [
  "fckmi-core",
+ "fckmi-devices",
  "fckmi-security",
  "serde",
  "thiserror 2.0.21",

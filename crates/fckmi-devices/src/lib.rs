@@ -23,6 +23,10 @@ pub struct DeviceProfile {
     pub avb: String,
     pub support_status: String,
     #[serde(default)]
+    pub allowed_operations: Vec<String>,
+    #[serde(default)]
+    pub allowed_partitions: Vec<String>,
+    #[serde(default)]
     pub verified_operations: Vec<String>,
     pub firmware_catalog: FirmwareCatalog,
     pub rom_metadata_status: String,
@@ -108,6 +112,12 @@ pub fn load_external_profiles(directory: &Path) -> Vec<DeviceProfile> {
         })
         .map(|mut profile| {
             profile.support_status = "experimental".into();
+            profile.allowed_operations = vec![
+                "fastboot.discover".into(),
+                "fastboot.read_identity".into(),
+                "edl.enumerate".into(),
+            ];
+            profile.allowed_partitions.clear();
             profile.verified_operations.clear();
             profile.firmware_catalog.edl_programmers.clear();
             profile.external = true;
@@ -161,6 +171,28 @@ pub fn profile(codename: &str) -> Option<DeviceProfile> {
     })
 }
 
+pub fn operation_allowed(codename: &str, operation: &str) -> bool {
+    profile(codename).is_some_and(|profile| {
+        profile
+            .allowed_operations
+            .iter()
+            .any(|item| item == operation)
+    })
+}
+
+pub fn partition_allowed(codename: &str, partition: &str) -> bool {
+    profile(codename).is_some_and(|profile| {
+        profile
+            .allowed_operations
+            .iter()
+            .any(|item| matches!(item.as_str(), "fastboot.flash" | "edl.flash"))
+            && profile
+                .allowed_partitions
+                .iter()
+                .any(|item| item.eq_ignore_ascii_case(partition))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -176,6 +208,15 @@ mod tests {
         assert!(rows.iter().any(|row| row.codename == "mido"));
         assert!(rows.iter().all(|row| row.partition_scheme == "unknown"
             || ["a_only", "ab"].contains(&row.partition_scheme.as_str())));
+        assert!(rows.iter().all(|row| {
+            row.allowed_partitions.is_empty()
+                && !row.allowed_operations.iter().any(|operation| {
+                    matches!(
+                        operation.as_str(),
+                        "fastboot.flash" | "fastboot.flash_rom" | "edl.flash" | "edl.restore"
+                    )
+                })
+        }));
         let mut codes = rows
             .iter()
             .map(|row| row.codename.as_str())
@@ -194,6 +235,9 @@ mod tests {
         assert!(search("Note 17").iter().any(|row| row.codename == "mist"));
         assert!(search("moscow").iter().any(|row| row.codename == "iolite"));
         assert_eq!(profile("moscow").unwrap().codename, "iolite");
+        assert!(operation_allowed("mido", "fastboot.read_identity"));
+        assert!(!operation_allowed("mido", "fastboot.flash"));
+        assert!(!partition_allowed("mido", "boot"));
     }
 
     #[test]
@@ -228,6 +272,11 @@ mod tests {
         assert_eq!(loaded.len(), 1);
         assert_eq!(loaded[0].support_status, "experimental");
         assert!(loaded[0].verified_operations.is_empty());
+        assert!(!loaded[0]
+            .allowed_operations
+            .iter()
+            .any(|item| item.ends_with(".flash")));
+        assert!(loaded[0].allowed_partitions.is_empty());
         assert!(loaded[0].firmware_catalog.edl_programmers.is_empty());
         let _ = fs::remove_dir_all(dir);
     }

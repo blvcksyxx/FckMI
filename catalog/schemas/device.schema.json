@@ -16,7 +16,7 @@
   "$defs": {
     "device": {
       "type": "object",
-      "required": ["codename", "marketing_names", "model_numbers", "regions", "soc", "storage", "partition_scheme", "dynamic_partitions", "fastbootd", "ab_slots", "anti_rollback", "avb", "support_status", "verified_operations", "firmware_catalog", "rom_metadata_status", "source"],
+      "required": ["codename", "marketing_names", "model_numbers", "regions", "soc", "storage", "partition_scheme", "dynamic_partitions", "fastbootd", "ab_slots", "anti_rollback", "avb", "support_status", "allowed_operations", "allowed_partitions", "verified_operations", "firmware_catalog", "rom_metadata_status", "source"],
       "properties": {
         "codename": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"},
         "codename_aliases": {"type": "array", "items": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"}},
@@ -32,6 +32,8 @@
         "anti_rollback": {"enum": ["yes", "no", "unknown"]},
         "avb": {"enum": ["yes", "no", "unknown"]},
         "support_status": {"enum": ["experimental", "software_verified", "hardware_tested"]},
+        "allowed_operations": {"type": "array", "uniqueItems": true, "items": {"enum": ["fastboot.discover", "fastboot.read_identity", "fastboot.read_partition_sizes", "fastboot.read_unlock_state", "fastboot.flash", "fastboot.flash_rom", "fastboot.fastbootd_flash", "edl.enumerate", "edl.read_gpt", "edl.backup", "edl.review_flash_plan", "edl.flash"]}},
+        "allowed_partitions": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-zA-Z0-9_]+$"}},
         "verified_operations": {"type": "array", "items": {"type": "string"}},
         "firmware_catalog": {"type": "object", "required": ["official_roms", "custom_roms", "edl_programmers"]},
         "rom_metadata_status": {"type": "string"},

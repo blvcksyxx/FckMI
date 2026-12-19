@@ -1,0 +1,28 @@
+name: Device catalog audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"
+  pull_request:
+    paths:
+      - "catalog/devices/**"
+      - "scripts/check_device_catalog.py"
+      - ".github/workflows/device-catalog.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate schema fields, source links, operation policy and mirrors
+        run: python scripts/check_device_catalog.py
+      - name: Check cited source availability
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python scripts/check_device_catalog.py --check-urls

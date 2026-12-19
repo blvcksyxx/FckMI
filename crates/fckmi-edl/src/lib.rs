@@ -21,6 +21,8 @@ pub fn rawprogram_to_flash_plan(
     image_root: &Path,
     live_gpt: &[EdlPartition],
     device_serial: &str,
+    codename: &str,
+    allowed_partitions: &[String],
     loader_path: &Path,
     storage: StorageType,
     lun: u8,
@@ -45,12 +47,12 @@ pub fn rawprogram_to_flash_plan(
     let mut seen = std::collections::HashSet::new();
     let mut actions = Vec::with_capacity(entries.len());
     for entry in entries {
-        if !matches!(
-            entry.label.as_str(),
-            "boot" | "recovery" | "system" | "vendor"
-        ) {
+        if !allowed_partitions
+            .iter()
+            .any(|partition| partition.eq_ignore_ascii_case(&entry.label))
+        {
             return Err(format!(
-                "partition {} is blocked by the EDL mido policy",
+                "partition {} is not allowed by the device profile",
                 entry.label
             ));
         }
@@ -123,7 +125,8 @@ pub fn rawprogram_to_flash_plan(
     }
     let plan = FlashPlan {
         device_serial: device_serial.into(),
-        expected_codename: "mido".into(),
+        expected_codename: codename.into(),
+        operation: "edl.flash".into(),
         actions,
         erases_user_data: false,
         dry_run: true,
@@ -329,6 +332,7 @@ pub fn backup_partition(
 /// This library primitive is deliberately not registered as a desktop command until hardware
 /// compatibility and owner-approved confirmation UX are implemented for a specific profile.
 pub struct EdlWriteRequest<'a> {
+    pub codename: &'a str,
     pub loader: &'a Path,
     pub storage: StorageType,
     pub lun: u8,
@@ -343,17 +347,52 @@ pub fn write_partition_confirmed(
     request: EdlWriteRequest<'_>,
     confirmed: bool,
 ) -> Result<String, EdlError> {
-    write_partition_with(request, confirmed, run_qdl)
+    let profile = fckmi_devices::profile(request.codename)
+        .ok_or_else(|| EdlError::InvalidInput("device profile is unavailable".into()))?;
+    let expected_storage = match profile.storage.as_str() {
+        "eMMC" => StorageType::Emmc,
+        "UFS" => StorageType::Ufs,
+        _ => {
+            return Err(EdlError::InvalidInput(
+                "EDL storage type is unknown for the device profile".into(),
+            ));
+        }
+    };
+    if request.storage != expected_storage {
+        return Err(EdlError::InvalidInput(
+            "selected EDL storage type does not match the device profile".into(),
+        ));
+    }
+    write_partition_with_policy(
+        request,
+        confirmed,
+        &profile.allowed_operations,
+        &profile.allowed_partitions,
+        run_qdl,
+    )
 }
 
-fn write_partition_with(
+fn write_partition_with_policy(
     request: EdlWriteRequest<'_>,
     confirmed: bool,
+    allowed_operations: &[String],
+    allowed_partitions: &[String],
     execute: impl FnOnce(&[String]) -> Result<String, EdlError>,
 ) -> Result<String, EdlError> {
     if !confirmed {
         return Err(EdlError::InvalidInput(
             "explicit owner confirmation is required".into(),
+        ));
+    }
+    if !allowed_operations
+        .iter()
+        .any(|operation| operation == "edl.flash")
+        || !allowed_partitions
+            .iter()
+            .any(|partition| partition.eq_ignore_ascii_case(request.partition))
+    {
+        return Err(EdlError::InvalidInput(
+            "write is not allowed by the device profile".into(),
         ));
     }
     validate_loader(request.loader)?;
@@ -471,6 +510,7 @@ mod tests {
 
     fn write_request<'a>(fixture: &'a WriteFixture, digest: &'a str) -> EdlWriteRequest<'a> {
         EdlWriteRequest {
+            codename: "mido",
             loader: &fixture.loader,
             storage: StorageType::Emmc,
             lun: 0,
@@ -493,6 +533,7 @@ mod tests {
     fn writes_require_explicit_confirmation() {
         let result = write_partition_confirmed(
             EdlWriteRequest {
+                codename: "mido",
                 loader: Path::new("missing-loader"),
                 storage: StorageType::Emmc,
                 lun: 0,
@@ -514,10 +555,16 @@ mod tests {
         let fixture = WriteFixture::new();
         let digest = fckmi_security::sha256_file(&fixture.image).unwrap();
         let mut captured = None;
-        let result = write_partition_with(write_request(&fixture, &digest), true, |args| {
-            captured = Some(args.to_vec());
-            Ok("mock qdl response".into())
-        })
+        let result = write_partition_with_policy(
+            write_request(&fixture, &digest),
+            true,
+            &["edl.flash".into()],
+            &["boot".into()],
+            |args| {
+                captured = Some(args.to_vec());
+                Ok("mock qdl response".into())
+            },
+        )
         .unwrap();
 
         assert_eq!(result, "mock qdl response");
@@ -538,10 +585,16 @@ mod tests {
     fn edl_write_blocks_bad_digest_or_partition_bound_before_backend_call() {
         let fixture = WriteFixture::new();
         let mut backend_calls = 0;
-        let result = write_partition_with(write_request(&fixture, &"0".repeat(64)), true, |_| {
-            backend_calls += 1;
-            Ok(String::new())
-        });
+        let result = write_partition_with_policy(
+            write_request(&fixture, &"0".repeat(64)),
+            true,
+            &["edl.flash".into()],
+            &["boot".into()],
+            |_| {
+                backend_calls += 1;
+                Ok(String::new())
+            },
+        );
         assert!(
             matches!(result, Err(EdlError::InvalidInput(message)) if message.contains("SHA-256"))
         );
@@ -550,10 +603,16 @@ mod tests {
         let digest = fckmi_security::sha256_file(&fixture.image).unwrap();
         let mut request = write_request(&fixture, &digest);
         request.partition_size = 1;
-        let result = write_partition_with(request, true, |_| {
-            backend_calls += 1;
-            Ok(String::new())
-        });
+        let result = write_partition_with_policy(
+            request,
+            true,
+            &["edl.flash".into()],
+            &["boot".into()],
+            |_| {
+                backend_calls += 1;
+                Ok(String::new())
+            },
+        );
         assert!(
             matches!(result, Err(EdlError::InvalidInput(message)) if message.contains("exceeds the partition"))
         );
@@ -600,11 +659,14 @@ mod tests {
                 size_bytes: 512,
             },
         ];
+        let allowed_partitions = vec!["boot".to_owned(), "system".to_owned()];
         let plan = rawprogram_to_flash_plan(
             &entries,
             &image_root,
             &live_gpt,
             "mido-edl-serial",
+            "mido",
+            &allowed_partitions,
             &fixture.loader,
             StorageType::Emmc,
             0,
@@ -622,6 +684,8 @@ mod tests {
             &image_root,
             &different_layout,
             "mido-edl-serial",
+            "mido",
+            &allowed_partitions,
             &fixture.loader,
             StorageType::Emmc,
             0,
@@ -636,6 +700,8 @@ mod tests {
             &image_root,
             &live_gpt,
             "mido-edl-serial",
+            "mido",
+            &allowed_partitions,
             &fixture.loader,
             StorageType::Emmc,
             0,

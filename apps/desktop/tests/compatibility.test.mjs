@@ -17,6 +17,8 @@ test('catalog has no MediaTek-only profiles and never claims unknown layout fact
   assert.ok(index.devices.every((row) => row.support_status === 'experimental' || row.codename === 'mido'));
   assert.ok(index.devices.every((row) => row.avb === 'unknown' && row.anti_rollback === 'unknown'));
   assert.ok(index.devices.every((row) => row.firmware_catalog.edl_programmers.length === 0));
+  assert.ok(index.devices.every((row) => row.allowed_partitions.length === 0));
+  assert.ok(index.devices.every((row) => !row.allowed_operations.some((operation) => operation.endsWith('.flash') || operation.endsWith('.restore'))));
 });
 
 test('app and website consume byte-identical compatibility data', async () => {
