@@ -44,6 +44,16 @@ struct FlashExecutionResult {
     partition: String,
 }
 
+#[derive(Serialize, Clone)]
+struct FastbootActionProgress {
+    index: usize,
+    total: usize,
+    kind: String,
+    partition: String,
+    status: String,
+    detail: Option<String>,
+}
+
 fn profile_operation(
     codename: &str,
     operation: &str,
@@ -318,6 +328,7 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
 
 #[tauri::command]
 fn execute_fastboot_flash(
+    app: tauri::AppHandle,
     reviewed_review: FlashReview,
     confirmation_serial: String,
 ) -> Result<FlashExecutionResult, String> {
@@ -446,7 +457,24 @@ fn execute_fastboot_flash(
     let mut executable_plan = reviewed_plan;
     executable_plan.dry_run = false;
     let log = fastboot
-        .execute_confirmed(&executable_plan, &device, true)
+        .execute_confirmed_with_system_progress(
+            &executable_plan,
+            &device,
+            true,
+            |index, total, action, status, detail| {
+                let _ = app.emit(
+                    "fastboot-action-progress",
+                    FastbootActionProgress {
+                        index,
+                        total,
+                        kind: format!("{:?}", action.kind),
+                        partition: action.partition.clone(),
+                        status: status.to_owned(),
+                        detail: detail.map(str::to_owned),
+                    },
+                );
+            },
+        )
         .map_err(|error| error.to_string())?;
     tracing::info!(serial = %executable_plan.device_serial, partition = %partition_name, "Confirmed Fastboot flash completed");
     Ok(FlashExecutionResult {
