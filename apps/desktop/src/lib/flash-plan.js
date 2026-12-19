@@ -4,6 +4,10 @@ export function profileAllows(profiles, codename, operation) {
   return profile?.allowed_operations?.includes(operation) ?? false;
 }
 
+export function firmwareDownloadEnabled(record) {
+  return typeof record?.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(record.sha256);
+}
+
 export function fastbootPlanAllowed(plan, profiles) {
   if (!plan?.dry_run || !Array.isArray(plan.actions) || plan.actions.length === 0) return false;
   const profile = profiles.find((item) => item.codename === plan.expected_codename
