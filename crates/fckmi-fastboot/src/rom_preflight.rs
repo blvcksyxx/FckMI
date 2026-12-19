@@ -60,6 +60,13 @@ pub fn check_rom_compatibility(
             || action.partition.ends_with("_b")
     });
     let slot_count = layout.slot_count;
+    let live_ab_evidence = matches!(
+        layout.current_slot.as_deref(),
+        Some("a" | "b" | "_a" | "_b")
+    ) || layout
+        .partitions
+        .iter()
+        .any(|partition| partition.has_slot == Some(true));
     let mut blockers = Vec::new();
 
     if layout.product.as_deref() != Some(profile.codename.as_str()) {
@@ -90,15 +97,26 @@ pub fn check_rom_compatibility(
         ("yes", Some(false)) | ("no", Some(true)) => blockers.push("AVB/secure state conflicts with the device profile".into()),
         _ => blockers.push("AVB and secure-boot compatibility is unknown".into()),
     }
-    if profile.ab_slots == "unknown" || slot_count.is_none() {
-        blockers.push("Slot layout is not confirmed by both profile and bootloader".into());
-    } else if (has_slot_operations || profile.ab_slots == "yes")
-        && slot_count.is_some_and(|count| count < 2)
-    {
+    match profile.ab_slots.as_str() {
+        "unknown" => {
+            blockers.push("Slot layout is not confirmed by both profile and bootloader".into())
+        }
+        "yes" if slot_count.is_some_and(|count| count < 2) => blockers
+            .push("ROM script requires A/B slots, but the device reports fewer than two".into()),
+        "yes" if slot_count.is_none() && !live_ab_evidence => {
+            blockers.push("Slot layout is not confirmed by both profile and bootloader".into())
+        }
+        "no" if slot_count.is_some_and(|count| count >= 2) || live_ab_evidence => {
+            blockers.push("Live slot count conflicts with the device profile".into());
+        }
+        "no" if slot_count.is_none() => {
+            blockers.push("Slot layout is not confirmed by both profile and bootloader".into());
+        }
+        _ => {}
+    }
+    if has_slot_operations && !live_ab_evidence && slot_count.is_none_or(|count| count < 2) {
         blockers
             .push("ROM script requires A/B slots, but the device reports fewer than two".into());
-    } else if profile.ab_slots == "no" && slot_count.is_some_and(|count| count >= 2) {
-        blockers.push("Live slot count conflicts with the device profile".into());
     }
 
     let mut layout_compatible = true;
@@ -353,6 +371,31 @@ mod tests {
             &FlashTarget::Fastboot,
             &[action()],
             &layout(None),
+            &profile,
+        );
+        assert!(
+            result.can_flash(),
+            "unexpected blockers: {:?}",
+            result.blockers
+        );
+    }
+
+    #[test]
+    fn current_slot_is_direct_ab_evidence_when_count_is_not_reported() {
+        let mut profile = fckmi_devices::profile("mido").unwrap();
+        profile.anti_rollback = "no".into();
+        profile.avb = "no".into();
+        profile.ab_slots = "yes".into();
+        profile.partition_scheme = "A/B".into();
+        let mut live = layout(None);
+        live.slot_count = None;
+        live.current_slot = Some("a".into());
+        let result = check_rom_compatibility(
+            Path::new("/tmp/mido_global_V14.0.1.0.MGGMIXM"),
+            Some("global"),
+            &FlashTarget::Fastboot,
+            &[action()],
+            &live,
             &profile,
         );
         assert!(
