@@ -8,6 +8,16 @@ use tokio::{
     io::{AsyncSeekExt, AsyncWriteExt},
 };
 
+#[derive(Clone, Copy)]
+struct DownloadRuntimeOptions {
+    allow_loopback_http_for_test: bool,
+}
+
+struct DownloadLimits {
+    expected_size: Option<u64>,
+    max_bytes: u64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DownloadReport {
     pub path: PathBuf,
@@ -44,6 +54,16 @@ pub enum DownloadError {
     Cancelled,
     #[error("File operation failed: {0}")]
     Io(#[from] std::io::Error),
+}
+
+fn is_https_or_test_loopback(url: &reqwest::Url, allow_loopback_http_for_test: bool) -> bool {
+    if url.scheme() == "https" {
+        return true;
+    }
+    cfg!(test)
+        && allow_loopback_http_for_test
+        && url.scheme() == "http"
+        && matches!(url.host_str(), Some("127.0.0.1" | "localhost"))
 }
 
 /// Downloads to a persistent `.part` file and resumes with HTTP Range when supported.
@@ -102,15 +122,45 @@ where
     F: Fn(u64, Option<u64>) + Send + Sync,
     C: Fn() -> bool + Send + Sync,
 {
+    download_resumable_with_progress_and_cancel_inner(
+        url,
+        destination,
+        expected_sha256,
+        DownloadLimits {
+            expected_size,
+            max_bytes,
+        },
+        progress,
+        should_cancel,
+        DownloadRuntimeOptions {
+            allow_loopback_http_for_test: false,
+        },
+    )
+    .await
+}
+
+async fn download_resumable_with_progress_and_cancel_inner<F, C>(
+    url: &str,
+    destination: impl AsRef<Path>,
+    expected_sha256: Option<&str>,
+    limits: DownloadLimits,
+    progress: F,
+    should_cancel: C,
+    runtime: DownloadRuntimeOptions,
+) -> Result<DownloadReport, DownloadError>
+where
+    F: Fn(u64, Option<u64>) + Send + Sync,
+    C: Fn() -> bool + Send + Sync,
+{
     if should_cancel() {
         return Err(DownloadError::Cancelled);
     }
     let url =
         reqwest::Url::parse(url).map_err(|error| DownloadError::InvalidUrl(error.to_string()))?;
-    if url.scheme() != "https" {
+    if !is_https_or_test_loopback(&url, runtime.allow_loopback_http_for_test) {
         return Err(DownloadError::InsecureUrl);
     }
-    if max_bytes == 0 {
+    if limits.max_bytes == 0 {
         return Err(DownloadError::TooLarge);
     }
     if let Some(hash) = expected_sha256 {
@@ -118,6 +168,8 @@ where
             return Err(DownloadError::InvalidChecksum);
         }
     }
+
+    crate::tls::ensure_rustls_provider();
 
     let destination = destination.as_ref();
     let parent = destination
@@ -141,7 +193,7 @@ where
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => 0,
         Err(error) => return Err(error.into()),
     };
-    if existing_size > max_bytes {
+    if existing_size > limits.max_bytes {
         return Err(DownloadError::TooLarge);
     }
 
@@ -166,7 +218,7 @@ where
             }
         }
     };
-    if response.url().scheme() != "https" {
+    if !is_https_or_test_loopback(response.url(), runtime.allow_loopback_http_for_test) {
         return Err(DownloadError::InsecureUrl);
     }
 
@@ -192,7 +244,7 @@ where
 
     let response_size = response.content_length().unwrap_or(0);
     let base_size = if append { existing_size } else { 0 };
-    if base_size.saturating_add(response_size) > max_bytes {
+    if base_size.saturating_add(response_size) > limits.max_bytes {
         return Err(DownloadError::TooLarge);
     }
 
@@ -223,7 +275,7 @@ where
         received = received
             .checked_add(chunk.len() as u64)
             .ok_or(DownloadError::TooLarge)?;
-        if base_size.saturating_add(received) > max_bytes {
+        if base_size.saturating_add(received) > limits.max_bytes {
             return Err(DownloadError::TooLarge);
         }
         file.write_all(&chunk).await?;
@@ -236,7 +288,7 @@ where
         return Err(DownloadError::SizeMismatch);
     }
     let total_bytes = base_size.saturating_add(received);
-    if expected_size.is_some_and(|size| size != total_bytes) {
+    if limits.expected_size.is_some_and(|size| size != total_bytes) {
         return Err(DownloadError::SizeMismatch);
     }
     let digest = fckmi_security::sha256_file(&partial)?;
@@ -257,6 +309,15 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::{
+        io::{BufRead, BufReader, Write},
+        net::TcpListener,
+        sync::{
+            atomic::{AtomicBool, Ordering},
+            Arc,
+        },
+        thread,
+    };
 
     #[tokio::test]
     async fn cancellation_before_start_does_not_touch_destination_or_network() {
@@ -279,5 +340,117 @@ mod tests {
         .await;
         assert!(matches!(result, Err(DownloadError::Cancelled)));
         assert!(!destination.exists());
+    }
+
+    #[tokio::test]
+    async fn interrupted_stream_resumes_partial_file_and_verifies_final_digest() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = thread::spawn(move || {
+            let (mut first, _) = listener.accept().unwrap();
+            let mut first_request = BufReader::new(first.try_clone().unwrap());
+            let mut line = String::new();
+            let _ = first_request.read_line(&mut line);
+            loop {
+                line.clear();
+                if first_request.read_line(&mut line).unwrap() == 0 || line == "\r\n" {
+                    break;
+                }
+            }
+            first
+                .write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\nConnection: close\r\n\r\nabcd",
+                )
+                .unwrap();
+            first.flush().unwrap();
+            thread::sleep(Duration::from_millis(500));
+            let _ = first.write_all(b"efghij");
+            let _ = first.flush();
+
+            let (mut resumed, _) = listener.accept().unwrap();
+            let mut request = BufReader::new(resumed.try_clone().unwrap());
+            let mut line = String::new();
+            let _ = request.read_line(&mut line);
+            let mut range = None;
+            loop {
+                line.clear();
+                if request.read_line(&mut line).unwrap() == 0 || line == "\r\n" {
+                    break;
+                }
+                if line.to_ascii_lowercase().starts_with("range:") {
+                    range = Some(line.trim().to_owned());
+                }
+            }
+            assert_eq!(range.as_deref(), Some("range: bytes=4-"));
+            resumed
+                .write_all(b"HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 4-9/10\r\nContent-Length: 6\r\nConnection: close\r\n\r\nefghij")
+                .unwrap();
+            resumed.flush().unwrap();
+        });
+
+        let destination = std::env::temp_dir().join(format!(
+            "fckmi-download-resume-{}.zip",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let progress_cancelled = cancelled.clone();
+        let first = download_resumable_with_progress_and_cancel_inner(
+            &format!("http://{address}/firmware.zip"),
+            &destination,
+            Some("72399361da6a7754fec986dca5b7cbaf1c810a28ded4abaf56b2106d06cb78b0"),
+            DownloadLimits {
+                expected_size: Some(10),
+                max_bytes: 1024,
+            },
+            move |bytes, _| {
+                if bytes >= 4 {
+                    progress_cancelled.store(true, Ordering::Relaxed);
+                }
+            },
+            {
+                let cancelled = cancelled.clone();
+                move || cancelled.load(Ordering::Relaxed)
+            },
+            DownloadRuntimeOptions {
+                allow_loopback_http_for_test: true,
+            },
+        )
+        .await;
+        assert!(matches!(first, Err(DownloadError::Cancelled)));
+        assert!(!destination.exists());
+        assert_eq!(
+            fs::read(destination.with_file_name(format!(
+                "{}.part",
+                destination.file_name().unwrap().to_string_lossy()
+            )))
+            .await
+            .unwrap(),
+            b"abcd"
+        );
+
+        let resumed = download_resumable_with_progress_and_cancel_inner(
+            &format!("http://{address}/firmware.zip"),
+            &destination,
+            Some("72399361da6a7754fec986dca5b7cbaf1c810a28ded4abaf56b2106d06cb78b0"),
+            DownloadLimits {
+                expected_size: Some(10),
+                max_bytes: 1024,
+            },
+            |_, _| {},
+            || false,
+            DownloadRuntimeOptions {
+                allow_loopback_http_for_test: true,
+            },
+        )
+        .await
+        .unwrap();
+        server.join().unwrap();
+        assert_eq!(resumed.bytes, 10);
+        assert!(resumed.checksum_verified);
+        assert_eq!(fs::read(&destination).await.unwrap(), b"abcdefghij");
+        fs::remove_file(destination).await.unwrap();
     }
 }

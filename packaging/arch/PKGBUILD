@@ -1,6 +1,6 @@
 pkgname=fckmi
 pkgver=0.1.0
-pkgrel=13
+pkgrel=14
 pkgdesc='Open-source Xiaomi and Redmi Qualcomm device service utility'
 arch=('x86_64')
 url='https://fckmi.blvcksyxx.xyz'
