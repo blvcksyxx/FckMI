@@ -1,15 +1,28 @@
 # Changelog
 
-## 0.1.0 — development snapshot
+## v0.1.0-alpha.1 — 2026-12-19
 
-- Added modular Rust workspace and Tauri 2 / Svelte desktop shell.
-- Added Fastboot device discovery using official Android Platform-Tools.
-- Connected one-partition Fastboot writes to the GUI through reviewed FlashPlans, exact serial confirmation, identity/size revalidation, and SHA-256 verification.
-- Added Qualcomm EDL/ramdump USB detection, qdl-rs GPT reads, partition backup, and SHA-256 verification.
-- Added signed Ed25519 catalog updates, pinned public-key verification, rollback rejection, and verified local caching.
-- Added bounded ZIP/TAR/TGZ import with traversal and link rejection, plus native file selection.
-- Added resumable HTTPS firmware downloads with progress, file-size limits, and SHA-256 verification when the upstream catalog supplies a trusted digest.
-- Added a device profile for Xiaomi Redmi Note 4 / 4X Snapdragon (`mido`).
-- Added official MIUI 11 Global Fastboot and Recovery upstream entries, plus crDroid 7.15 metadata for `mido`.
-- Added English/Russian desktop labels, branding, a static website, Linux/Windows CI, and Linux/Windows package jobs.
-- Fastboot and constrained single-partition EDL writes require an explicit reviewed plan and owner confirmation; EDL erase/bulk writes remain unavailable. No physical device tests have been performed. Stable release remains blocked on hardware testing.
+First public alpha for community feedback.
+
+### Added
+
+- Fastboot ROM review binds imported scripts and images to their original archive. The archive digest must match a signed catalog record for the same device and Fastboot installation method; extracted files are rechecked at review and again before execution.
+- Firmware downloads require a well-formed trusted SHA-256 from the signed catalog.
+- Fastboot preflight exposes archive-authenticity, region, Anti-Rollback, AVB, slot, Fastbootd, and live partition-layout blockers. Unknown or conflicting facts keep writing blocked.
+- RU/EN messages explain ROM-authenticity and AVB blockers.
+
+### Validation
+
+- GitHub Actions passed Rust formatting, Clippy, workspace tests, release compilation on Linux and Windows, frontend checks/tests/build, and Linux `.deb` and Windows NSIS packaging.
+- These are software/CI results. No full ROM flash has been performed or confirmed on physical hardware.
+
+### Known limitations
+
+- This is an alpha. It is not a declaration of complete device support or a stable release.
+- The signed catalog currently has no trusted SHA-256 for a Fastboot ROM for mido. Existing Recovery ZIP checksums do not authenticate Fastboot archives, so full-ROM writing remains blocked.
+- AVB signature chains and rollback metadata are not cryptographically verified against a trusted device-specific root key. AVB-capable or unknown profiles remain blocked.
+- mido boot, recovery, and vendor partition sizes are still unavailable from live Fastboot facts. No fallback sizes are used.
+- Device profiles grant no unvalidated write operations. EDL requires an authorized programmer and hardware validation; authorization checks are not bypassed.
+- No GPT read, EDL backup, or physical partition write has been recorded for this release.
+
+See [IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the detailed status and hardware-session record.
