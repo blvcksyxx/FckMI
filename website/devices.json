@@ -4064,6 +4064,57 @@
       "allowed_partitions": []
     },
     {
+      "codename": "creek",
+      "marketing_names": [
+        "REDMI 15 (4G)"
+      ],
+      "model_numbers": [
+        "25062RN2DA",
+        "25062RN2DY",
+        "25062RN2DE",
+        "25062RN2DL"
+      ],
+      "regions": [
+        "Global",
+        "Europe",
+        "Latin America"
+      ],
+      "soc": "Snapdragon 685",
+      "storage": "UFS",
+      "partition_scheme": "unknown",
+      "dynamic_partitions": "unknown",
+      "fastbootd": "unknown",
+      "ab_slots": "unknown",
+      "anti_rollback": "unknown",
+      "avb": "unknown",
+      "support_status": "experimental",
+      "verified_operations": [],
+      "firmware_catalog": {
+        "official_roms": [],
+        "custom_roms": [],
+        "edl_programmers": []
+      },
+      "rom_metadata_status": "No installable ROM source is curated for this profile yet",
+      "source": {
+        "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
+        "soc_and_storage": "https://www.mi.com/global/product/redmi-15/specs/",
+        "chipset_note": "Xiaomi confirms Snapdragon 685 and UFS 2.2 on REDMI 15; MobileModels lists the four regional model identifiers. Partition layout, AVB, anti-rollback, and ROM compatibility have not been established.",
+        "launch_year": 2025,
+        "source_kind": "Xiaomi primary specification and MobileModels regional identity index"
+      },
+      "allowed_operations": [
+        "fastboot.discover",
+        "fastboot.read_identity",
+        "fastboot.read_partition_sizes",
+        "fastboot.read_unlock_state",
+        "edl.enumerate",
+        "edl.read_gpt",
+        "edl.backup",
+        "edl.review_flash_plan"
+      ],
+      "allowed_partitions": []
+    },
+    {
       "codename": "mist",
       "marketing_names": [
         "Redmi Note 17 5G"
