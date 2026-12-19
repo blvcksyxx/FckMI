@@ -1291,6 +1291,29 @@ fn cancel_firmware_download(
     Ok(())
 }
 
+fn calculate_recovery_archive_sha256(path: &Path) -> Result<String, String> {
+    if path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_none_or(|extension| !extension.eq_ignore_ascii_case("zip"))
+    {
+        return Err("Select a Recovery ZIP archive".into());
+    }
+    let path = path
+        .canonicalize()
+        .map_err(|error| format!("Cannot access archive: {error}"))?;
+    let metadata = std::fs::metadata(&path).map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > 4 * 1024 * 1024 * 1024 {
+        return Err("Archive must be a non-empty regular file no larger than 4 GiB".into());
+    }
+    fckmi_security::sha256_file(&path).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn hash_recovery_archive(path: String) -> Result<String, String> {
+    calculate_recovery_archive_sha256(Path::new(&path))
+}
+
 fn main() {
     let _ = tracing_subscriber::fmt()
         .with_max_level(tracing::Level::INFO)
@@ -1331,9 +1354,53 @@ fn main() {
             analyze_fastboot_script,
             import_firmware,
             download_firmware,
-            cancel_firmware_download
+            cancel_firmware_download,
+            hash_recovery_archive
         ])
         .plugin(tauri_plugin_dialog::init())
         .run(tauri::generate_context!())
         .expect("error while running FckMI desktop application");
+}
+
+#[cfg(test)]
+mod recovery_archive_tests {
+    use super::calculate_recovery_archive_sha256;
+    use std::{fs, path::PathBuf, time::SystemTime};
+
+    fn fixture() -> (PathBuf, PathBuf) {
+        let nonce = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!("fckmi-recovery-hash-{nonce}"));
+        fs::create_dir_all(&directory).unwrap();
+        let archive = directory.join("rom.zip");
+        fs::write(&archive, b"fixture zip bytes").unwrap();
+        (directory, archive)
+    }
+
+    #[test]
+    fn hashes_nonempty_zip_and_rejects_other_files_and_empty_archives() {
+        let (directory, archive) = fixture();
+        let digest = calculate_recovery_archive_sha256(&archive).unwrap();
+        assert_eq!(digest.len(), 64);
+
+        let image = directory.join("boot.img");
+        fs::write(&image, b"image").unwrap();
+        assert!(calculate_recovery_archive_sha256(&image).is_err());
+
+        let empty_archive = directory.join("empty.zip");
+        fs::write(&empty_archive, []).unwrap();
+        assert!(calculate_recovery_archive_sha256(&empty_archive).is_err());
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn recovery_archive_sha256_is_stable_for_the_selected_file() {
+        let (directory, archive) = fixture();
+        let first = calculate_recovery_archive_sha256(&archive).unwrap();
+        let second = calculate_recovery_archive_sha256(&archive).unwrap();
+        assert_eq!(first, second);
+        fs::remove_dir_all(directory).unwrap();
+    }
 }

@@ -57,7 +57,10 @@
   let recoveryGuide: Firmware | null = null;
   let recoveryDeviceConfirmed = false;
   let recoveryInstructionsConfirmed = false;
-  let recoveryArchiveConfirmed = false;
+  let recoveryArchivePath = '';
+  let recoveryArchiveSha256 = '';
+  let recoveryArchiveStatus = '';
+  let recoveryArchiveAcknowledged = false;
   let catalogBusy = false;
   let catalogStatus = '';
   let backendAvailable = false;
@@ -78,6 +81,9 @@
   $: t = copy[lang];
   $: filteredFirmware = filterFirmwareRecords(firmware, query);
   $: filteredPartitions = filterPartitions(edlPartitions, partitionQuery);
+  $: recoveryArchiveAccepted = Boolean(recoveryArchiveSha256) && (recoveryGuide?.sha256
+    ? recoveryArchiveSha256.toLowerCase() === recoveryGuide.sha256.toLowerCase()
+    : recoveryArchiveAcknowledged);
   const flashCopy = {
     en: { selectDevice: 'Select Fastboot device', selectImage: 'Choose .img file', partition: 'Target partition', prepare: 'Prepare dry-run', confirmTitle: 'Review Fastboot write', execute: 'Write reviewed image', cancel: 'Cancel review', typeSerial: 'Type the exact device serial', warning: 'The SHA-256 protects against file changes; it does not prove the image is compatible. Flash only an image verified for mido and this partition.', unlock: 'The bootloader must be confirmed unlocked.', allowed: 'Only boot, recovery, system and vendor are enabled in this review flow.' },
     ru: { selectDevice: 'Выберите Fastboot-устройство', selectImage: 'Выбрать файл .img', partition: 'Целевой раздел', prepare: 'Проверить план (dry-run)', confirmTitle: 'Проверка записи Fastboot', execute: 'Записать проверенный образ', cancel: 'Отменить проверку', typeSerial: 'Введите точный серийный номер устройства', warning: 'SHA-256 защищает файл от подмены после проверки, но не подтверждает совместимость. Используйте образ, проверенный для mido и этого раздела.', unlock: 'Загрузчик должен быть подтверждён как разблокированный.', allowed: 'В этом сценарии доступны только boot, recovery, system и vendor.' }
@@ -161,7 +167,32 @@
     recoveryGuide = record;
     recoveryDeviceConfirmed = false;
     recoveryInstructionsConfirmed = false;
-    recoveryArchiveConfirmed = false;
+    recoveryArchivePath = '';
+    recoveryArchiveSha256 = '';
+    recoveryArchiveStatus = '';
+    recoveryArchiveAcknowledged = false;
+  }
+  async function selectRecoveryArchive() {
+    const selected = await open({ multiple: false, directory: false, filters: [{ name: 'Recovery ZIP', extensions: ['zip'] }] });
+    if (typeof selected !== 'string' || !recoveryGuide) return;
+    recoveryArchivePath = selected;
+    recoveryArchiveSha256 = '';
+    recoveryArchiveAcknowledged = false;
+    try {
+      recoveryArchiveSha256 = await invoke<string>('hash_recovery_archive', { path: selected });
+      const expected = recoveryGuide.sha256?.trim().toLowerCase();
+      if (expected) {
+        recoveryArchiveStatus = recoveryArchiveSha256.toLowerCase() === expected
+          ? (lang === 'ru' ? 'SHA-256 совпадает с опубликованным источником.' : 'SHA-256 matches the published upstream checksum.')
+          : (lang === 'ru' ? 'ОШИБКА: SHA-256 не совпадает с источником; не используйте этот архив.' : 'ERROR: SHA-256 does not match upstream; do not use this archive.');
+      } else {
+        recoveryArchiveStatus = lang === 'ru'
+          ? 'Источник не публикует SHA-256. Вычисленный хеш ниже идентифицирует файл, но не подтверждает его подлинность.'
+          : 'The source publishes no SHA-256. The computed hash below identifies this file but does not authenticate it.';
+      }
+    } catch (e) {
+      recoveryArchiveStatus = String(e);
+    }
   }
   async function importLocalFirmware() {
     if (!isTauri()) { error = t.downloadNeedsDesktop; return; }
@@ -451,8 +482,10 @@
           {#if recoveryGuide}<div class="flash-review" aria-live="polite"><h3>{recoveryGuide.rom_name} · {recoveryGuide.version}</h3><p>{recoveryGuide.codename} · Android {recoveryGuide.android_version}</p><p class="firmware-warning">{recoveryGuide.known_issues.join(' ')}</p>
             <label class="confirm-serial"><input type="checkbox" bind:checked={recoveryDeviceConfirmed} disabled={!devices.some((device) => device.codename === 'mido')}/>{lang === 'ru' ? 'Fastboot обнаружил именно mido (подключённый профиль mido)' : 'Fastboot detected this device as mido (connected mido profile)'}</label>
             <label class="confirm-serial"><input type="checkbox" bind:checked={recoveryInstructionsConfirmed}/>{lang === 'ru' ? 'Я прочитал инструкции проекта для этой версии и подтвердил требования к recovery и базовой прошивке' : 'I read the project instructions for this release and confirmed its recovery and firmware-base requirements'}</label>
-            <label class="confirm-serial"><input type="checkbox" bind:checked={recoveryArchiveConfirmed}/>{lang === 'ru' ? `Я проверил ZIP ${recoveryGuide.sha256 ? 'по опубликованному SHA-256' : '(источник не публикует SHA-256)'}` : `I verified the ZIP ${recoveryGuide.sha256 ? 'against its published SHA-256' : '(the source does not publish SHA-256)'}`}</label>
-            <div class="partition-controls"><button class="button secondary" onclick={() => recoveryGuide && downloadFirmware(recoveryGuide)} disabled={downloadBusy}><Download size={14}/>{downloadBusy ? t.downloading : t.download}</button><a class="button primary" href={recoveryGuide.source_url} target="_blank" rel="noreferrer" aria-disabled={!recoveryDeviceConfirmed || !recoveryInstructionsConfirmed || !recoveryArchiveConfirmed} onclick={(event) => { if (!recoveryDeviceConfirmed || !recoveryInstructionsConfirmed || !recoveryArchiveConfirmed) event.preventDefault(); }}>{lang === 'ru' ? 'Открыть источник и инструкции ↗' : 'Open upstream source and instructions ↗'}</a><button class="button secondary" onclick={() => recoveryGuide = null}>{lang === 'ru' ? 'Сбросить' : 'Reset'}</button></div>
+            <div class="partition-controls"><button class="button secondary" onclick={selectRecoveryArchive}>{recoveryArchivePath ? recoveryArchivePath.split(/[\\/]/).pop() : (lang === 'ru' ? 'Выбрать Recovery ZIP и проверить SHA-256' : 'Choose Recovery ZIP and check SHA-256')}</button><button class="button secondary" onclick={() => recoveryGuide && downloadFirmware(recoveryGuide)} disabled={downloadBusy}><Download size={14}/>{downloadBusy ? t.downloading : t.download}</button></div>
+            {#if recoveryArchiveSha256}<p><strong>SHA-256:</strong> <code>{recoveryArchiveSha256}</code></p>{/if}{#if recoveryArchiveStatus}<p class:firmware-warning={recoveryGuide.sha256 && recoveryArchiveSha256.toLowerCase() !== recoveryGuide.sha256.toLowerCase()} role="status">{recoveryArchiveStatus}</p>{/if}
+            {#if !recoveryGuide.sha256 && recoveryArchiveSha256}<label class="confirm-serial"><input type="checkbox" bind:checked={recoveryArchiveAcknowledged}/>{lang === 'ru' ? 'Я понимаю, что источник не опубликовал контрольный SHA-256 и вычисленный локальный хеш не доказывает подлинность ZIP' : 'I understand the source did not publish a trusted SHA-256 and this locally computed hash does not prove the ZIP is authentic'}</label>{/if}
+            <div class="partition-controls">{#if recoveryDeviceConfirmed && recoveryInstructionsConfirmed && recoveryArchiveAccepted}<a class="button primary" href={recoveryGuide.source_url} target="_blank" rel="noreferrer">{lang === 'ru' ? 'Открыть источник и инструкции ↗' : 'Open upstream source and instructions ↗'}</a>{:else}<button class="button primary" disabled>{lang === 'ru' ? 'Сначала завершите проверки' : 'Complete the checks first'}</button>{/if}<button class="button secondary" onclick={() => startRecoveryGuide(recoveryGuide!)}>{lang === 'ru' ? 'Сбросить' : 'Reset'}</button></div>
             <p class="muted">{lang === 'ru' ? 'Никакие команды записи не выполняются. Если источник не подтверждает совместимость, остановитесь.' : 'No write commands are run. Stop if upstream does not confirm compatibility.'}</p>
           </div>{/if}
         </section>
