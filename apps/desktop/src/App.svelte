@@ -76,6 +76,7 @@
     if (lang !== 'ru') return message;
     const fixed: Record<string, string> = {
       'Live Fastboot product does not match the selected device profile': 'Кодовое имя из Fastboot не совпадает с выбранным профилем устройства',
+      'ROM script and images are not proven to come from a trusted catalog archive': 'Скрипт и образы ROM не подтверждены доверенным архивом из подписанного каталога',
       'Bootloader is locked according to the live Fastboot layout': 'Fastboot сообщает, что загрузчик заблокирован',
       'ROM region does not match the device region': 'Регион ROM не совпадает с регионом устройства',
       'ROM or device region could not be determined': 'Не удалось определить регион ROM или устройства',
@@ -85,6 +86,10 @@
       'Secure device requires AVB metadata validation': 'Для защищённого устройства требуется проверка AVB-данных',
       'AVB/secure state conflicts with the device profile': 'Состояние AVB/secure противоречит профилю устройства',
       'AVB and secure-boot compatibility is unknown': 'Совместимость AVB и Secure Boot неизвестна',
+      'AVB chain signatures and rollback metadata have not been cryptographically verified': 'Подписи цепочки AVB и индексы отката не прошли криптографическую проверку',
+      'The profile says AVB is absent but the ROM contains vbmeta images': 'Профиль указывает отсутствие AVB, но в ROM найдены образы vbmeta',
+      'The AVB-capable profile requires vbmeta images': 'Профиль с поддержкой AVB требует образы vbmeta',
+      'AVB support is unknown for this device profile': 'Поддержка AVB в профиле устройства неизвестна',
       'Slot layout is not confirmed by both profile and bootloader': 'Разметка слотов не подтверждена профилем и загрузчиком',
       'ROM script requires A/B slots, but the device reports fewer than two': 'Скрипту ROM нужны слоты A/B, но устройство сообщает меньше двух',
       'Live slot count conflicts with the device profile': 'Число слотов устройства противоречит профилю',
