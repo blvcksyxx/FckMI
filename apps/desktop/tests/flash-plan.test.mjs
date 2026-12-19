@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fastbootPlanAllowed, fastbootReviewAllowed, profileAllows } from '../src/lib/flash-plan.js';
+
+const plan = {
+  expected_codename: 'alias-mido',
+  operation: 'fastboot.flash_rom',
+  dry_run: true,
+  actions: [{ kind: 'flash', partition: 'boot' }]
+};
+
+test('preparing a ROM FlashPlan does not grant its writes', () => {
+  const profile = { codename: 'mido', codename_aliases: ['alias-mido'], allowed_operations: [], allowed_partitions: [] };
+  assert.equal(profileAllows([profile], 'alias-mido', 'fastboot.flash_rom'), false);
+  assert.equal(fastbootPlanAllowed(plan, [profile]), false);
+  assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers: [] } }, [profile]), false);
+});
+
+test('write review requires both an operation grant and a partition grant', () => {
+  const profile = {
+    codename: 'mido',
+    codename_aliases: ['alias-mido'],
+    allowed_operations: ['fastboot.flash_rom'],
+    allowed_partitions: []
+  };
+  assert.equal(fastbootPlanAllowed(plan, [profile]), false);
+  profile.allowed_partitions = ['Boot'];
+  assert.equal(fastbootPlanAllowed(plan, [profile]), true);
+  assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers: [] } }, [profile]), true);
+  assert.equal(fastbootReviewAllowed({ plan, rom_preflight: { blockers: ['unknown AVB'] } }, [profile]), false);
+});
+
+test('plans fail closed for unknown profiles, empty actions and executable submissions', () => {
+  const profile = { codename: 'mido', allowed_operations: ['fastboot.flash_rom'], allowed_partitions: ['boot'] };
+  assert.equal(fastbootPlanAllowed(plan, []), false);
+  assert.equal(fastbootPlanAllowed({ ...plan, actions: [] }, [profile]), false);
+  assert.equal(fastbootPlanAllowed({ ...plan, dry_run: false }, [profile]), false);
+  assert.equal(fastbootPlanAllowed({ ...plan, actions: [{ kind: 'shell', partition: 'boot' }] }, [profile]), false);
+});

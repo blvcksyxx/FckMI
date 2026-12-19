@@ -5,6 +5,7 @@
   import { open } from '@tauri-apps/plugin-dialog';
   import { filterFirmwareForDevice } from './lib/catalog.js';
   import { filterDeviceProfiles } from './lib/compatibility.js';
+  import { fastbootPlanAllowed as isFastbootPlanAllowed, fastbootReviewAllowed as isFastbootReviewAllowed, profileAllows as deviceProfileAllows } from './lib/flash-plan.js';
   import { exportPartitionCsv, filterPartitions } from './lib/partitions.js';
   import { Activity, Archive, ArrowDownToLine, BookOpen, Cable, Check, ChevronDown, CircleHelp, Code2, Database, Download, FileArchive, Languages, LayoutDashboard, List, LockKeyhole, RotateCcw, Search, Settings, ShieldCheck, Smartphone, Terminal, TriangleAlert, Usb, X } from '@lucide/svelte';
   import bundledFirmware from './data/catalog.json';
@@ -63,17 +64,13 @@
   let edlDeviceCodename = 'mido';
   let edlConfirmedCodename = '';
   function profileAllows(codename: string | undefined, operation: string) {
-    const profile = deviceProfiles.find((item) => item.codename === codename || item.codename_aliases?.includes(codename ?? ''));
-    return profile?.allowed_operations?.includes(operation) ?? false;
+    return deviceProfileAllows(deviceProfiles, codename, operation);
   }
   function fastbootPlanAllowed(plan: FlashPlan) {
-    return plan.actions.every((action) => {
-      const operation = action.kind === 'flash' ? plan.operation : action.kind === 'erase' ? 'fastboot.erase' : action.kind === 'wipe_userdata' ? 'fastboot.wipe_data' : action.kind === 'set_active_slot' ? 'fastboot.set_active' : 'fastboot.reboot';
-      return profileAllows(plan.expected_codename, operation);
-    });
+    return isFastbootPlanAllowed(plan, deviceProfiles);
   }
   function fastbootReviewAllowed(review: FlashReview) {
-    return fastbootPlanAllowed(review.plan) && (!review.rom_preflight || review.rom_preflight.blockers.length === 0);
+    return isFastbootReviewAllowed(review, deviceProfiles);
   }
   function localizedPreflightBlocker(message: string) {
     if (lang !== 'ru') return message;
