@@ -1,0 +1,37 @@
+name: Sign firmware catalog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    environment: catalog-signing
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign with the pinned Ed25519 key
+        env:
+          FCKMI_CATALOG_SIGNING_KEY_PEM: ${{ secrets.FCKMI_CATALOG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${FCKMI_CATALOG_SIGNING_KEY_PEM:-}" ]]; then
+            echo "Configure FCKMI_CATALOG_SIGNING_KEY in the protected catalog-signing environment." >&2
+            exit 2
+          fi
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          umask 077
+          printf '%s' "$FCKMI_CATALOG_SIGNING_KEY_PEM" > "$key_file"
+          FCKMI_CATALOG_SIGNING_KEY="$key_file" scripts/sign_catalog.sh
+      - name: Upload signed catalog pair
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-firmware-catalog
+          path: |
+            catalog/firmware/index.json
+            catalog/firmware/index.sig
+          if-no-files-found: error
+          retention-days: 7

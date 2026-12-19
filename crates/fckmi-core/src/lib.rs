@@ -33,20 +33,15 @@ pub enum FlashTarget {
     },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FlashActionKind {
+    #[default]
     Flash,
     Erase,
     WipeUserdata,
     SetActiveSlot,
     Reboot,
-}
-
-impl Default for FlashActionKind {
-    fn default() -> Self {
-        Self::Flash
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
