@@ -2,6 +2,7 @@ use fckmi_core::{ConnectionMode, Device, FlashAction, FlashActionKind, FlashPlan
 use std::{path::PathBuf, process::Command};
 use thiserror::Error;
 
+pub mod rom_preflight;
 pub mod rom_script;
 
 #[derive(Debug, Clone, serde::Serialize)]

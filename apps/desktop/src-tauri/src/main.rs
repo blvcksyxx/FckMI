@@ -33,6 +33,8 @@ struct FlashReview {
     plan: FlashPlan,
     device_model: String,
     image_sha256: String,
+    rom_preflight: Option<fckmi_fastboot::rom_preflight::RomPreflight>,
+    rom_script_path: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -214,6 +216,8 @@ fn prepare_fastboot_flash(
         plan,
         device_model: device.model.unwrap_or_else(|| codename.to_owned()),
         image_sha256,
+        rom_preflight: None,
+        rom_script_path: None,
     })
 }
 
@@ -266,11 +270,33 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
         return Err("Fastboot must confirm that the bootloader is unlocked".into());
     }
 
+    let partition_names = parsed
+        .iter()
+        .filter(|action| {
+            matches!(
+                action.kind,
+                FlashActionKind::Flash | FlashActionKind::Erase | FlashActionKind::WipeUserdata
+            )
+        })
+        .map(|action| action.partition.clone())
+        .collect::<Vec<_>>();
+    let live_layout = fastboot
+        .inspect_layout(&serial, &partition_names)
+        .map_err(|error| error.to_string())?;
+    let device_region = fastboot.getvar(&serial, "region").ok();
+    let rom_preflight = fckmi_fastboot::rom_preflight::check_rom_compatibility(
+        root,
+        device_region.as_deref(),
+        &target,
+        &parsed,
+        &live_layout,
+        &profile,
+    );
     let plan = fckmi_fastboot::build_rom_flash_plan(
         serial,
         codename.to_owned(),
         operation.to_owned(),
-        target,
+        target.clone(),
         &parsed,
         &profile.allowed_partitions,
         |partition| {
@@ -290,14 +316,17 @@ fn prepare_fastboot_rom_plan(serial: String, script_path: String) -> Result<Flas
         plan,
         device_model: device.model.unwrap_or_else(|| codename.to_owned()),
         image_sha256,
+        rom_preflight: Some(rom_preflight),
+        rom_script_path: Some(script.to_string_lossy().into_owned()),
     })
 }
 
 #[tauri::command]
 fn execute_fastboot_flash(
-    reviewed_plan: FlashPlan,
+    reviewed_review: FlashReview,
     confirmation_serial: String,
 ) -> Result<FlashExecutionResult, String> {
+    let reviewed_plan = reviewed_review.plan;
     if !reviewed_plan.dry_run {
         return Err("Only a dry-run plan can be submitted for final review".into());
     }
@@ -310,6 +339,73 @@ fn execute_fastboot_flash(
         return Err("Device codename changed after review".into());
     }
     let profile = profile_operation(&reviewed_plan.expected_codename, &reviewed_plan.operation)?;
+    if reviewed_plan.operation == "fastboot.flash_rom" {
+        let script_path = reviewed_review
+            .rom_script_path
+            .as_deref()
+            .ok_or_else(|| "Reviewed ROM script path is missing; prepare a new plan".to_owned())?;
+        let script = Path::new(script_path);
+        let contents = std::fs::read_to_string(script)
+            .map_err(|error| format!("Cannot re-read reviewed ROM script: {error}"))?;
+        let root = script
+            .parent()
+            .ok_or_else(|| "ROM script has no parent directory".to_owned())?;
+        let parsed = fckmi_fastboot::rom_script::parse_flash_script(&contents, root)
+            .map_err(|error| format!("ROM script changed or is no longer supported: {error}"))?;
+        let target = match device.mode {
+            ConnectionMode::Fastboot => FlashTarget::Fastboot,
+            ConnectionMode::Fastbootd => FlashTarget::Fastbootd,
+            ConnectionMode::Edl9008 => return Err("Fastboot mode is required".into()),
+        };
+        let names = parsed
+            .iter()
+            .filter(|action| {
+                matches!(
+                    action.kind,
+                    FlashActionKind::Flash | FlashActionKind::Erase | FlashActionKind::WipeUserdata
+                )
+            })
+            .map(|action| action.partition.clone())
+            .collect::<Vec<_>>();
+        let live_layout = fastboot
+            .inspect_layout(&reviewed_plan.device_serial, &names)
+            .map_err(|error| error.to_string())?;
+        let device_region = fastboot.getvar(&reviewed_plan.device_serial, "region").ok();
+        let preflight = fckmi_fastboot::rom_preflight::check_rom_compatibility(
+            root,
+            device_region.as_deref(),
+            &target,
+            &parsed,
+            &live_layout,
+            &profile,
+        );
+        if !preflight.can_flash() {
+            return Err(format!(
+                "ROM compatibility preflight blocks writing: {}",
+                preflight.blockers.join("; ")
+            ));
+        }
+        let fresh_plan = fckmi_fastboot::build_rom_flash_plan(
+            reviewed_plan.device_serial.clone(),
+            reviewed_plan.expected_codename.clone(),
+            reviewed_plan.operation.clone(),
+            target,
+            &parsed,
+            &profile.allowed_partitions,
+            |partition| {
+                fastboot
+                    .partition_size(&reviewed_plan.device_serial, partition)
+                    .map_err(|error| error.to_string())
+            },
+        )?;
+        if serde_json::to_value(&fresh_plan).map_err(|error| error.to_string())?
+            != serde_json::to_value(&reviewed_plan).map_err(|error| error.to_string())?
+        {
+            return Err(
+                "ROM contents or live facts changed after review; prepare a new plan".into(),
+            );
+        }
+    }
     for action in &reviewed_plan.actions {
         if !matches!(
             action.target,
@@ -700,6 +796,8 @@ async fn prepare_edl_flash(
             profile.marketing_names.join(" / ")
         ),
         image_sha256,
+        rom_preflight: None,
+        rom_script_path: None,
     })
 }
 
@@ -989,6 +1087,8 @@ async fn prepare_edl_xml_flash(
         ),
         plan,
         image_sha256,
+        rom_preflight: None,
+        rom_script_path: None,
     })
 }
 

@@ -75,6 +75,7 @@ pub fn parse_flash_script(
             || lower == "pause"
             || lower.starts_with("title ")
             || lower == "setlocal"
+            || lower.starts_with("setlocal ")
             || lower == "endlocal"
             || lower == "cd /d %~dp0"
             || lower == "cd \"$(dirname \"$0\")\""
@@ -115,8 +116,25 @@ pub fn parse_flash_script(
             continue;
         }
         let executable = tokens[0].rsplit(['/', '\\']).next().unwrap_or(&tokens[0]);
+        let executable_alias = executable
+            .strip_prefix('%')
+            .and_then(|value| value.strip_suffix('%'))
+            .or_else(|| {
+                executable
+                    .strip_prefix("${")
+                    .and_then(|value| value.strip_suffix('}'))
+            })
+            .or_else(|| executable.strip_prefix('$'));
+        let resolved_executable = if let Some(alias) = executable_alias {
+            static_variables
+                .get(&alias.to_ascii_lowercase())
+                .map(String::as_str)
+                .ok_or(ScriptError::UnsupportedCommand(line_no))?
+        } else {
+            executable
+        };
         if !matches!(
-            executable.to_ascii_lowercase().as_str(),
+            resolved_executable.to_ascii_lowercase().as_str(),
             "fastboot" | "fastboot.exe"
         ) {
             return Err(ScriptError::UnsupportedCommand(line_no));
@@ -413,6 +431,16 @@ fastboot %* reboot
         assert_eq!(a[2].kind, FlashActionKind::WipeUserdata);
         assert_eq!(a[3].argument.as_deref(), Some("a"));
         assert_eq!(a[4].argument.as_deref(), Some("system"));
+    }
+
+    #[test]
+    fn resolves_static_fastboot_batch_alias_without_running_the_script() {
+        let fixture = Fixture::new();
+        let script = "@echo off\nsetlocal enabledelayedexpansion\nset fastboot=fastboot.exe\nfastboot %* getvar product 2>&1 | findstr /r /x /c:\"product: *mido$\" || exit /B 1\n%fastboot% %* flash boot images/boot.img\n";
+        let actions = parse_flash_script(script, &fixture.0).unwrap();
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].product_guard.as_deref(), Some("mido"));
+        assert_eq!(actions[0].kind, FlashActionKind::Flash);
     }
     #[test]
     fn parses_shell_flash_and_fixed_root_expression() {
