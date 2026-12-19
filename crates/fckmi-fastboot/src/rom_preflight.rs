@@ -216,6 +216,45 @@ fn normalize_region(raw: &str) -> Option<String> {
     }
 }
 
+fn parse_anti_rollback(root: &Path) -> Option<u32> {
+    [
+        root.join("anti_version.txt"),
+        root.join("images/anti_version.txt"),
+    ]
+    .iter()
+    .find_map(|path| {
+        let metadata = path.metadata().ok()?;
+        if !metadata.is_file() || metadata.len() > 64 {
+            return None;
+        }
+        let value = std::fs::read_to_string(path).ok()?;
+        value.trim().parse::<u32>().ok()
+    })
+}
+
+fn has_vbmeta_image(root: &Path) -> bool {
+    [root.to_path_buf(), root.join("images")]
+        .iter()
+        .any(|directory| {
+            std::fs::read_dir(directory).ok().is_some_and(|entries| {
+                entries.filter_map(Result::ok).any(|entry| {
+                    entry
+                        .file_name()
+                        .to_string_lossy()
+                        .to_ascii_lowercase()
+                        .starts_with("vbmeta")
+                        && entry
+                            .path()
+                            .extension()
+                            .is_some_and(|extension| extension.eq_ignore_ascii_case("img"))
+                        && entry
+                            .metadata()
+                            .is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
+                })
+            })
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -292,43 +331,4 @@ mod tests {
             .iter()
             .any(|item| item.contains("region does not match")));
     }
-}
-
-fn parse_anti_rollback(root: &Path) -> Option<u32> {
-    [
-        root.join("anti_version.txt"),
-        root.join("images/anti_version.txt"),
-    ]
-    .iter()
-    .find_map(|path| {
-        let metadata = path.metadata().ok()?;
-        if !metadata.is_file() || metadata.len() > 64 {
-            return None;
-        }
-        let value = std::fs::read_to_string(path).ok()?;
-        value.trim().parse::<u32>().ok()
-    })
-}
-
-fn has_vbmeta_image(root: &Path) -> bool {
-    [root.to_path_buf(), root.join("images")]
-        .iter()
-        .any(|directory| {
-            std::fs::read_dir(directory).ok().is_some_and(|entries| {
-                entries.filter_map(Result::ok).any(|entry| {
-                    entry
-                        .file_name()
-                        .to_string_lossy()
-                        .to_ascii_lowercase()
-                        .starts_with("vbmeta")
-                        && entry
-                            .path()
-                            .extension()
-                            .is_some_and(|extension| extension.eq_ignore_ascii_case("img"))
-                        && entry
-                            .metadata()
-                            .is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
-                })
-            })
-        })
 }
