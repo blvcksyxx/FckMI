@@ -12,7 +12,6 @@ flate2.workspace = true
 tar.workspace = true
 zip.workspace = true
 reqwest.workspace = true
-rustls.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 tokio.workspace = true

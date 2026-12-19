@@ -3,7 +3,6 @@ use serde::{Deserialize, Serialize};
 pub mod catalog_updates;
 pub mod download;
 pub mod import;
-mod tls;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FirmwareRecord {

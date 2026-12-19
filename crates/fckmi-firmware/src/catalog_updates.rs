@@ -175,7 +175,6 @@ pub fn write_cache(path: &Path, payload: String, signature: String) -> Result<u6
 }
 
 pub async fn fetch_and_cache(path: &Path) -> Result<(u64, Vec<FirmwareRecord>), CatalogError> {
-    crate::tls::ensure_rustls_provider();
     let client = reqwest::Client::builder()
         .https_only(true)
         .timeout(std::time::Duration::from_secs(30))

@@ -169,8 +169,6 @@ where
         }
     }
 
-    crate::tls::ensure_rustls_provider();
-
     let destination = destination.as_ref();
     let parent = destination
         .parent()

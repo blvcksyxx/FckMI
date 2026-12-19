@@ -1,12 +1,12 @@
 pkgname=fckmi
 pkgver=0.1.0
-pkgrel=16
+pkgrel=17
 pkgdesc='Open-source Xiaomi and Redmi Qualcomm device service utility'
 arch=('x86_64')
 url='https://fckmi.blvcksyxx.xyz'
 license=('GPL-3.0-only')
 depends=('webkit2gtk-4.1' 'gtk3' 'openssl' 'android-tools')
-makedepends=('rust' 'cargo' 'npm' 'nodejs' 'cmake' 'perl')
+makedepends=('rust' 'cargo' 'npm' 'nodejs')
 makedepends+=('git')
 source=("FckMI::git+https://github.com/blvcksyxx/FckMI.git#branch=main"
         "qdlrs::git+https://github.com/qualcomm/qdlrs.git#commit=6f9d0e2435dae819e631b041377ae75073fcb633")
