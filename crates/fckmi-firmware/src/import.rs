@@ -343,6 +343,20 @@ mod tests {
     }
 
     #[test]
+    fn rejects_corrupt_zip_and_removes_created_destination() {
+        let source = temp_path("corrupt").with_extension("zip");
+        let destination = temp_path("corrupt-out");
+        fs::write(&source, b"not a zip archive").unwrap();
+
+        assert!(matches!(
+            import_local(&source, &destination, 10, 1024),
+            Err(ImportError::Archive(_))
+        ));
+        assert!(!destination.exists());
+        fs::remove_file(source).unwrap();
+    }
+
+    #[test]
     fn archive_names_reject_windows_paths_even_on_unix() {
         assert!(!fckmi_security::archive_path_is_safe(Path::new(
             r"C:\\Windows\\x"

@@ -242,4 +242,35 @@ mod tests {
             Err(CatalogError::Signature)
         ));
     }
+
+    #[test]
+    fn rejects_a_cache_whose_signature_was_corrupted_after_write() {
+        let path = std::env::temp_dir().join(format!(
+            "fckmi-catalog-cache-{}-{}.json",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        write_cache(
+            &path,
+            BUNDLED_PAYLOAD.to_owned(),
+            BUNDLED_SIGNATURE.to_owned(),
+        )
+        .unwrap();
+
+        let mut cache: CachedEnvelope = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        let first = cache.signature.remove(0);
+        cache
+            .signature
+            .insert(0, if first == '0' { '1' } else { '0' });
+        fs::write(&path, serde_json::to_vec(&cache).unwrap()).unwrap();
+
+        assert!(matches!(
+            cached_catalog(&path),
+            Err(CatalogError::Signature)
+        ));
+        fs::remove_file(path).unwrap();
+    }
 }
