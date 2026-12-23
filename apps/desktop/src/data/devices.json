@@ -3931,7 +3931,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS2.0.215.0.VMGEUXM",
+            "version": "OS2.0.216.0.VMGEUXM",
             "region": "eea"
           },
           {
@@ -4144,7 +4144,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.303.0.WOMEUXM",
+            "version": "OS4.0.1.0.XOMEUXM",
             "region": "eea"
           },
           {
@@ -4219,7 +4219,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.304.0.WNPEUXM",
+            "version": "OS3.0.306.0.WNPEUXM",
             "region": "eea"
           },
           {
@@ -4227,7 +4227,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.304.0.WNPMIXM",
+            "version": "OS3.0.306.0.WNPMIXM",
             "region": "global"
           },
           {
@@ -4235,7 +4235,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.305.0.WNPTWXM",
+            "version": "OS3.0.307.0.WNPTWXM",
             "region": "tw"
           }
         ],
@@ -4453,7 +4453,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.303.0.WOKRUXM",
+            "version": "OS4.0.1.0.XOKRUXM",
             "region": "ru"
           },
           {
@@ -4461,7 +4461,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.303.0.WOKTWXM",
+            "version": "OS4.0.1.0.XOKTWXM",
             "region": "tw"
           }
         ],
@@ -5040,7 +5040,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.304.0.WOUEUXM",
+            "version": "OS3.0.305.0.WOUEUXM",
             "region": "eea"
           },
           {
@@ -5048,7 +5048,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS3.0.304.0.WOUMIXM",
+            "version": "OS3.0.306.0.WOUMIXM",
             "region": "global"
           },
           {
@@ -5428,7 +5428,7 @@
             "url": "https://new.c.mi.com/global/miuidownload/index",
             "source_url": "https://sgp-api.buy.mi.com/bbs/api/global/phone/getlinepackagelist",
             "source_kind": "xiaomi_official_api",
-            "version": "OS4.0.7.0.XDQMIXM",
+            "version": "OS4.0.8.0.XDQMIXM",
             "region": "global"
           },
           {
