@@ -1027,16 +1027,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (davinci)",
-            "url": "https://mirrorbits.lineageos.org/full/davinci/20261213/lineage-23.2-20261213-nightly-davinci-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/davinci/20261220/lineage-23.2-20261220-nightly-davinci-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/davinci/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "23.2 · 2026-12-13",
-            "checksum": "c67538053616f614efa7221c7767226ff30a61096d44b1eda730b8a6ff10f804",
-            "source_url": "https://download.lineageos.org/api/v2/devices/davinci/builds"
+            "version": "23.2 · 2026-12-20",
+            "checksum": "910e443e17a04c9387b14091137037c4ec3a82cc70d43bf41730ba8c7559c945"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-13); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-20); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://www.mi.com/in/redmi-k20/specs/",
@@ -1135,16 +1135,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (ginkgo)",
-            "url": "https://mirrorbits.lineageos.org/full/ginkgo/20261216/lineage-24.0-20261216-nightly-ginkgo-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/ginkgo/20261223/lineage-24.0-20261223-nightly-ginkgo-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/ginkgo/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-16",
-            "checksum": "659071f36c4a89aa23da0d2e61c69ca7e67fa323a1333e0ad695aba2157c71c7",
-            "source_url": "https://download.lineageos.org/api/v2/devices/ginkgo/builds"
+            "version": "24.0 · 2026-12-23",
+            "checksum": "35ea2038f6c53249526372c96fbf702550e276918af0ec27236c74644d7eca4e"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-16); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-23); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -1574,16 +1574,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (raphael)",
-            "url": "https://mirrorbits.lineageos.org/full/raphael/20261213/lineage-24.0-20261213-nightly-raphael-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/raphael/20261220/lineage-24.0-20261220-nightly-raphael-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/raphael/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-13",
-            "checksum": "dfba987d502d98acd47df74543e8df543cb9dfc8fdd1145f30ea2fbdcdeab685",
-            "source_url": "https://download.lineageos.org/api/v2/devices/raphael/builds"
+            "version": "24.0 · 2026-12-20",
+            "checksum": "a112c18e04ae6e9b6e12e7c33cd4c9465548028014ae20bdb186eac5ff28b795"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-13); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-20); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -1973,16 +1973,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (gauguin)",
-            "url": "https://mirrorbits.lineageos.org/full/gauguin/20261216/lineage-24.0-20261216-nightly-gauguin-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/gauguin/20261223/lineage-24.0-20261223-nightly-gauguin-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/gauguin/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-16",
-            "checksum": "7a566c7faf322d8d99c9e590e7a555099f8b422e7c4fbb849188d3ec65529df1",
-            "source_url": "https://download.lineageos.org/api/v2/devices/gauguin/builds"
+            "version": "24.0 · 2026-12-23",
+            "checksum": "818324d692e1c7e37d837de611889ea83913e538c2907eaf8dda7108c3317e57"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-16); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-23); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -2177,16 +2177,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (lmi)",
-            "url": "https://mirrorbits.lineageos.org/full/lmi/20261216/lineage-23.2-20261216-nightly-lmi-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/lmi/20261223/lineage-23.2-20261223-nightly-lmi-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/lmi/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "23.2 · 2026-12-16",
-            "checksum": "cee08a2b0d37edcb5e4a64e15cc0c1dc79a3f7d3316a999472fc02540b676f57",
-            "source_url": "https://download.lineageos.org/api/v2/devices/lmi/builds"
+            "version": "23.2 · 2026-12-23",
+            "checksum": "cd86055554fe373ab680c8a5a4c6e5602f4f0cb7df46bbc17fa2589f88c69074"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-16); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-23); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -2332,16 +2332,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (alioth)",
-            "url": "https://mirrorbits.lineageos.org/full/alioth/20261216/lineage-24.0-20261216-nightly-alioth-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/alioth/20261223/lineage-24.0-20261223-nightly-alioth-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/alioth/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-16",
-            "checksum": "bb66bbe14e186e5dc1e5d6213d09087e993b49dd19861481d6d5e1543d51d5ad",
-            "source_url": "https://download.lineageos.org/api/v2/devices/alioth/builds"
+            "version": "24.0 · 2026-12-23",
+            "checksum": "1b8493fb0204c001790662a2768249825bff1f631d50b2de99350e173a6ea9ee"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-16); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-23); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -2416,16 +2416,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (haydn)",
-            "url": "https://mirrorbits.lineageos.org/full/haydn/20261215/lineage-24.0-20261215-nightly-haydn-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/haydn/20261222/lineage-24.0-20261222-nightly-haydn-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/haydn/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-15",
-            "checksum": "bd35647f55adeaa25e67a900b720cd43ac5758399374f08f840c348d3b02bf09",
-            "source_url": "https://download.lineageos.org/api/v2/devices/haydn/builds"
+            "version": "24.0 · 2026-12-22",
+            "checksum": "8d389ec74debaffc9f5532fda195bed8922c6ac3c3c585f07f94550bf9d27d9e"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-15); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-22); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -2617,16 +2617,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (sweet)",
-            "url": "https://mirrorbits.lineageos.org/full/sweet/20261217/lineage-23.2-20261217-nightly-sweet-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/sweet/20261224/lineage-23.2-20261224-nightly-sweet-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/sweet/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "23.2 · 2026-12-17",
-            "checksum": "9ab6dfda3743ef1e122dd49cd1dd5bc409a955e4334455281cbad5ba6bfa0786",
-            "source_url": "https://download.lineageos.org/api/v2/devices/sweet/builds"
+            "version": "23.2 · 2026-12-24",
+            "checksum": "d548aafc96568d3717b9d0a32f08dd9fdf394fec66cb7cd30d00f45e21669475"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-17); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-24); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://www.mi.com/global/product/redmi-note-10-pro/specs/",
@@ -2711,16 +2711,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (diting)",
-            "url": "https://mirrorbits.lineageos.org/full/diting/20261216/lineage-24.0-20261216-nightly-diting-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/diting/20261223/lineage-24.0-20261223-nightly-diting-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/diting/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-16",
-            "checksum": "aee2057c6f964f60f9f0d34a2d7ba41c8030e66d5fba02a0a645cdf791acc914",
-            "source_url": "https://download.lineageos.org/api/v2/devices/diting/builds"
+            "version": "24.0 · 2026-12-23",
+            "checksum": "05998a7fc0ab102dcc9562e43776641cba76af3e215db689b05299ce470ab46f"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-16); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-23); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -2885,16 +2885,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (mondrian)",
-            "url": "https://mirrorbits.lineageos.org/full/mondrian/20261213/lineage-24.0-20261213-nightly-mondrian-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/mondrian/20261220/lineage-24.0-20261220-nightly-mondrian-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/mondrian/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-13",
-            "checksum": "584d0af3460c649019e55ce73cd331ac50b2207ce362503a1e673d13d76a4f58",
-            "source_url": "https://download.lineageos.org/api/v2/devices/mondrian/builds"
+            "version": "24.0 · 2026-12-20",
+            "checksum": "39120fbf67aa3f9987e90628e2e4055df5319666c1ecccae2d48bfe14968fb4e"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-13); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-20); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://www.mi.com/redmi-k60/specs/",
@@ -3001,16 +3001,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (munch)",
-            "url": "https://mirrorbits.lineageos.org/full/munch/20261214/lineage-23.2-20261214-nightly-munch-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/munch/20261221/lineage-23.2-20261221-nightly-munch-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/munch/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "23.2 · 2026-12-14",
-            "checksum": "175a8bb68a0154fc0f19ba7243624320c8e05762bb6d0a9d577fae6d57928783",
-            "source_url": "https://download.lineageos.org/api/v2/devices/munch/builds"
+            "version": "23.2 · 2026-12-21",
+            "checksum": "ed4b3d87ad083933946e1187de3b464700d63138818f4f3a586666fd16d51403"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-14); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-21); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -3123,16 +3123,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (socrates)",
-            "url": "https://mirrorbits.lineageos.org/full/socrates/20261212/lineage-24.0-20261212-nightly-socrates-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/socrates/20261219/lineage-24.0-20261219-nightly-socrates-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/socrates/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-12",
-            "checksum": "0c1affeeea451a62cbd0865c0849d6e2a9889a6b459cbff79c8a89920ba6d6a2",
-            "source_url": "https://download.lineageos.org/api/v2/devices/socrates/builds"
+            "version": "24.0 · 2026-12-19",
+            "checksum": "511e2517c810ea41ad16b27f75b54011eb4e69bac3e9b0652f37b978b6c39eda"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-12); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-19); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://www.mi.com/redmi-k60/specs/",
@@ -3441,16 +3441,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (garnet)",
-            "url": "https://mirrorbits.lineageos.org/full/garnet/20261216/lineage-24.0-20261216-nightly-garnet-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/garnet/20261223/lineage-24.0-20261223-nightly-garnet-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/garnet/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-16",
-            "checksum": "602c6b878f2a26fd968f6d9e3ae23c26673891b2c233f0a934fdb946c795d5a5",
-            "source_url": "https://download.lineageos.org/api/v2/devices/garnet/builds"
+            "version": "24.0 · 2026-12-23",
+            "checksum": "610eb32e69cb72874be00c2898f7ac71f3f5f4531cb3366c46930b0dc54b5623"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-16); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-23); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://www.mi.com/ae-en/product/redmi-note-13-pro-5g/specs/",
@@ -3587,16 +3587,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 24.0 nightly (marble)",
-            "url": "https://mirrorbits.lineageos.org/full/marble/20261215/lineage-24.0-20261215-nightly-marble-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/marble/20261222/lineage-24.0-20261222-nightly-marble-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/marble/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "24.0 · 2026-12-15",
-            "checksum": "1d6559a257894de9ea93353320cedafbbf79924ff6ce2d57806c7614bdd7bd4e",
-            "source_url": "https://download.lineageos.org/api/v2/devices/marble/builds"
+            "version": "24.0 · 2026-12-22",
+            "checksum": "1f34f9b90638fe6c3cb1752a6a730fdd9d6a35faec9f3b35cff0a8dda04a7c50"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-15); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (24.0 · 2026-12-22); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
@@ -3754,10 +3754,10 @@
           {
             "name": "LineageOS 24.0 nightly (sunstone)",
             "url": "https://mirrorbits.lineageos.org/full/sunstone/20261218/lineage-24.0-20261218-nightly-sunstone-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/sunstone/builds",
             "source_kind": "official LineageOS OTA API",
             "version": "24.0 · 2026-12-18",
-            "checksum": "928c1f0ca0ba0447a9147740b1d9c72821d7401d264b91364b672d7157a4c77e",
-            "source_url": "https://download.lineageos.org/api/v2/devices/sunstone/builds"
+            "checksum": "928c1f0ca0ba0447a9147740b1d9c72821d7401d264b91364b672d7157a4c77e"
           }
         ],
         "edl_programmers": []
@@ -4036,10 +4036,10 @@
           {
             "name": "LineageOS 24.0 nightly (vermeer)",
             "url": "https://mirrorbits.lineageos.org/full/vermeer/20261219/lineage-24.0-20261219-nightly-vermeer-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/vermeer/builds",
             "source_kind": "official LineageOS OTA API",
             "version": "24.0 · 2026-12-19",
-            "checksum": "2f76f5527493b202ac2edcd1276f09260f13af31bae62992e0961b893ac39006",
-            "source_url": "https://download.lineageos.org/api/v2/devices/vermeer/builds"
+            "checksum": "2f76f5527493b202ac2edcd1276f09260f13af31bae62992e0961b893ac39006"
           }
         ],
         "edl_programmers": []
@@ -4243,10 +4243,10 @@
           {
             "name": "LineageOS 24.0 nightly (peridot)",
             "url": "https://mirrorbits.lineageos.org/full/peridot/20261127/lineage-24.0-20261127-nightly-peridot-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/peridot/builds",
             "source_kind": "official LineageOS OTA API",
             "version": "24.0 · 2026-11-27",
-            "checksum": "316e64bc4f7330d3026eb7fd5f04946c8a5d10a43a9035951f5f5a5a87f0fb93",
-            "source_url": "https://download.lineageos.org/api/v2/devices/peridot/builds"
+            "checksum": "316e64bc4f7330d3026eb7fd5f04946c8a5d10a43a9035951f5f5a5a87f0fb93"
           }
         ],
         "edl_programmers": []
@@ -4603,10 +4603,10 @@
           {
             "name": "LineageOS 24.0 nightly (flame)",
             "url": "https://mirrorbits.lineageos.org/full/flame/20261217/lineage-24.0-20261217-nightly-flame-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/flame/builds",
             "source_kind": "official LineageOS OTA API",
             "version": "24.0 · 2026-12-17",
-            "checksum": "f6ad1f47a09e55406f1e65bda0d4e9b64df6382b30df963234a8d3a39788a4ea",
-            "source_url": "https://download.lineageos.org/api/v2/devices/flame/builds"
+            "checksum": "f6ad1f47a09e55406f1e65bda0d4e9b64df6382b30df963234a8d3a39788a4ea"
           }
         ],
         "edl_programmers": []
@@ -5700,16 +5700,16 @@
         "custom_roms": [
           {
             "name": "LineageOS 23.2 nightly (violet)",
-            "url": "https://mirrorbits.lineageos.org/full/violet/20261216/lineage-23.2-20261216-nightly-violet-signed.zip",
+            "url": "https://mirrorbits.lineageos.org/full/violet/20261223/lineage-23.2-20261223-nightly-violet-signed.zip",
+            "source_url": "https://download.lineageos.org/api/v2/devices/violet/builds",
             "source_kind": "official LineageOS OTA API",
-            "version": "23.2 · 2026-12-16",
-            "checksum": "c0f1d9def1f51cc7e6b6e1abb1c5662e4e218c26a870213aaab129869d04bd89",
-            "source_url": "https://download.lineageos.org/api/v2/devices/violet/builds"
+            "version": "23.2 · 2026-12-23",
+            "checksum": "27c48695a7bc85b0efb7979d3e8e9849a998f892d3a71bc8a5d6d263f32a0dc2"
           }
         ],
         "edl_programmers": []
       },
-      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-16); physical compatibility and installation are unverified",
+      "rom_metadata_status": "Official LineageOS package reference (23.2 · 2026-12-23); physical compatibility and installation are unverified",
       "source": {
         "model_identity": "https://github.com/KHwang9883/MobileModels/blob/master/brands/xiaomi_en.md",
         "soc_and_storage": "https://www.mi.com/in/redmi-note-7-pro/specs/",
